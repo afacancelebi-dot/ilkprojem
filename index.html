@@ -33,8 +33,35 @@
         .ai-result strong { display: block; color: #0f172a; font-size: 0.95rem; }
         .ai-meta { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
         .ai-chip { padding: 5px 8px; border-radius: 999px; background: #dbeafe; color: #1e40af; font-size: 0.78rem; font-weight: 700; }
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .header-reset, .export-button { width: auto; margin: 0; padding: 8px 12px; background: #334155; color: white; border: 1px solid #64748b; border-radius: 6px; font-size: 0.78rem; }
+        .header-reset:hover { background: #475569; }
+        .kpi-bar { max-width: 1200px; margin: 0 auto 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .kpi-card { background: white; border-radius: 10px; padding: 16px 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #2563eb; }
+        .kpi-card.critical { border-top-color: #dc2626; }
+        .kpi-card.sync { border-top-color: #10b981; }
+        .kpi-card span { display: block; color: #64748b; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
+        .kpi-card strong { display: block; margin-top: 5px; color: #0f172a; font-size: 1.55rem; }
+        .card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid #e2e8f0; margin-bottom: 12px; }
+        .card-heading h2 { border: none; margin: 0; padding: 0; }
+        .export-button { background: #0f172a; border: none; white-space: nowrap; }
+        .export-button:hover { background: #1e293b; }
+        .ticket.team-en-route { border-left-color: #2563eb; background: #eff6ff; }
+        .ticket.resolved { border-left-color: #10b981; background: #ecfdf5; opacity: 0.92; }
+        .ticket-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .ticket-actions button { width: auto; margin: 0; padding: 7px 10px; font-size: 0.75rem; }
+        .dispatch-button { background: #2563eb; }
+        .resolve-button { background: #059669; }
+        .team-status { display: inline-block; margin-top: 6px; margin-right: 6px; padding: 4px 8px; border-radius: 999px; background: #2563eb; color: white; font-size: 0.72rem; font-weight: 700; }
+        .resolved-status { display: inline-block; margin-top: 6px; margin-right: 6px; padding: 4px 8px; border-radius: 999px; background: #10b981; color: white; font-size: 0.72rem; font-weight: 700; }
+        .storage-notice { display: none; position: fixed; right: 20px; bottom: 20px; max-width: 340px; padding: 12px 16px; border-radius: 8px; background: #7f1d1d; color: white; box-shadow: 0 8px 20px rgba(15,23,42,0.25); z-index: 20; }
         @keyframes ai-spin { to { transform: rotate(360deg); } }
-        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            .container, .kpi-bar { grid-template-columns: 1fr; }
+            .header { align-items: flex-start; gap: 12px; }
+            .header-actions { flex-direction: column; align-items: flex-end; }
+            .card-heading { align-items: center; }
+        }
     </style>
 </head>
 <body>
@@ -44,7 +71,25 @@
         <h1 style="margin:0; font-size:1.5rem;">🛡️ CivicGuard UK</h1>
         <small>Automated Tenant Fault Triage & Council Integration System (Live Demo)</small>
     </div>
-    <span style="background:#10b981; padding:5px 12px; border-radius:20px; font-size:0.85rem;">● Council API Connected</span>
+    <div class="header-actions">
+        <span style="background:#10b981; padding:5px 12px; border-radius:20px; font-size:0.85rem; white-space:nowrap;">● Council API Connected</span>
+        <button class="header-reset" type="button" onclick="resetDemo()">Reset Demo</button>
+    </div>
+</div>
+
+<div class="kpi-bar">
+    <div class="kpi-card">
+        <span>Active Faults</span>
+        <strong id="activeFaultCount">0</strong>
+    </div>
+    <div class="kpi-card critical">
+        <span>Critical P1 Emergencies</span>
+        <strong id="criticalFaultCount">0</strong>
+    </div>
+    <div class="kpi-card sync">
+        <span>Avg. Council Sync Time</span>
+        <strong>1.4s</strong>
+    </div>
 </div>
 
 <div class="container">
@@ -80,14 +125,19 @@
 
     <!-- SAG PANEL: BELEDIYE SISTEMI OTOMATIK SIRALAMA -->
     <div class="card">
-        <h2>🏛️ 2. Council Triage Queue (Belediye Sistemi - Aciliyet Sıralı)</h2>
+        <div class="card-heading">
+            <h2>🏛️ 2. Council Triage Queue (Belediye Sistemi - Aciliyet Sıralı)</h2>
+            <button class="export-button" type="button" onclick="exportCouncilLog()">Export Council Log</button>
+        </div>
         <p style="font-size:0.85rem; color:#64748b; margin-top:-5px;">Incoming reports are automatically ranked by severity and synced to local council maintenance.</p>
         <div id="ticketList"></div>
     </div>
 </div>
+<div class="storage-notice" id="storageNotice" role="alert"></div>
 
 <script>
-    let reports = [
+    const STORAGE_KEY = "civicguard_uk_reports_v1";
+    const defaultReports = [
         {
             id: "CG-1042",
             tenant: "David Miller - 12 High St, Colchester",
@@ -95,7 +145,12 @@
             priority: 3,
             desc: "Water leaking heavily through kitchen ceiling near light fixture.",
             img: "https://unsplash.com",
-            status: "Synced to Council Emergency Dispatch (API #9921)"
+            status: "Synced to Council Emergency Dispatch (API #9921)",
+            aiResult: "",
+            estimatedTime: "",
+            aiConfidence: "",
+            dispatched: false,
+            resolved: false
         },
         {
             id: "CG-1041",
@@ -104,19 +159,130 @@
             priority: 2,
             desc: "Boiler not firing up and damp spreading in bedroom wall.",
             img: "https://unsplash.com",
-            status: "Queued for Council Housing Officer Review"
+            status: "Queued for Council Housing Officer Review",
+            aiResult: "",
+            estimatedTime: "",
+            aiConfidence: "",
+            dispatched: false,
+            resolved: false
         }
     ];
+
+    function showStorageNotice(message) {
+        const notice = document.getElementById("storageNotice");
+        notice.textContent = message;
+        notice.style.display = "block";
+        setTimeout(() => { notice.style.display = "none"; }, 5000);
+    }
+
+    function loadReports() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return defaultReports.map(report => ({ ...report }));
+            const parsed = JSON.parse(saved);
+            if (!Array.isArray(parsed)) throw new Error("Stored report data is not a list.");
+            return parsed;
+        } catch (error) {
+            showStorageNotice("Saved demo data could not be loaded. The default council log has been restored.");
+            return defaultReports.map(report => ({ ...report }));
+        }
+    }
+
+    let reports = loadReports();
+
+    function saveReports() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+        } catch (error) {
+            showStorageNotice("Local storage is full or unavailable. This session's changes may not persist after refresh.");
+        }
+    }
+
+    function updateKpis() {
+        const openReports = reports.filter(report => !report.resolved);
+        document.getElementById("activeFaultCount").textContent = openReports.length;
+        document.getElementById("criticalFaultCount").textContent =
+            openReports.filter(report => report.priority === 3).length;
+    }
+
+    function dispatchTeam(reportId) {
+        const report = reports.find(item => item.id === reportId);
+        if (!report || report.resolved) return;
+        report.dispatched = true;
+        report.status = "Rapid response team dispatched";
+        renderReports();
+    }
+
+    function markResolved(reportId) {
+        const report = reports.find(item => item.id === reportId);
+        if (!report) return;
+        report.resolved = true;
+        report.status = "Verified resolved by Council Maintenance";
+        renderReports();
+    }
+
+    function resetDemo() {
+        if (!window.confirm("Reset all CivicGuard demo reports and restore the default council log?")) return;
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {
+            showStorageNotice("The demo could not clear local storage.");
+            return;
+        }
+        reports = defaultReports.map(report => ({ ...report }));
+        renderReports();
+    }
+
+    function csvValue(value) {
+        const text = value == null ? "" : String(value);
+        return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    function exportCouncilLog() {
+        const orderedReports = [...reports].sort((a, b) => {
+            if (Boolean(a.resolved) !== Boolean(b.resolved)) return a.resolved ? 1 : -1;
+            return b.priority - a.priority;
+        });
+        const rows = [
+            ["Reference", "Tenant / Address", "Category", "Priority", "Status", "AI Confidence", "AI Analysis", "Estimated Intervention", "Team Status", "Resolution"],
+            ...orderedReports.map(report => [
+                report.id,
+                report.tenant,
+                report.categoryText,
+                report.priority === 3 ? "P1" : (report.priority === 2 ? "P2" : "P3"),
+                report.status,
+                report.aiConfidence ? `%${report.aiConfidence}` : "",
+                report.aiResult || "",
+                report.estimatedTime || "",
+                report.dispatched ? "Team En Route" : "Not Dispatched",
+                report.resolved ? "Resolved" : "Open"
+            ])
+        ];
+        const csv = "\uFEFF" + rows.map(row => row.map(csvValue).join(",")).join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "civicguard-council-log.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
 
     function renderReports() {
         const list = document.getElementById("ticketList");
         list.innerHTML = "";
-        reports.sort((a, b) => b.priority - a.priority);
+        reports.sort((a, b) => {
+            if (Boolean(a.resolved) !== Boolean(b.resolved)) return a.resolved ? 1 : -1;
+            return b.priority - a.priority;
+        });
 
         reports.forEach(r => {
             const badgeLabel = r.priority === 3 ? "CRITICAL (P1)" : (r.priority === 2 ? "HIGH / MEDIUM (P2)" : "ROUTINE (P3)");
+            const ticketClass = r.resolved ? "resolved" : (r.dispatched ? "team-en-route" : "");
             list.innerHTML += `
-                <div class="ticket urgent-${r.priority}">
+                <div class="ticket urgent-${r.priority} ${ticketClass}">
                     <img src="${r.img}" alt="Fault Photo">
                     <div style="flex:1;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -125,12 +291,20 @@
                         </div>
                         <div style="font-weight:600; font-size:0.9rem; margin:4px 0;">${r.categoryText}</div>
                         <div style="font-size:0.85rem; color:#475569;">${r.desc}</div>
-                        ${r.aiResult ? `<div style="font-size:0.82rem; color:#1d4ed8; font-weight:700; margin-top:6px;">AI: ${r.aiResult} · Estimated response: ${r.estimatedTime}</div>` : ""}
+                        ${r.aiResult ? `<div style="font-size:0.82rem; color:#1d4ed8; font-weight:700; margin-top:6px;">AI: ${r.aiConfidence ? `%${r.aiConfidence} ` : ""}${r.aiResult} · Estimated response: ${r.estimatedTime}</div>` : ""}
+                        ${r.dispatched && !r.resolved ? `<span class="team-status">Team En Route</span>` : ""}
+                        ${r.resolved ? `<span class="resolved-status">Resolved</span>` : ""}
                         <span class="status-tag">✓ ${r.status}</span>
+                        <div class="ticket-actions">
+                            <button class="dispatch-button" type="button" onclick="dispatchTeam('${r.id}')">Dispatch Rapid Team</button>
+                            <button class="resolve-button" type="button" onclick="markResolved('${r.id}')">Mark Resolved</button>
+                        </div>
                     </div>
                 </div>
             `;
         });
+        updateKpis();
+        saveReports();
     }
 
     function submitReport() {
@@ -143,6 +317,7 @@
         const aiResult = document.getElementById("aiResult");
         const aiText = aiResult.classList.contains("active") ? aiResult.dataset.finding : "";
         const aiTime = aiResult.classList.contains("active") ? aiResult.dataset.time : "";
+        const aiConfidence = aiResult.classList.contains("active") ? aiResult.dataset.confidence : "";
 
         const addTicket = (imgUrl) => {
             reports.push({
@@ -154,6 +329,9 @@
                 img: imgUrl,
                 aiResult: aiText,
                 estimatedTime: aiTime,
+                aiConfidence: aiConfidence,
+                dispatched: false,
+                resolved: false,
                 status: priority === 3 ? "URGENT: Auto-Dispatched to Council Rapid Response" : "Synced to Council Maintenance Portal"
             });
             renderReports();
@@ -167,6 +345,7 @@
             aiResult.innerHTML = "";
             delete aiResult.dataset.finding;
             delete aiResult.dataset.time;
+            delete aiResult.dataset.confidence;
         };
 
         if (photoInput.files && photoInput.files[0]) {
@@ -214,6 +393,7 @@
             const analysis = getAiAnalysis(priority);
             result.dataset.finding = analysis.finding;
             result.dataset.time = analysis.time;
+            result.dataset.confidence = analysis.confidence;
             result.innerHTML = `
                 <strong>%${analysis.confidence} ${analysis.finding}</strong>
                 <div class="ai-meta">
