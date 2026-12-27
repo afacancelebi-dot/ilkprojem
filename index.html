@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -87,29 +87,29 @@
         <strong id="criticalFaultCount">0</strong>
     </div>
     <div class="kpi-card sync">
-        <span>Avg. Council Sync Time</span>
+        <span>Average Council Sync Time</span>
         <strong>1.4s</strong>
     </div>
 </div>
 
 <div class="container">
-    <!-- SOL PANEL: KIRACI BILDIRIM EKRANI -->
+    <!-- TENANT REPORT PANEL -->
     <div class="card">
-        <h2>📱 1. Tenant Fault Report (Kiracı Ekranı)</h2>
-        <label>Tenant Name / Flat No (Kiracı / Daire)</label>
-        <input type="text" id="tenantName" placeholder="e.g. Sarah Jenkins - Flat 4B" required>
+        <h2>📱 1. Tenant Fault Report</h2>
+        <label>Tenant Name / Flat Number</label>
+        <input type="text" id="tenantName" placeholder="For example: Sarah Jenkins - Flat 4B" required>
 
-        <label>Issue Category (Arıza Türü - Otomatik Aciliyet Analizi)</label>
+        <label>Issue Category - Automatic Priority Analysis</label>
         <select id="issueCategory">
-            <option value="3">Gas Leak / Severe Water Flood / Electrical Hazard (Kritik - Acil)</option>
-            <option value="2">Broken Heating / Damp & Mould / Structural Crack (Orta Öncelik)</option>
-            <option value="1">Dripping Tap / Loose Door Handle / Cosmetic Issue (Düşük Öncelik)</option>
+            <option value="3">Gas Leak / Severe Water Flood / Electrical Hazard (Critical - Emergency)</option>
+            <option value="2">Broken Heating / Damp and Mould / Structural Crack (Medium Priority)</option>
+            <option value="1">Dripping Tap / Loose Door Handle / Cosmetic Issue (Low Priority)</option>
         </select>
 
-        <label>Description (Arıza Açıklaması)</label>
+        <label>Description</label>
         <textarea id="issueDesc" rows="3" placeholder="Describe the issue briefly..."></textarea>
 
-        <label>Upload Fault Photo (Arıza Fotoğrafı Yükle)</label>
+        <label>Upload Fault Photograph</label>
         <input type="file" id="issuePhoto" accept="image/*">
 
         <div class="ai-analysis" id="aiAnalysis" aria-live="polite">
@@ -123,10 +123,10 @@
         <button onclick="submitReport()">Submit to CivicGuard System →</button>
     </div>
 
-    <!-- SAG PANEL: BELEDIYE SISTEMI OTOMATIK SIRALAMA -->
+    <!-- COUNCIL TRIAGE PANEL -->
     <div class="card">
         <div class="card-heading">
-            <h2>🏛️ 2. Council Triage Queue (Belediye Sistemi - Aciliyet Sıralı)</h2>
+            <h2>🏛️ 2. Council Triage Queue</h2>
             <button class="export-button" type="button" onclick="exportCouncilLog()">Export Council Log</button>
         </div>
         <p style="font-size:0.85rem; color:#64748b; margin-top:-5px;">Incoming reports are automatically ranked by severity and synced to local council maintenance.</p>
@@ -363,18 +363,18 @@
         const analyses = {
             3: {
                 confidence: 96,
-                finding: "Su Kaçağı / Küf Riski Tespit Edildi",
-                time: "30-60 dakika"
+                finding: "Water Leak / Mould Risk Detected",
+                time: "30-60 minutes"
             },
             2: {
                 confidence: 93,
-                finding: "Nem / Küf veya Yapısal Hasar Riski Tespit Edildi",
-                time: "4-8 saat"
+                finding: "Damp / Mould or Structural Damage Risk Detected",
+                time: "4-8 hours"
             },
             1: {
                 confidence: 91,
-                finding: "Düşük Riskli / Kozmetik veya Küçük Arıza Tespit Edildi",
-                time: "1-3 iş günü"
+                finding: "Low-Risk Cosmetic or Minor Fault Detected",
+                time: "1-3 working days"
             }
         };
         return analyses[priority] || analyses[1];
@@ -398,7 +398,7 @@
                 <strong>%${analysis.confidence} ${analysis.finding}</strong>
                 <div class="ai-meta">
                     <span class="ai-chip">AI Confidence: %${analysis.confidence}</span>
-                    <span class="ai-chip">Tahmini Müdahale: ${analysis.time}</span>
+                    <span class="ai-chip">Estimated Intervention: ${analysis.time}</span>
                 </div>
             `;
             loading.classList.remove("active");
