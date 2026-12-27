@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CivicGuard UK - Smart Housing & Council Triage Demo</title>
+    <title>Colchester Housing Repairs Demo | CivicGuard UK</title>
+    <meta name="description" content="An interactive, fictional demonstration of a multilingual housing repair reporting and triage service for Colchester. Not connected to the Council.">
+    <meta property="og:title" content="Colchester Housing Repairs Demo">
+    <meta property="og:description" content="Explore a multilingual housing repair reporting demo. Fictional sample data; not connected to Colchester City Council.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0f172a">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; color: #1e293b; }
         .header { background: #0f172a; color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
@@ -15,7 +20,8 @@
         button { background: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 15px; font-size: 1rem; }
         button:hover { background: #1d4ed8; }
         .ticket { border-left: 6px solid #cbd5e1; background: #f8fafc; padding: 15px; border-radius: 6px; margin-bottom: 12px; display: flex; gap: 15px; align-items: center; }
-        .ticket img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; }
+        .ticket img, .ticket-image-placeholder { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; flex: 0 0 80px; }
+        .ticket-image-placeholder { display: grid; place-items: center; background: #e2e8f0; font-size: 1.7rem; }
         .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
         .urgent-3 { border-left-color: #dc2626; background: #fef2f2; }
         .badge-3 { background: #dc2626; color: white; }
@@ -54,13 +60,40 @@
         .resolve-button { background: #059669; }
         .team-status { display: inline-block; margin-top: 6px; margin-right: 6px; padding: 4px 8px; border-radius: 999px; background: #2563eb; color: white; font-size: 0.72rem; font-weight: 700; }
         .resolved-status { display: inline-block; margin-top: 6px; margin-right: 6px; padding: 4px 8px; border-radius: 999px; background: #10b981; color: white; font-size: 0.72rem; font-weight: 700; }
+        .recurrence-status { display: inline-block; margin-top: 6px; margin-right: 6px; padding: 4px 8px; border-radius: 999px; background: #f59e0b; color: #451a03; font-size: 0.72rem; font-weight: 700; }
+        .follow-up-panel { margin-top: 10px; padding: 10px; border: 1px solid #a7f3d0; border-radius: 8px; background: #f0fdf4; }
+        .follow-up-panel strong { display: block; margin-bottom: 7px; color: #065f46; font-size: 0.82rem; }
+        .follow-up-actions { display: flex; gap: 8px; }
+        .follow-up-actions button { width: auto; margin: 0; padding: 7px 9px; font-size: 0.72rem; }
+        .language-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .self-help { display: none; margin-top: 12px; border: 1px solid #bfdbfe; border-radius: 8px; background: #f8fafc; padding: 12px; }
+        .self-help.active { display: block; }
+        .guide-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .guide-header strong { color: #1e40af; }
+        .guide-complete { width: auto; margin: 0; padding: 7px 10px; background: #059669; font-size: 0.72rem; }
+        .guide-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .guide-step { min-height: 94px; border-radius: 8px; background: white; border: 1px solid #dbeafe; padding: 9px; text-align: center; font-size: 0.78rem; }
+        .guide-step span { display: block; font-size: 1.55rem; margin-bottom: 5px; }
+        .safety-warning { border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; border-radius: 8px; padding: 10px; font-size: 0.82rem; }
         .storage-notice { display: none; position: fixed; right: 20px; bottom: 20px; max-width: 340px; padding: 12px 16px; border-radius: 8px; background: #7f1d1d; color: white; box-shadow: 0 8px 20px rgba(15,23,42,0.25); z-index: 20; }
+        .demo-notice { max-width: 1200px; margin: 0 auto 20px; padding: 12px 16px; border: 1px solid #fbbf24; border-radius: 8px; background: #fffbeb; color: #78350f; font-size: 0.9rem; }
+        .field-hint { margin: 5px 0 0; color: #64748b; font-size: 0.8rem; line-height: 1.45; }
+        .consent-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 0.84rem; line-height: 1.45; }
+        .consent-row input { width: auto; margin-top: 3px; }
+        .voice-button { background: #0f766e; }
+        .voice-button:hover { background: #115e59; }
+        .voice-status { min-height: 1.2em; color: #475569; font-size: 0.82rem; margin-top: 6px; }
+        [dir="rtl"] .ticket { border-left: 0; border-right: 6px solid #cbd5e1; }
+        [dir="rtl"] .ticket.urgent-3 { border-right-color: #dc2626; }
+        [dir="rtl"] .ticket.urgent-2 { border-right-color: #f59e0b; }
+        [dir="rtl"] .ticket.urgent-1 { border-right-color: #10b981; }
         @keyframes ai-spin { to { transform: rotate(360deg); } }
         @media (max-width: 768px) {
             .container, .kpi-bar { grid-template-columns: 1fr; }
             .header { align-items: flex-start; gap: 12px; }
             .header-actions { flex-direction: column; align-items: flex-end; }
             .card-heading { align-items: center; }
+            .language-row, .guide-steps { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -69,100 +102,425 @@
 <div class="header">
     <div>
         <h1 style="margin:0; font-size:1.5rem;">🛡️ CivicGuard UK</h1>
-        <small>Automated Tenant Fault Triage & Council Integration System (Live Demo)</small>
+        <small>Colchester housing repairs · Interactive demonstration</small>
     </div>
     <div class="header-actions">
-        <span style="background:#10b981; padding:5px 12px; border-radius:20px; font-size:0.85rem; white-space:nowrap;">● Council API Connected</span>
+        <span style="background:#fef3c7; color:#78350f; padding:5px 12px; border-radius:20px; font-size:0.85rem; white-space:nowrap;">● Demo only</span>
         <button class="header-reset" type="button" onclick="resetDemo()">Reset Demo</button>
     </div>
 </div>
 
+<div class="demo-notice" id="demoNotice" role="note">
+    <strong>Demonstration only:</strong> this page is not connected to Colchester City Council. Example reports are fictional, and submissions stay in this browser only. Do not enter real personal or sensitive information.
+</div>
+
 <div class="kpi-bar">
     <div class="kpi-card">
-        <span>Active Faults</span>
+        <span>Example active reports</span>
         <strong id="activeFaultCount">0</strong>
     </div>
     <div class="kpi-card critical">
-        <span>Critical P1 Emergencies</span>
+        <span>Example urgent reports</span>
         <strong id="criticalFaultCount">0</strong>
     </div>
     <div class="kpi-card sync">
-        <span>Average Council Sync Time</span>
-        <strong>1.4s</strong>
+        <span>Live council connection</span>
+        <strong>No</strong>
     </div>
 </div>
 
 <div class="container">
     <!-- TENANT REPORT PANEL -->
     <div class="card">
-        <h2>📱 1. Tenant Fault Report</h2>
-        <label>Tenant Name / Flat Number</label>
-        <input type="text" id="tenantName" placeholder="For example: Sarah Jenkins - Flat 4B" required>
-
-        <label>Issue Category - Automatic Priority Analysis</label>
-        <select id="issueCategory">
-            <option value="3">Gas Leak / Severe Water Flood / Electrical Hazard (Critical - Emergency)</option>
-            <option value="2">Broken Heating / Damp and Mould / Structural Crack (Medium Priority)</option>
-            <option value="1">Dripping Tap / Loose Door Handle / Cosmetic Issue (Low Priority)</option>
+        <h2>📱 Report a housing repair</h2>
+        <label for="tenantLanguage">Choose your language</label>
+        <select id="tenantLanguage" onchange="updateTenantLanguage()">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+            <option value="pt">Português</option>
         </select>
 
-        <label>Description</label>
-        <textarea id="issueDesc" rows="3" placeholder="Describe the issue briefly..."></textarea>
+        <label id="nameLabel" for="tenantName">Name / property address or flat number</label>
+        <input type="text" id="tenantName" placeholder="Demo only: do not enter your real details" autocomplete="off">
 
-        <label>Upload Fault Photograph</label>
-        <input type="file" id="issuePhoto" accept="image/*">
+        <label id="categoryLabel" for="issueCategory">Issue type</label>
+        <select id="issueCategory">
+            <option value="3">Gas leak / severe flooding / electrical danger (urgent)</option>
+            <option value="2">Heating failure / damp and mould / structural crack (priority)</option>
+            <option value="1">Dripping tap / loose handle / minor repair (routine)</option>
+        </select>
 
-        <div class="ai-analysis" id="aiAnalysis" aria-live="polite">
-            <div class="ai-loading" id="aiLoading">
-                <div class="ai-spinner"></div>
-                <span>AI Analyzing Image...</span>
-            </div>
-            <div class="ai-result" id="aiResult"></div>
+        <label id="descriptionLabel" for="issueDesc">Describe the problem</label>
+        <textarea id="issueDesc" rows="3" placeholder="Briefly describe what is wrong..."></textarea>
+        <div class="consent-row">
+            <input type="checkbox" id="voiceConsent">
+            <label id="voiceConsentLabel" for="voiceConsent" style="margin:0; font-weight:400;">I agree to use my browser's speech recognition for dictation. Audio may be processed by the browser/provider; review the text before submitting.</label>
+        </div>
+        <button class="voice-button" id="voiceButton" type="button" onclick="startVoiceDictation()">🎙️ Dictate description</button>
+        <p id="voiceStatus" class="voice-status" aria-live="polite"></p>
+
+        <label id="photoLabel" for="issuePhoto">Optional photo</label>
+        <div class="consent-row">
+            <input type="checkbox" id="photoConsent">
+            <label id="photoConsentLabel" for="photoConsent" style="margin:0; font-weight:400;">I choose to attach a photo to this local demo report. Avoid faces, documents and other personal details.</label>
+        </div>
+        <input type="file" id="issuePhoto" accept="image/*" disabled>
+
+        <div class="ai-analysis" id="aiAnalysis" role="note">
+            <p class="field-hint" style="padding:12px; margin:0;">Demo only: the selected issue type is shown to illustrate triage. Photos are not analysed, and this demo does not predict response times.</p>
         </div>
 
-        <button onclick="submitReport()">Submit to CivicGuard System →</button>
+        <div class="self-help" id="selfHelp" aria-live="polite"></div>
+
+        <p class="field-hint" id="localDataHint">This demo does not send reports to the council. Demo entries are saved in this browser only.</p>
+        <button id="submitButton" onclick="submitReport()">Add report to demo queue →</button>
     </div>
 
     <!-- COUNCIL TRIAGE PANEL -->
     <div class="card">
         <div class="card-heading">
-            <h2>🏛️ 2. Council Triage Queue</h2>
-            <button class="export-button" type="button" onclick="exportCouncilLog()">Export Council Log</button>
+            <h2>🏛️ Example council triage queue</h2>
+            <button class="export-button" type="button" onclick="exportCouncilLog()">Export demo log</button>
         </div>
-        <p style="font-size:0.85rem; color:#64748b; margin-top:-5px;">Incoming reports are automatically ranked by severity and synced to local council maintenance.</p>
+        <p style="font-size:0.85rem; color:#64748b; margin-top:-5px;">Fictional sample data for demonstration. Nothing here is sent to a council service.</p>
         <div id="ticketList"></div>
     </div>
 </div>
 <div class="storage-notice" id="storageNotice" role="alert"></div>
 
 <script>
-    const STORAGE_KEY = "civicguard_uk_reports_v1";
+    const STORAGE_KEY = "civicguard_uk_reports_v2";
+    const tenantTranslations = {
+        en: {
+            tenantHeading: "📱 Report a housing repair",
+            languageLabel: "Choose your language",
+            demoNotice: "<strong>Demonstration only:</strong> this page is not connected to Colchester City Council. Example reports are fictional, and submissions stay in this browser only. Do not enter real personal or sensitive information.",
+            nameLabel: "Name / property address or flat number",
+            namePlaceholder: "Demo only: do not enter your real details",
+            categoryLabel: "Issue type",
+            descriptionLabel: "Describe the problem",
+            descriptionPlaceholder: "Briefly describe what is wrong...",
+            photoLabel: "Optional photo",
+            voiceConsent: "I agree to use my browser's speech recognition for dictation. Audio may be processed by the browser/provider; review the text before submitting.",
+            voiceButton: "🎙️ Dictate description",
+            voiceNeedsConsent: "Please agree to voice processing before starting dictation.",
+            voiceUnsupported: "Voice input is not supported in this browser. You can type your report instead.",
+            voiceListening: "Listening… speak clearly, then pause to finish.",
+            voiceDone: "Dictation added. Review and edit the text before submitting.",
+            voiceError: "Voice input could not start. Check microphone permission or type your report.",
+            photoConsent: "I choose to attach a photo to this local demo report. Avoid faces, documents and other personal details.",
+            localDataHint: "This demo does not send reports to the council. Entries are saved in this browser until reset or cleared.",
+            submit: "Add report to demo queue",
+            categories: ["Gas leak / severe flooding / electrical danger (urgent)", "Heating failure / damp and mould / structural crack (priority)", "Dripping tap / loose handle / minor repair (routine)"],
+            emergency: "Do not attempt repairs. If anyone is in immediate danger, leave the area and call 999. For urgent repairs, use the landlord or Council's official emergency number.",
+            selfHelpTitle: "Safe visual guidance",
+            complete: "Mark self-help completed",
+            completed: "Self-help completed"
+        },
+        ar: {
+            tenantHeading: "📱 الإبلاغ عن إصلاح في السكن",
+            languageLabel: "اختر لغتك",
+            demoNotice: "<strong>للعرض التوضيحي فقط:</strong> هذه الصفحة غير متصلة بمجلس مدينة كولشستر. البلاغات المعروضة خيالية، وتبقى البلاغات في هذا المتصفح فقط. لا تُدخل معلومات شخصية حقيقية أو حساسة.",
+            nameLabel: "اسم المستأجر / رقم الشقة",
+            namePlaceholder: "للعرض فقط: لا تُدخل بياناتك الحقيقية",
+            categoryLabel: "نوع العطل",
+            descriptionLabel: "الوصف",
+            descriptionPlaceholder: "اكتب وصفًا مختصرًا للمشكلة...",
+            photoLabel: "تحميل صورة العطل",
+            voiceConsent: "أوافق على استخدام خدمة التعرّف على الكلام في المتصفح للإملاء. قد تتم معالجة الصوت من قبل المتصفح أو مزوّد الخدمة؛ راجع النص قبل الإرسال.",
+            voiceButton: "🎙️ إملاء الوصف",
+            voiceNeedsConsent: "يرجى الموافقة على معالجة الصوت قبل بدء الإملاء.",
+            voiceUnsupported: "الإملاء الصوتي غير مدعوم في هذا المتصفح. يمكنك كتابة البلاغ.",
+            voiceListening: "جارٍ الاستماع… تكلّم بوضوح ثم توقّف للإنهاء.",
+            voiceDone: "تمت إضافة الإملاء. راجع النص وعدّله قبل الإرسال.",
+            voiceError: "تعذّر بدء الإدخال الصوتي. تحقّق من إذن الميكروفون أو اكتب البلاغ.",
+            photoConsent: "أختار إرفاق صورة بهذا البلاغ التجريبي المحلي. تجنّب الوجوه والوثائق وأي معلومات شخصية.",
+            localDataHint: "لا يرسل هذا العرض البلاغات إلى المجلس. تُحفظ الإدخالات في هذا المتصفح حتى إعادة الضبط أو حذفها.",
+            submit: "إضافة البلاغ إلى قائمة العرض",
+            categories: ["تسرب غاز / فيضان شديد / خطر كهربائي (حرج - طارئ)", "عطل التدفئة / الرطوبة والعفن / صدع إنشائي (أولوية متوسطة)", "حنفية تسرب / مقبض باب مفكك / عيب تجميلي (أولوية منخفضة)"],
+            emergency: "لا تحاول الإصلاح بنفسك. إذا كان هناك خطر فوري على أي شخص، غادر المكان واتصل بالرقم 999. للإصلاحات العاجلة، استخدم رقم الطوارئ الرسمي للمالك أو المجلس.",
+            selfHelpTitle: "إرشادات آمنة مصورة",
+            complete: "تحديد اكتمال المساعدة الذاتية",
+            completed: "تمت المساعدة الذاتية"
+        },
+        uk: {
+            tenantHeading: "📱 Повідомити про ремонт житла",
+            languageLabel: "Оберіть мову",
+            demoNotice: "<strong>Лише демонстрація:</strong> ця сторінка не підключена до міської ради Колчестера. Приклади вигадані, а заявки залишаються лише в цьому браузері. Не вводьте справжні особисті чи конфіденційні дані.",
+            nameLabel: "Ім’я орендаря / Номер квартири",
+            namePlaceholder: "Лише демо: не вводьте справжні дані",
+            categoryLabel: "Тип несправності",
+            descriptionLabel: "Опис",
+            descriptionPlaceholder: "Коротко опишіть проблему...",
+            photoLabel: "Завантажте фотографію несправності",
+            voiceConsent: "Я погоджуюся використовувати розпізнавання мовлення у браузері для диктування. Браузер або постачальник може обробляти аудіо; перевірте текст перед надсиланням.",
+            voiceButton: "🎙️ Надиктувати опис",
+            voiceNeedsConsent: "Перш ніж почати диктування, погодьтеся на обробку аудіо.",
+            voiceUnsupported: "Цей браузер не підтримує голосове введення. Ви можете ввести заявку текстом.",
+            voiceListening: "Слухаємо… говоріть чітко, а потім зробіть паузу.",
+            voiceDone: "Диктування додано. Перевірте й відредагуйте текст перед надсиланням.",
+            voiceError: "Не вдалося почати голосове введення. Перевірте доступ до мікрофона або введіть текст.",
+            photoConsent: "Я добровільно додаю фото до цієї локальної демозаявки. Не додавайте обличчя, документи чи інші особисті дані.",
+            localDataHint: "Ця демонстрація не надсилає заявки до ради. Дані зберігаються в цьому браузері до скидання або видалення.",
+            submit: "Додати заявку до демо-черги",
+            categories: ["витік газу / сильне затоплення / небезпека ураження електрострумом (критична - аварійна)", "поломка опалення / волога й цвіль / структурна тріщина (середній пріоритет)", "краниць крана / розхитана ручка / косметична проблема (низький пріоритет)"],
+            emergency: "Не намагайтеся ремонтувати самостійно. Якщо комусь загрожує безпосередня небезпека, залиште приміщення та зателефонуйте 999. Для термінового ремонту скористайтеся офіційним аварійним номером орендодавця або ради.",
+            selfHelpTitle: "Безпечна візуальна інструкція",
+            complete: "Позначити самодопомогу завершеною",
+            completed: "Самодопомогу завершено"
+        },
+        pt: {
+            tenantHeading: "📱 Comunicar uma reparação na habitação",
+            languageLabel: "Escolha o seu idioma",
+            demoNotice: "<strong>Apenas demonstração:</strong> esta página não está ligada à Câmara Municipal de Colchester. Os exemplos são fictícios e os pedidos ficam apenas neste navegador. Não introduza dados pessoais reais ou sensíveis.",
+            nameLabel: "Nome do residente / Número da habitação",
+            namePlaceholder: "Apenas demonstração: não introduza dados reais",
+            categoryLabel: "Tipo de avaria",
+            descriptionLabel: "Descrição",
+            descriptionPlaceholder: "Descreva brevemente o problema...",
+            photoLabel: "Enviar fotografia da avaria",
+            voiceConsent: "Concordo em usar o reconhecimento de voz do navegador para ditar. O áudio pode ser processado pelo navegador ou fornecedor; reveja o texto antes de enviar.",
+            voiceButton: "🎙️ Ditar descrição",
+            voiceNeedsConsent: "Autorize o processamento de voz antes de iniciar a ditagem.",
+            voiceUnsupported: "Este navegador não suporta entrada por voz. Pode escrever o pedido.",
+            voiceListening: "A ouvir… fale claramente e faça uma pausa para terminar.",
+            voiceDone: "Ditagem adicionada. Reveja e edite o texto antes de enviar.",
+            voiceError: "Não foi possível iniciar a entrada por voz. Verifique a permissão do microfone ou escreva o pedido.",
+            photoConsent: "Escolho anexar uma fotografia a este pedido de demonstração local. Evite rostos, documentos e outros dados pessoais.",
+            localDataHint: "Esta demonstração não envia pedidos à Câmara. Os registos ficam neste navegador até serem repostos ou apagados.",
+            submit: "Adicionar pedido à fila de demonstração",
+            categories: ["Fuga de gás / Inundação grave / Perigo eléctrico (Crítica - Emergência)", "Aquecimento avariado / Humidade e bolor / Racha estrutural (Prioridade média)", "Torneira a pingar / Puxador solto / Problema cosmético (Prioridade baixa)"],
+            emergency: "Não tente fazer reparações. Se alguém estiver em perigo imediato, saia do local e ligue 999. Para reparações urgentes, use o número de emergência oficial do senhorio ou da Câmara.",
+            selfHelpTitle: "Instrução visual segura",
+            complete: "Marcar orientação como concluída",
+            completed: "Orientação concluída"
+        },
+        ru: {
+            tenantHeading: "📱 Сообщить о неисправности жилья",
+            languageLabel: "Выберите язык",
+            demoNotice: "<strong>Только демонстрация:</strong> эта страница не подключена к городскому совету Колчестера. Примеры вымышлены, заявки остаются только в этом браузере. Не вводите настоящие личные или конфиденциальные данные.",
+            nameLabel: "Имя жильца / Номер квартиры",
+            namePlaceholder: "Только демо: не вводите настоящие данные",
+            categoryLabel: "Тип неисправности",
+            descriptionLabel: "Описание",
+            descriptionPlaceholder: "Кратко опишите проблему...",
+            photoLabel: "Загрузить фотографию неисправности",
+            voiceConsent: "Я согласен(на) использовать распознавание речи в браузере для диктовки. Браузер или поставщик может обрабатывать аудио; проверьте текст перед отправкой.",
+            voiceButton: "🎙️ Надиктовать описание",
+            voiceNeedsConsent: "Перед диктовкой подтвердите согласие на обработку речи.",
+            voiceUnsupported: "Этот браузер не поддерживает голосовой ввод. Вы можете написать заявку.",
+            voiceListening: "Слушаем… говорите чётко, затем сделайте паузу.",
+            voiceDone: "Текст добавлен. Проверьте и отредактируйте его перед отправкой.",
+            voiceError: "Не удалось начать голосовой ввод. Проверьте разрешение микрофона или напишите заявку.",
+            photoConsent: "Я хочу приложить фото к этой локальной демонстрационной заявке. Не добавляйте лица, документы и другие личные данные.",
+            localDataHint: "Эта демонстрация не отправляет заявки в совет. Записи хранятся в браузере до сброса или удаления.",
+            submit: "Добавить заявку в демо-очередь",
+            categories: ["утечка газа / сильное затопление / опасность поражения электричеством (критическая - аварийная)", "неисправное отопление / сырость и плесень / структурная трещина (средний приоритет)", "протекающий кран / слабая ручка / косметическая проблема (низкий приоритет)"],
+            emergency: "Не пытайтесь ремонтировать самостоятельно. Если кому-либо угрожает непосредственная опасность, покиньте помещение и позвоните по номеру 999. По срочному ремонту обращайтесь по официальному аварийному номеру арендодателя или городского совета.",
+            selfHelpTitle: "Безопасная визуальная инструкция",
+            complete: "Отметить инструкцию выполненной",
+            completed: "Инструкция выполнена"
+        }
+    };
+
+    let voiceRecognition = null;
+
+    function startVoiceDictation() {
+        const language = document.getElementById("tenantLanguage").value;
+        const text = tenantTranslations[language];
+        const status = document.getElementById("voiceStatus");
+        const consent = document.getElementById("voiceConsent");
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!consent.checked) {
+            status.textContent = text.voiceNeedsConsent;
+            consent.focus();
+            return;
+        }
+        if (!Recognition) {
+            status.textContent = text.voiceUnsupported;
+            return;
+        }
+
+        if (voiceRecognition) voiceRecognition.abort();
+        voiceRecognition = new Recognition();
+        voiceRecognition.lang = { en: "en-GB", ar: "ar", ru: "ru-RU", uk: "uk-UA", pt: "pt-PT" }[language];
+        voiceRecognition.continuous = false;
+        voiceRecognition.interimResults = false;
+        voiceRecognition.onresult = event => {
+            const transcript = event.results[0][0].transcript.trim();
+            const description = document.getElementById("issueDesc");
+            description.value = [description.value.trim(), transcript].filter(Boolean).join(" ");
+            status.textContent = text.voiceDone;
+            description.focus();
+        };
+        voiceRecognition.onerror = () => {
+            status.textContent = text.voiceError;
+        };
+        voiceRecognition.onend = () => {
+            voiceRecognition = null;
+        };
+
+        try {
+            status.textContent = text.voiceListening;
+            voiceRecognition.start();
+        } catch (error) {
+            voiceRecognition = null;
+            status.textContent = text.voiceError;
+        }
+    }
+
+    function updateTenantLanguage() {
+        const language = document.getElementById("tenantLanguage").value;
+        const text = tenantTranslations[language];
+        const languageNames = { en: "en-GB", ar: "ar", ru: "ru", uk: "uk", pt: "pt-PT" };
+        document.querySelector(".container .card").dir = language === "ar" ? "rtl" : "ltr";
+        document.querySelector(".container .card").lang = languageNames[language];
+        document.querySelector(".container .card").style.textAlign = language === "ar" ? "right" : "left";
+        document.querySelector(".container .card h2").textContent = text.tenantHeading;
+        document.querySelector('label[for="tenantLanguage"]').textContent = text.languageLabel;
+        document.getElementById("demoNotice").innerHTML = text.demoNotice;
+        document.getElementById("nameLabel").textContent = text.nameLabel;
+        document.getElementById("categoryLabel").textContent = text.categoryLabel;
+        document.getElementById("descriptionLabel").textContent = text.descriptionLabel;
+        document.getElementById("photoLabel").textContent = text.photoLabel;
+        document.getElementById("voiceConsentLabel").textContent = text.voiceConsent;
+        document.getElementById("voiceButton").textContent = text.voiceButton;
+        document.getElementById("photoConsentLabel").textContent = text.photoConsent;
+        document.getElementById("localDataHint").textContent = text.localDataHint;
+        document.getElementById("submitButton").textContent = text.submit + " →";
+        document.getElementById("tenantName").placeholder = text.namePlaceholder;
+        document.getElementById("issueDesc").placeholder = text.descriptionPlaceholder;
+
+        const categorySelect = document.getElementById("issueCategory");
+        [...categorySelect.options].forEach((option, index) => {
+            option.textContent = text.categories[index];
+        });
+        updateSelfHelp();
+
+    }
+
+    function getVisualGuide(language, priority) {
+        const localGuide = visualGuides[language];
+        if (localGuide && Array.isArray(localGuide[priority])) return localGuide[priority];
+        if (priority === 3) return null;
+        if (priority === 2) return visualGuides.en[2];
+        return visualGuides.en[1];
+    }
+
+    function updateSelfHelp() {
+        const language = document.getElementById("tenantLanguage").value;
+        const priority = parseInt(document.getElementById("issueCategory").value);
+        const text = tenantTranslations[language];
+        const panel = document.getElementById("selfHelp");
+        panel.dataset.priority = priority;
+        panel.classList.add("active");
+
+        if (priority === 3) {
+            panel.innerHTML = `<div class="safety-warning"><strong>${text.emergency}</strong></div>`;
+            return;
+        }
+
+        const steps = getVisualGuide(language, priority);
+        panel.innerHTML = `
+            <div class="guide-header">
+                <strong>${text.selfHelpTitle}</strong>
+                <button class="guide-complete" type="button" onclick="markSelfHelpComplete()">${text.complete}</button>
+            </div>
+            <div class="guide-steps">
+                ${steps.map(step => `<div class="guide-step"><span>${step[0]}</span>${step[1]}</div>`).join("")}
+            </div>
+        `;
+    }
+
+    function markSelfHelpComplete() {
+        const language = document.getElementById("tenantLanguage").value;
+        const text = tenantTranslations[language];
+        const button = document.querySelector(".guide-complete");
+        if (button) {
+            button.textContent = text.completed;
+            button.disabled = true;
+            button.dataset.completed = "true";
+        }
+    }
+
+    const visualGuides = {
+        en: {
+            3: null,
+            2: [
+                ["🪟", "Open a window briefly to improve airflow"],
+                ["🧤", "Keep away from wet electrics and damaged surfaces"],
+                ["📞", "Report spreading damp or mould to the Council"]
+            ],
+            1: [
+                ["📷", "Take one clear photo of the fault"],
+                ["🚿", "Close the tap or isolate the minor fitting"],
+                ["✅", "Check whether the problem has stopped"]
+            ]
+        },
+        ar: {
+            3: null,
+            2: [["🪟", "افتح النافذة لفترة قصيرة لتحسين التهوية"], ["🧤", "ابتعد عن الأسلاك المبللة والأسطح التالفة"], ["📞", "أبلغ المجلس إذا استمرت الرطوبة أو انتشرت"]],
+            1: [["📷", "التقط صورة واضحة للعطل"], ["🚿", "أغلق الصنبور أو افصل التجهيز البسيط"], ["✅", "تحقق مما إذا توقف العطل"]]
+        },
+        uk: {
+            3: null,
+            2: [["🪟", "Коротко провітріть приміщення"], ["🧤", "Тримайтеся подалі від мокрих електропроводів і пошкоджених поверхонь"], ["📞", "Повідомте раду про поширення вологи чи цвілі"]],
+            1: [["📷", "Зробіть одне чітке фото несправності"], ["🚿", "Закрийте кран або відключіть дрібну арматуру"], ["✅", "Перевірте, чи припинилася проблема"]]
+        },
+        pt: {
+            3: null,
+            2: [["🪟", "Abra brevemente uma janela para renovar o ar"], ["🧤", "Afaste-se de instalações elétricas molhadas e superfícies danificadas"], ["📞", "Avise a Câmara se a humidade ou o bolor estiver a espalhar-se"]],
+            1: [["📷", "Tire uma fotografia clara da avaria"], ["🚿", "Feche a torneira ou isole a peça menor"], ["✅", "Verifique se o problema parou"]]
+        },
+        ru: {
+            3: null,
+            2: [["🪟", "Коротко проветрите помещение"], ["🧤", "Держитесь подальше от мокрой электропроводки и поврежденных поверхностей"], ["📞", "Сообщите в совет о распространении сырости или плесени"]],
+            1: [["📷", "Сделайте четкое фото неисправности"], ["🚿", "Закройте кран или отключите мелкую арматуру"], ["✅", "Проверьте, прекратилась ли проблема"]]
+        },
+    };
     const defaultReports = [
         {
             id: "CG-1042",
-            tenant: "David Miller - 12 High St, Colchester",
+            tenant: "Sample resident - Example property A",
             categoryText: "Severe Water Leak / Ceiling Collapse Risk",
             priority: 3,
             desc: "Water leaking heavily through kitchen ceiling near light fixture.",
-            img: "https://unsplash.com",
-            status: "Synced to Council Emergency Dispatch (API #9921)",
+            img: "",
+            status: "Example report only - not sent to the Council",
             aiResult: "",
             estimatedTime: "",
             aiConfidence: "",
+            language: "en",
+            selfHelpCompleted: false,
+            recurrenceCount: 0,
+            recurrenceConfirmed: false,
+            resolvedAt: null,
+            followUpAt: null,
+            followUpStatus: "",
             dispatched: false,
             resolved: false
         },
         {
             id: "CG-1041",
-            tenant: "Emma Clarke - Flat 2, North Hill",
+            tenant: "Sample resident - Example property B",
             categoryText: "Black Mould & Heating Failure",
             priority: 2,
             desc: "Boiler not firing up and damp spreading in bedroom wall.",
-            img: "https://unsplash.com",
-            status: "Queued for Council Housing Officer Review",
+            img: "",
+            status: "Example report only - not sent to the Council",
             aiResult: "",
             estimatedTime: "",
             aiConfidence: "",
+            language: "en",
+            selfHelpCompleted: false,
+            recurrenceCount: 0,
+            recurrenceConfirmed: false,
+            resolvedAt: null,
+            followUpAt: null,
+            followUpStatus: "",
             dispatched: false,
             resolved: false
         }
@@ -183,7 +541,7 @@
             if (!Array.isArray(parsed)) throw new Error("Stored report data is not a list.");
             return parsed;
         } catch (error) {
-            showStorageNotice("Saved demo data could not be loaded. The default council log has been restored.");
+            showStorageNotice("Saved demo data could not be loaded. The fictional sample queue has been restored.");
             return defaultReports.map(report => ({ ...report }));
         }
     }
@@ -209,7 +567,7 @@
         const report = reports.find(item => item.id === reportId);
         if (!report || report.resolved) return;
         report.dispatched = true;
-        report.status = "Rapid response team dispatched";
+        report.status = "Demo only: team marked as dispatched";
         renderReports();
     }
 
@@ -217,12 +575,37 @@
         const report = reports.find(item => item.id === reportId);
         if (!report) return;
         report.resolved = true;
-        report.status = "Verified resolved by Council Maintenance";
+        report.status = "Demo only: marked resolved";
+        report.resolvedAt = Date.now();
+        report.followUpAt = Date.now() + (7 * 24 * 60 * 60 * 1000);
+        report.followUpStatus = "Follow-up confirmation due";
+        renderReports();
+    }
+
+    function confirmIssueResolved(reportId) {
+        const report = reports.find(item => item.id === reportId);
+        if (!report) return;
+        report.followUpStatus = "Confirmed resolved after follow-up";
+        report.followUpConfirmedAt = Date.now();
+        report.status = "Demo only: resident confirmed resolution";
+        renderReports();
+    }
+
+    function reportRecurrence(reportId) {
+        const report = reports.find(item => item.id === reportId);
+        if (!report) return;
+        report.resolved = false;
+        report.recurrenceConfirmed = true;
+        report.recurrenceCount = (report.recurrenceCount || 0) + 1;
+        report.priority = report.priority === 3 ? 3 : Math.max(report.priority, 2);
+        report.dispatched = false;
+        report.followUpStatus = "Recurring fault confirmed";
+        report.status = "Demo only: repeated fault reopened";
         renderReports();
     }
 
     function resetDemo() {
-        if (!window.confirm("Reset all CivicGuard demo reports and restore the default council log?")) return;
+        if (!window.confirm("Reset all demo reports and restore the fictional sample queue?")) return;
         try {
             localStorage.removeItem(STORAGE_KEY);
         } catch (error) {
@@ -244,18 +627,19 @@
             return b.priority - a.priority;
         });
         const rows = [
-            ["Reference", "Tenant / Address", "Category", "Priority", "Status", "AI Confidence", "AI Analysis", "Estimated Intervention", "Team Status", "Resolution"],
+            ["Demo reference", "Example resident / address", "Language", "Category", "Demo priority", "Demo status", "Self-help completed", "Repeated fault", "Follow-up status", "Demo team status", "Demo resolution"],
             ...orderedReports.map(report => [
                 report.id,
                 report.tenant,
+                report.language ? report.language.toUpperCase() : "EN",
                 report.categoryText,
                 report.priority === 3 ? "P1" : (report.priority === 2 ? "P2" : "P3"),
                 report.status,
-                report.aiConfidence ? `%${report.aiConfidence}` : "",
-                report.aiResult || "",
-                report.estimatedTime || "",
-                report.dispatched ? "Team En Route" : "Not Dispatched",
-                report.resolved ? "Resolved" : "Open"
+                report.selfHelpCompleted ? "Yes" : "No",
+                report.recurrenceCount ? `${report.recurrenceCount} occurrence(s)` : "No",
+                report.followUpStatus || "",
+                report.dispatched ? "Team En Route (demo)" : "Not Dispatched (demo)",
+                report.resolved ? "Resolved (demo)" : "Open (demo)"
             ])
         ];
         const csv = "\uFEFF" + rows.map(row => row.map(csvValue).join(",")).join("\r\n");
@@ -263,11 +647,21 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "civicguard-council-log.csv";
+        link.download = "civicguard-demo-log.csv";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#39;"
+        })[character]);
     }
 
     function renderReports() {
@@ -281,23 +675,40 @@
         reports.forEach(r => {
             const badgeLabel = r.priority === 3 ? "CRITICAL (P1)" : (r.priority === 2 ? "HIGH / MEDIUM (P2)" : "ROUTINE (P3)");
             const ticketClass = r.resolved ? "resolved" : (r.dispatched ? "team-en-route" : "");
+            const photoMarkup = typeof r.img === "string" && r.img.startsWith("data:image/")
+                ? `<img src="${escapeHtml(r.img)}" alt="Optional photo attached to this demo report">`
+                : `<div class="ticket-image-placeholder" aria-hidden="true">🏠</div>`;
             list.innerHTML += `
                 <div class="ticket urgent-${r.priority} ${ticketClass}">
-                    <img src="${r.img}" alt="Fault Photo">
+                    ${photoMarkup}
                     <div style="flex:1;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <strong>${r.id} - ${r.tenant}</strong>
+                            <strong>${escapeHtml(r.id)} - ${escapeHtml(r.tenant)}</strong>
                             <span class="badge badge-${r.priority}">${badgeLabel}</span>
                         </div>
-                        <div style="font-weight:600; font-size:0.9rem; margin:4px 0;">${r.categoryText}</div>
-                        <div style="font-size:0.85rem; color:#475569;">${r.desc}</div>
-                        ${r.aiResult ? `<div style="font-size:0.82rem; color:#1d4ed8; font-weight:700; margin-top:6px;">AI: ${r.aiConfidence ? `%${r.aiConfidence} ` : ""}${r.aiResult} · Estimated response: ${r.estimatedTime}</div>` : ""}
-                        ${r.dispatched && !r.resolved ? `<span class="team-status">Team En Route</span>` : ""}
-                        ${r.resolved ? `<span class="resolved-status">Resolved</span>` : ""}
-                        <span class="status-tag">✓ ${r.status}</span>
+                        <div style="font-weight:600; font-size:0.9rem; margin:4px 0;">${escapeHtml(r.categoryText)}</div>
+                        <div style="font-size:0.85rem; color:#475569;">${escapeHtml(r.desc)}</div>
+                        ${r.aiResult ? `<div style="font-size:0.82rem; color:#1d4ed8; font-weight:700; margin-top:6px;">Demo triage suggestion only (not photo analysis): ${escapeHtml(r.aiResult)}</div>` : ""}
+                        ${r.dispatched && !r.resolved ? `                        <span class="team-status">Team marked as en route (demo)</span>` : ""}
+                        ${r.resolved ? `<span class="resolved-status">Resolved (demo)</span>` : ""}
+                        ${r.recurrenceCount > 0 || r.recurrenceConfirmed ? `<span class="recurrence-status">Repeated Fault${r.recurrenceCount > 1 ? ` (${r.recurrenceCount} times)` : ""}</span>` : ""}
+                        ${r.language ? `<span class="status-tag">Language: ${escapeHtml(r.language.toUpperCase())}</span>` : ""}
+                        ${r.selfHelpCompleted ? `<span class="status-tag">✓ Safe self-help completed</span>` : ""}
+                        <span class="status-tag">✓ ${escapeHtml(r.status)}</span>
+                        ${r.resolved ? `
+                            <div class="follow-up-panel">
+                                <strong>7-day status check: ${escapeHtml(r.followUpStatus || "Follow-up confirmation due")} (demo)</strong>
+                                ${r.followUpStatus === "Confirmed resolved after follow-up" ? "" : `
+                                    <div class="follow-up-actions">
+                                        <button class="resolve-button" type="button" data-action="confirm" data-report-id="${escapeHtml(r.id)}">Fault is still resolved (demo)</button>
+                                        <button class="dispatch-button" type="button" data-action="reopen" data-report-id="${escapeHtml(r.id)}">Issue has returned (demo)</button>
+                                    </div>
+                                `}
+                            </div>
+                        ` : ""}
                         <div class="ticket-actions">
-                            <button class="dispatch-button" type="button" onclick="dispatchTeam('${r.id}')">Dispatch Rapid Team</button>
-                            <button class="resolve-button" type="button" onclick="markResolved('${r.id}')">Mark Resolved</button>
+                            <button class="dispatch-button" type="button" data-action="dispatch" data-report-id="${escapeHtml(r.id)}">Mark team dispatched (demo)</button>
+                            <button class="resolve-button" type="button" data-action="resolve" data-report-id="${escapeHtml(r.id)}">Mark resolved (demo)</button>
                         </div>
                     </div>
                 </div>
@@ -307,118 +718,107 @@
         saveReports();
     }
 
+    document.getElementById("ticketList").addEventListener("click", event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const handlers = {
+            dispatch: dispatchTeam,
+            resolve: markResolved,
+            confirm: confirmIssueResolved,
+            reopen: reportRecurrence
+        };
+        const handler = handlers[button.dataset.action];
+        if (handler) handler(button.dataset.reportId);
+    });
+
     function submitReport() {
-        const tenant = document.getElementById("tenantName").value || "Anonymous Tenant - Unit 7";
+        const tenant = document.getElementById("tenantName").value.trim() || "Demo resident";
         const select = document.getElementById("issueCategory");
         const priority = parseInt(select.value);
-        const categoryText = select.options[select.selectedIndex].text.split("(")[0].trim();
-        const desc = document.getElementById("issueDesc").value || "Photo evidence attached by tenant.";
+        const categoryText = {
+            3: "Gas leak / severe flooding / electrical danger",
+            2: "Heating failure / damp and mould / structural crack",
+            1: "Dripping tap / loose handle / minor repair"
+        }[priority];
+        const language = document.getElementById("tenantLanguage").value;
+        const desc = document.getElementById("issueDesc").value.trim() || "No description provided.";
         const photoInput = document.getElementById("issuePhoto");
-        const aiResult = document.getElementById("aiResult");
-        const aiText = aiResult.classList.contains("active") ? aiResult.dataset.finding : "";
-        const aiTime = aiResult.classList.contains("active") ? aiResult.dataset.time : "";
-        const aiConfidence = aiResult.classList.contains("active") ? aiResult.dataset.confidence : "";
+        const photoConsent = document.getElementById("photoConsent");
+        if (photoInput.files.length && !photoConsent.checked) {
+            showStorageNotice("Please confirm photo consent before attaching a photo.");
+            return;
+        }
+        const guidanceButton = document.querySelector(".guide-complete");
+        const selfHelpCompleted = Boolean(guidanceButton && guidanceButton.dataset.completed === "true");
 
         const addTicket = (imgUrl) => {
+            const tenantKey = tenant.trim().toLowerCase();
+            const matchingHistory = reports.filter(report =>
+                report.tenant.trim().toLowerCase() === tenantKey &&
+                report.categoryText === categoryText
+            );
+            const previousRecurrences = matchingHistory.reduce(
+                (count, report) => count + (report.recurrenceCount || 0),
+                0
+            );
+            const recurrenceCount = matchingHistory.length ? previousRecurrences + 1 : 0;
+
             reports.push({
-                id: "CG-" + Math.floor(1043 + Math.random() * 900),
+                id: "CG-" + Date.now(),
                 tenant: tenant,
                 categoryText: categoryText,
                 priority: priority,
                 desc: desc,
                 img: imgUrl,
-                aiResult: aiText,
-                estimatedTime: aiTime,
-                aiConfidence: aiConfidence,
+                aiResult: "",
+                estimatedTime: "",
+                aiConfidence: "",
+                language: language,
+                selfHelpCompleted: selfHelpCompleted,
+                recurrenceCount: recurrenceCount,
+                recurrenceConfirmed: recurrenceCount > 0,
+                resolvedAt: null,
+                followUpAt: null,
+                followUpStatus: recurrenceCount > 0 ? "Repeated fault detected from report history" : "",
                 dispatched: false,
                 resolved: false,
-                status: priority === 3 ? "URGENT: Auto-Dispatched to Council Rapid Response" : "Synced to Council Maintenance Portal"
+                status: "Demo only: not sent to Colchester City Council"
             });
             renderReports();
             document.getElementById("tenantName").value = "";
             document.getElementById("issueDesc").value = "";
             photoInput.value = "";
-            clearTimeout(aiAnalysisTimer);
-            document.getElementById("aiLoading").classList.remove("active");
-            const aiResult = document.getElementById("aiResult");
-            aiResult.classList.remove("active");
-            aiResult.innerHTML = "";
-            delete aiResult.dataset.finding;
-            delete aiResult.dataset.time;
-            delete aiResult.dataset.confidence;
+            photoConsent.checked = false;
+            photoInput.disabled = true;
+            document.getElementById("voiceConsent").checked = false;
+            document.getElementById("voiceStatus").textContent = "";
         };
 
         if (photoInput.files && photoInput.files[0]) {
             const reader = new FileReader();
-            reader.onload = function(e) { addTicket(e.target.result); };
+            reader.onload = function(e) {
+                if (typeof e.target.result !== "string" || !e.target.result.startsWith("data:image/")) {
+                    showStorageNotice("The selected image could not be read. Please choose another image.");
+                    return;
+                }
+                addTicket(e.target.result);
+            };
+            reader.onerror = () => showStorageNotice("The selected image could not be read. Please choose another image.");
             reader.readAsDataURL(photoInput.files[0]);
         } else {
-            addTicket("https://unsplash.com");
+            addTicket("");
         }
     }
 
-    let aiAnalysisTimer;
-
-    function getAiAnalysis(priority) {
-        const analyses = {
-            3: {
-                confidence: 96,
-                finding: "Water Leak / Mould Risk Detected",
-                time: "30-60 minutes"
-            },
-            2: {
-                confidence: 93,
-                finding: "Damp / Mould or Structural Damage Risk Detected",
-                time: "4-8 hours"
-            },
-            1: {
-                confidence: 91,
-                finding: "Low-Risk Cosmetic or Minor Fault Detected",
-                time: "1-3 working days"
-            }
-        };
-        return analyses[priority] || analyses[1];
-    }
-
-    function runAiImageAnalysis() {
-        const loading = document.getElementById("aiLoading");
-        const result = document.getElementById("aiResult");
-        const priority = parseInt(document.getElementById("issueCategory").value);
-
-        clearTimeout(aiAnalysisTimer);
-        result.classList.remove("active");
-        loading.classList.add("active");
-
-        aiAnalysisTimer = setTimeout(() => {
-            const analysis = getAiAnalysis(priority);
-            result.dataset.finding = analysis.finding;
-            result.dataset.time = analysis.time;
-            result.dataset.confidence = analysis.confidence;
-            result.innerHTML = `
-                <strong>%${analysis.confidence} ${analysis.finding}</strong>
-                <div class="ai-meta">
-                    <span class="ai-chip">AI Confidence: %${analysis.confidence}</span>
-                    <span class="ai-chip">Estimated Intervention: ${analysis.time}</span>
-                </div>
-            `;
-            loading.classList.remove("active");
-            result.classList.add("active");
-        }, 1500);
-    }
-
-    document.getElementById("issuePhoto").addEventListener("change", function() {
-        if (this.files && this.files[0]) {
-            runAiImageAnalysis();
-        }
-    });
-
-    document.getElementById("issueCategory").addEventListener("change", function() {
+    document.getElementById("photoConsent").addEventListener("change", function() {
         const photoInput = document.getElementById("issuePhoto");
-        if (photoInput.files && photoInput.files[0]) {
-            runAiImageAnalysis();
-        }
+        photoInput.disabled = !this.checked;
+        if (!this.checked) photoInput.value = "";
     });
 
+    document.getElementById("issueCategory").addEventListener("change", updateSelfHelp);
+
+    updateTenantLanguage();
     renderReports();
 </script>
 
