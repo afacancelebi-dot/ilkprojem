@@ -145,6 +145,13 @@
         .guide-launch-button { border-color: #b7d1e4; background: #edf5fb; color: #174e78; }
         .guide-dialog { width: min(820px, calc(100% - 24px)); max-width: 820px; max-height: 92vh; overflow: auto; padding: 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
         .guide-dialog::backdrop { background: rgba(11,26,44,.68); }
+        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        .guide-consent-panel { padding: 20px; border: 1px solid #cfe0ee; border-radius: 9px; background: #f5f9fc; }
+        .guide-consent-panel[hidden], #quickFixGuide[hidden] { display: none; }
+        .guide-consent-panel h3 { margin: 0; color: var(--navy); font-size: 1rem; }
+        .guide-consent-panel p { margin: 8px 0 13px; color: #52677d; font-size: .84rem; }
+        .guide-consent-panel .check-label { margin: 14px 0; }
+        .small-button:disabled { cursor: not-allowed; opacity: .55; }
         .quick-guide { margin: 0; padding: 18px; border: 1px solid #cfe0ee; border-radius: 9px; background: #f5f9fc; }
         .quick-guide-heading { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
         .quick-guide-heading h2 { margin: 0; color: var(--navy); font-size: .98rem; }
@@ -303,7 +310,7 @@
                         <option value="hi-IN">हिन्दी - Hindi (hi-IN)</option>
                         <option value="ar-SA">العربية - Arabic (ar-SA)</option>
                     </select>
-                    <p class="field-hint" id="guideLanguageHint" data-i18n="guideLanguageHint">Choose your language first. Guide text, narration, and voice reports use this setting.</p>
+                    <p class="field-hint" id="guideLanguageHint" data-i18n="guideLanguageHint">Choose your language first. Guide text, narration, and voice reports use this setting. English uses en-GB where your browser has that voice.</p>
                 </div>
                 <label class="field-label" for="propertyAddress" data-i18n="propertyAddressLabel">Property address</label>
                 <input class="field-control" id="propertyAddress" type="text" maxlength="180" autocomplete="street-address" required data-i18n-placeholder="propertyAddressPlaceholder" placeholder="Enter the full property address">
@@ -336,6 +343,7 @@
                         </select>
                     </div>
                 </div>
+                <p class="field-hint" data-i18n="guideAvailabilityNote">An optional visual and audio guide opens for Heating &amp; Hot Water. Other issue types can be reported directly.</p>
                 <div class="guide-launch" id="guideLaunch" hidden>
                     <button class="small-button guide-launch-button" id="openGuideButton" type="button" data-i18n="openGuide">Open Visual &amp; Audio Guide</button>
                 </div>
@@ -396,12 +404,12 @@
         </div>
         <section class="dashboard-savings" aria-label="Self-help demo savings" data-i18n-aria-label="savingsCaption">
             <article class="kpi-card compliance">
-                <span class="kpi-label" data-i18n="preventedCallouts">Prevented Callouts (demo)</span>
+                <span class="kpi-label" data-i18n="preventedCallouts">Resident-reported resolutions (demo)</span>
                 <strong class="kpi-value" id="preventedCalloutsCount">0</strong>
                 <span class="kpi-note" data-i18n="savingsNote">Illustrative only · £120 per simulated self-help success</span>
             </article>
             <article class="kpi-card">
-                <span class="kpi-label" data-i18n="savedBudget">Saved Budget (demo)</span>
+                <span class="kpi-label" data-i18n="savedBudget">Illustrative value estimate (demo)</span>
                 <strong class="kpi-value" id="savedBudgetValue">£0</strong>
                 <span class="kpi-note" data-i18n="savingsNote">Illustrative only · £120 per simulated self-help success</span>
             </article>
@@ -485,12 +493,22 @@
 
 <div class="notice" id="notice" role="alert" aria-live="assertive"></div>
 
-<dialog class="guide-dialog" id="guideDialog" aria-labelledby="quickGuideTitle" aria-describedby="quickGuideIntro">
-    <section class="quick-guide" id="quickFixGuide" aria-labelledby="quickGuideTitle">
+<dialog class="guide-dialog" id="guideDialog" aria-labelledby="guideDialogTitle">
+    <h2 class="visually-hidden" id="guideDialogTitle" data-i18n="guideDialogTitle">Optional boiler checks</h2>
+    <div class="guide-consent-panel" id="guideConsentPanel">
+        <h3 data-i18n="guideConsentHeading">Before viewing these optional checks</h3>
+        <p data-i18n="guideConsentMessage">This prototype guide has not been approved by CBH. It is voluntary and covers visual checks only, not repairs. You can skip it and report the issue. It does not submit or cancel a report or appointment and is not a waiver of your rights. Stop if anything seems unsafe.</p>
+        <label class="check-label">
+            <input type="checkbox" id="guideConsent">
+            <span data-i18n="guideConsentCheckbox">I choose to view this optional guide.</span>
+        </label>
+        <button class="small-button" id="continueGuideButton" type="button" data-i18n="continueGuide" disabled>Continue to guide</button>
+    </div>
+    <section class="quick-guide" id="quickFixGuide" hidden aria-labelledby="quickGuideTitle">
         <div class="quick-guide-heading">
             <div>
-                <h2 id="quickGuideTitle" data-i18n="quickGuideTitle">Quick Fix Guide (safe checks)</h2>
-                <p class="field-hint" id="quickGuideIntro" data-i18n="quickGuideIntro">Use only safe checks; guide text and audio follow your selected language above. Do not attempt repairs.</p>
+                <h2 id="quickGuideTitle" data-i18n="quickGuideTitle">Optional Boiler Checks</h2>
+                <p class="field-hint" id="quickGuideIntro" data-i18n="quickGuideIntro">Look at the pressure gauge only. This is not repair advice; follow your boiler manual and report concerns to CBH.</p>
             </div>
             <span class="guide-safety-mark" aria-hidden="true">!</span>
         </div>
@@ -498,9 +516,10 @@
         <ol class="guide-steps" id="guideSteps"></ol>
         <div class="guide-actions">
             <button class="small-button" id="listenGuideButton" type="button" data-i18n="listenGuide">🔊 Listen to Guide (Sesli Dinle)</button>
-            <button class="small-button guide-solved-button" id="problemSolvedButton" type="button" data-i18n="problemSolved">Problem Solved! Cancel Callout (demo)</button>
+            <button class="small-button guide-solved-button" id="problemSolvedButton" type="button" data-i18n="problemSolved">I think it helped (demo)</button>
+            <button class="small-button" id="stillNeedHelpButton" type="button" data-i18n="stillNeedHelpButton">Still need help — continue report</button>
         </div>
-        <p class="field-hint guide-demo-note" data-i18n="calloutDemoNote">Demo only: this does not cancel a real repair appointment or create a real saving.</p>
+        <p class="field-hint guide-demo-note" data-i18n="calloutDemoNote">Prototype only; CBH approval is needed before live use. Your feedback is unverified and does not change any repair appointment.</p>
     </section>
     <div class="modal-actions">
         <button class="utility-button" id="closeGuide" type="button" data-i18n="close">Close</button>
@@ -532,17 +551,24 @@
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
             compensationNote: "Estimated exposure avoided · simulation", reportHeading: "Report a housing issue",
             reportIntro: "Create a local demo case and see its indicative risk score.", categoryLabel: "Category",
-            quickGuideTitle: "Quick Fix Guide (safe checks)", quickGuideIntro: "Use only safe checks; guide text and audio follow your selected language above. Do not attempt repairs.",
+            quickGuideTitle: "Optional Boiler Checks", quickGuideIntro: "Look at the pressure gauge only. This is not repair advice; follow your boiler manual and report concerns to CBH.",
+            guideAvailabilityNote: "An optional visual and audio guide opens for Heating & Hot Water. Other issue types can be reported directly.",
+            guideDialogTitle: "Optional boiler checks",
+            guideConsentHeading: "Before viewing these optional checks",
+            guideConsentMessage: "This prototype guide has not been approved by CBH. It is voluntary and covers visual checks only, not repairs. You can skip it and report the issue. It does not submit or cancel a report or appointment and is not a waiver of your rights. Stop if anything seems unsafe.",
+            guideConsentCheckbox: "I choose to view this optional guide.",
+            guideConsentRequired: "Choose to view the optional guide before recording feedback.",
+            continueGuide: "Continue to guide",
             openGuide: "Open Visual & Audio Guide",
             listenGuide: "🔊 Listen to Guide (Sesli Dinle)", stopGuide: "⏹ Stop Guide",
-            problemSolved: "Problem Solved! Cancel Callout (demo)",
-            calloutDemoNote: "Demo only: this does not cancel a real repair appointment or create a real saving.",
-            selfHelpThanks: "Thanks for trying the self-help guide. Demo counters updated; no real callout was cancelled.",
+            problemSolved: "I think the guide helped (demo)",
+            stillNeedHelpButton: "Still need help — continue report",
+            calloutDemoNote: "Prototype only; CBH approval is needed before live use. Your feedback is unverified and does not change any repair appointment.",
+            selfHelpThanks: "Thanks. Your optional feedback is recorded in this demo only; your form is unchanged and no repair appointment was cancelled.",
+            stillNeedHelp: "Your form is unchanged. Complete it and submit if you still need CBH help.",
             speechUnavailable: "Speech playback is unavailable in this browser.",
             speechPlaybackError: "The guide could not be played. Check browser audio settings and try again.",
-            guideHeatingAlt: "Illustration of a boiler pressure gauge and filling loop, for identification only.",
-            guideElectricalAlt: "Illustration of a consumer unit with a tripped circuit breaker and RCD.",
-            guidePlumbingAlt: "Illustration of an under-sink U-bend and main stopcock.",
+            guideHeatingAlt: "Illustration of a boiler pressure gauge, for identification only.",
             propertyAddressLabel: "Property address (required)", propertyAddressPlaceholder: "Enter the full property address",
             postcodeLabel: "Postcode (required)", postcodePlaceholder: "e.g. CO1 1AA",
             residentNameLabel: "Resident name (optional)", residentNamePlaceholder: "Optional",
@@ -558,7 +584,7 @@
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Written issue report",
             guideLanguageLabel: "Your language (guide & voice report)",
-            guideLanguageHint: "Choose your language first. Guide text, narration, and voice reports use this setting.",
+            guideLanguageHint: "Choose your language first. Guide text, narration, and voice reports use this setting. English uses en-GB where your browser has that voice.",
             voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
@@ -588,8 +614,8 @@
             filterCategoryLabel: "Work type", filterAreaLabel: "Area", filterPriorityLabel: "Priority",
             filterStatusLabel: "Work status", filterTeamLabel: "Assigned team", filterAll: "All",
             filterCaption: "Case filters", noFilteredCases: "No cases match these filters.",
-            savingsCaption: "Self-help demo savings", preventedCallouts: "Prevented Callouts (demo)",
-            savedBudget: "Saved Budget (demo)", savingsNote: "Illustrative only · £120 per simulated self-help success",
+            savingsCaption: "Self-help demo outcomes", preventedCallouts: "Resident-reported resolutions (demo)",
+            savedBudget: "Illustrative value estimate (demo)", savingsNote: "Estimate only · £120 per resident-reported outcome; no callout is cancelled",
             teamDamp: "Damp & Mould Team", teamPlumbing: "Plumbing Repairs Team",
             teamHeating: "Heating & Hot Water Team", teamElectrical: "Electrical Repairs Team",
             teamStructural: "Building & Structural Team", assignedTeamLabel: "Assigned team",
@@ -633,17 +659,24 @@
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
             compensationNote: "Tahmini önlenen maruziyet · simülasyon", reportHeading: "Konut sorununu bildir",
             reportIntro: "Yerel bir demo kaydı oluşturun ve örnek risk puanını görün.", categoryLabel: "Kategori",
-            quickGuideTitle: "Hızlı Çözüm Rehberi (güvenli kontroller)", quickGuideIntro: "Yalnızca güvenli kontrolleri yapın; rehber metni ve seslendirme yukarıda seçilen dilde olur. Onarım denemeyin.",
+            quickGuideTitle: "İsteğe Bağlı Kombi Kontrolleri", quickGuideIntro: "Yalnızca basınç göstergesine bakın. Bu bir onarım önerisi değildir; kombi kılavuzunu izleyin ve endişenizi CBH'ye bildirin.",
+            guideAvailabilityNote: "İsteğe bağlı görsel ve sesli rehber Isıtma ve Sıcak Su seçeneğinde açılır. Diğer sorun türlerini doğrudan bildirebilirsiniz.",
+            guideDialogTitle: "İsteğe bağlı kombi kontrolleri",
+            guideConsentHeading: "Bu isteğe bağlı kontrolleri görmeden önce",
+            guideConsentMessage: "Bu demo rehberi CBH tarafından henüz onaylanmamıştır. İsteğe bağlıdır ve yalnızca görsel kontroller içerir; onarım talimatı değildir. İsterseniz atlayıp sorunu bildirebilirsiniz. Bildirimi veya randevuyu göndermez ya da iptal etmez; haklarınızdan feragat anlamına gelmez. Güvensiz bir durum fark ederseniz durun.",
+            guideConsentCheckbox: "Bu isteğe bağlı rehberi görüntülemeyi seçiyorum.",
+            guideConsentRequired: "Geri bildirim vermeden önce isteğe bağlı rehberi görüntülemeyi seçin.",
+            continueGuide: "Rehbere devam et",
             openGuide: "Görsel ve Sesli Rehberi Aç",
             listenGuide: "🔊 Rehberi Dinle", stopGuide: "⏹ Rehberi Durdur",
-            problemSolved: "Sorun Çözüldü! Usta Çağrısını İptal Et (demo)",
-            calloutDemoNote: "Yalnızca demo: gerçek bir onarım randevusunu iptal etmez veya gerçek tasarruf oluşturmaz.",
-            selfHelpThanks: "Rehberi denediğiniz için teşekkürler. Demo sayaçları güncellendi; gerçek bir usta çağrısı iptal edilmedi.",
+            problemSolved: "Rehberin yardımcı olduğunu düşünüyorum (demo)",
+            stillNeedHelpButton: "Hâlâ yardım gerekli — bildirime devam et",
+            calloutDemoNote: "Yalnızca prototip; gerçek kullanım öncesi CBH onayı gerekir. Geri bildiriminiz doğrulanmaz ve hiçbir randevuyu değiştirmez.",
+            selfHelpThanks: "Teşekkürler. İsteğe bağlı geri bildiriminiz yalnızca demoya kaydedildi; formunuz değişmedi ve gerçek bir randevu iptal edilmedi.",
+            stillNeedHelp: "Formunuz değişmedi. CBH yardımına hâlâ ihtiyacınız varsa doldurup gönderin.",
             speechUnavailable: "Bu tarayıcıda sesli okuma kullanılamıyor.",
             speechPlaybackError: "Rehber seslendirilemedi. Tarayıcı ses ayarlarını kontrol edip yeniden deneyin.",
-            guideHeatingAlt: "Yalnızca tanıma amaçlı kombi basınç göstergesi ve doldurma hattı çizimi.",
-            guideElectricalAlt: "Atmış bir devre kesici ve kaçak akım rölesi bulunan sigorta kutusu çizimi.",
-            guidePlumbingAlt: "Lavabo altındaki U sifonu ve ana su vanası çizimi.",
+            guideHeatingAlt: "Yalnızca tanıma amaçlı kombi basınç göstergesi çizimi.",
             propertyAddressLabel: "Konut adresi (zorunlu)", propertyAddressPlaceholder: "Tam konut adresini girin",
             postcodeLabel: "Posta kodu (zorunlu)", postcodePlaceholder: "Örn. CO1 1AA",
             residentNameLabel: "Kiracı adı (isteğe bağlı)", residentNamePlaceholder: "İsteğe bağlı",
@@ -659,7 +692,7 @@
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Yazılı bildirim (sorun açıklaması)",
             guideLanguageLabel: "Diliniz (rehber ve sesli bildirim)",
-            guideLanguageHint: "Önce dilinizi seçin. Rehber metni, seslendirme ve sesli bildirimler bu dili kullanır.",
+            guideLanguageHint: "Önce dilinizi seçin. Rehber metni, seslendirme ve sesli bildirimler bu dili kullanır. Tarayıcınız destekliyorsa İngilizce en-GB sesini kullanır.",
             voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
@@ -689,8 +722,8 @@
             filterCategoryLabel: "İş türü", filterAreaLabel: "Bölge", filterPriorityLabel: "Öncelik",
             filterStatusLabel: "İş durumu", filterTeamLabel: "Atanan ekip", filterAll: "Tümü",
             filterCaption: "Kayıt filtreleri", noFilteredCases: "Bu filtrelerle eşleşen kayıt yok.",
-            savingsCaption: "Kendi kendine çözüm demo tasarrufu", preventedCallouts: "Önlenen Usta Çağrısı (demo)",
-            savedBudget: "Tasarruf Edilen Bütçe (demo)", savingsNote: "Yalnızca tahmini · her demo çözümü için £120",
+            savingsCaption: "Kendi kendine rehber demo sonuçları", preventedCallouts: "Kiracının bildirdiği çözümler (demo)",
+            savedBudget: "Örnek tahmini değer (demo)", savingsNote: "Yalnızca tahmin · kiracının bildirdiği sonuç başına £120; gerçek çağrı iptal edilmez",
             teamDamp: "Rutubet ve Küf Ekibi", teamPlumbing: "Su Tesisatı Onarım Ekibi",
             teamHeating: "Isıtma ve Sıcak Su Ekibi", teamElectrical: "Elektrik Onarım Ekibi",
             teamStructural: "Bina ve Yapı Ekibi", assignedTeamLabel: "Atanan ekip",
@@ -934,13 +967,11 @@
                 <text x="66" y="137" font-size="12" fill="#52677d">0.5</text><text x="88" y="52" font-size="12" fill="#176444">1.0</text>
                 <text x="119" y="52" font-size="12" fill="#176444">1.5</text><text x="157" y="96" font-size="12" fill="#52677d">2.5</text>
                 <text x="88" y="111" font-size="13" font-weight="700" fill="#183452">bar</text>
-                <path d="M225 67 H340 V99 H225 Z M252 99 V126 H318 V99" fill="none" stroke="#375b78" stroke-width="8" stroke-linejoin="round"/>
-                <path d="M281 67 V42 H309" fill="none" stroke="#375b78" stroke-width="8" stroke-linecap="round"/>
-                <circle cx="309" cy="42" r="12" fill="#fff" stroke="#b65d34" stroke-width="6"/>
-                <text x="365" y="72" font-size="16" font-weight="700" fill="#183452">Gauge + filling loop</text>
-                <text x="365" y="97" font-size="13" fill="#52677d">Visual reference only</text>
-                <text x="365" y="119" font-size="13" fill="#176444">Green: 1.0-1.5 bar*</text>
-                <text x="365" y="143" font-size="11" fill="#52677d">*Check your boiler manual</text>
+                <rect x="220" y="43" width="250" height="92" rx="10" fill="#eef5fa" stroke="#d7e1ea"/>
+                <text x="242" y="70" font-size="16" font-weight="700" fill="#183452">Pressure gauge</text>
+                <text x="242" y="91" font-size="13" fill="#52677d">Visual reference only</text>
+                <text x="242" y="112" font-size="13" fill="#176444">Green: 1.0-1.5 bar*</text>
+                <text x="242" y="127" font-size="10" fill="#52677d">*Check your boiler manual</text>
             </svg>`,
             steps: {
                 "en-GB": ["Look at the pressure gauge only. 1.0 to 1.5 bar is an illustrative reference; your boiler manual takes priority.", "Do not operate the filling valve or open the boiler. If there is an error or the reading is outside your manual's range, report it."],
@@ -950,55 +981,6 @@
                 "pt-PT": ["Observe apenas o manómetro. O intervalo de 1,0 a 1,5 bar é apenas indicativo; o manual da sua caldeira prevalece.", "Não mexa na válvula de enchimento nem abra a caldeira. Comunique erros ou valores fora do intervalo do manual."],
                 "hi-IN": ["केवल दबाव गेज देखें। 1.0 से 1.5 बार केवल एक संकेत है; आपके बॉयलर का मैनुअल प्राथमिक है।", "फिलिंग वाल्व न चलाएँ और बॉयलर न खोलें। त्रुटि या मैनुअल की सीमा से बाहर रीडिंग पर CBH को सूचना दें।"],
                 "ar-SA": ["انظر إلى مقياس الضغط فقط. من 1.0 إلى 1.5 بار نطاق إرشادي؛ دليل الغلاية الخاصة بك هو المرجع.", "لا تشغّل صمام التعبئة ولا تفتح الغلاية. أبلغ CBH عند ظهور خطأ أو قراءة خارج نطاق الدليل."]
-            }
-        },
-        electrical: {
-            altKey: "guideElectricalAlt",
-            svg: `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img">
-                <rect x="14" y="12" width="492" height="156" rx="14" fill="#f8fafc" stroke="#d7e1ea"/>
-                <rect x="50" y="25" width="205" height="130" rx="8" fill="#fff" stroke="#375b78" stroke-width="4"/>
-                <text x="72" y="48" font-size="14" font-weight="700" fill="#183452">Consumer unit (illustration)</text>
-                <rect x="72" y="61" width="67" height="76" rx="5" fill="#eef3f6" stroke="#90a5b7"/>
-                <rect x="155" y="61" width="79" height="76" rx="5" fill="#eef3f6" stroke="#90a5b7"/>
-                <text x="84" y="80" font-size="10" fill="#52677d">MCB</text><rect x="94" y="88" width="21" height="33" rx="4" fill="#fff" stroke="#52677d" stroke-width="2"/>
-                <path d="M104 114 V96" stroke="#1769aa" stroke-width="5" stroke-linecap="round"/><path d="M98 100 L104 92 L110 100" fill="none" stroke="#1769aa" stroke-width="3"/>
-                <text x="165" y="80" font-size="10" fill="#52677d">RCD / RCD test</text><rect x="180" y="88" width="29" height="33" rx="4" fill="#fff" stroke="#52677d" stroke-width="2"/>
-                <path d="M194 96 V112" stroke="#b74444" stroke-width="5" stroke-linecap="round"/>
-                <text x="296" y="63" font-size="16" font-weight="700" fill="#183452">Reset only if safe</text>
-                <text x="296" y="88" font-size="13" fill="#52677d">Dry, intact equipment only</text>
-                <text x="296" y="112" font-size="13" fill="#a12525">Water / heat / sparks?</text>
-                <text x="296" y="135" font-size="13" font-weight="700" fill="#a12525">Do not touch. Report.</text>
-            </svg>`,
-            steps: {
-                "en-GB": ["If there is water, heat, sparks or a burning smell, do not touch the fuse box. Move away and contact emergency repairs.", "Only if it is dry and undamaged, follow CBH's reset guidance once. Never remove the cover; if the switch trips again, stop and report it."],
-                "uk-UA": ["Якщо є вода, нагрівання, іскри або запах гару, не торкайтеся електрощита. Відійдіть і зверніться до аварійної служби.", "Лише якщо все сухе й не пошкоджене, один раз виконайте інструкцію CBH щодо скидання. Не знімайте кришку; якщо вимикач спрацьовує знову, повідомте про це."],
-                "ru-RU": ["Если есть вода, нагрев, искры или запах гари, не прикасайтесь к электрощиту. Отойдите и обратитесь в аварийную службу.", "Только если всё сухое и неповреждённое, один раз следуйте инструкции CBH по сбросу. Не снимайте крышку; если выключатель сработает снова, сообщите об этом."],
-                "ro-RO": ["Dacă observați apă, căldură, scântei sau miros de ars, nu atingeți tabloul electric. Îndepărtați-vă și contactați serviciul de urgență pentru reparații.", "Numai dacă este uscat și intact, urmați o singură dată instrucțiunile CBH de resetare. Nu scoateți capacul; dacă întrerupătorul declanșează din nou, raportați."],
-                "pt-PT": ["Se houver água, calor, faíscas ou cheiro a queimado, não toque no quadro elétrico. Afaste-se e contacte a assistência de emergência.", "Só se estiver seco e intacto, siga uma vez as instruções de reposição da CBH. Nunca retire a tampa; se o disjuntor voltar a disparar, comunique o problema."],
-                "hi-IN": ["पानी, गर्मी, चिंगारी या जलने की गंध हो तो फ्यूज़ बॉक्स न छुएँ। दूर हटें और आपातकालीन मरम्मत सेवा से संपर्क करें।", "केवल सूखा और सही-सलामत होने पर CBH के रीसेट निर्देश एक बार मानें। कवर न खोलें; स्विच फिर ट्रिप हो तो रिपोर्ट करें।"],
-                "ar-SA": ["إذا وُجد ماء أو حرارة أو شرر أو رائحة احتراق، فلا تلمس لوحة الكهرباء. ابتعد واتصل بخدمة الإصلاح الطارئ.", "إذا كانت جافة وسليمة فقط، فاتبع إرشادات CBH لإعادة الضبط مرة واحدة. لا تنزع الغطاء؛ إذا فصل المفتاح مرة أخرى فأبلغ عن ذلك."]
-            }
-        },
-        leak: {
-            altKey: "guidePlumbingAlt",
-            svg: `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img">
-                <rect x="14" y="12" width="492" height="156" rx="14" fill="#f8fafc" stroke="#d7e1ea"/>
-                <path d="M55 43 H235 V68 H55 Z M75 68 V94 H95 V116 C95 144 195 144 195 116 V94 H215 V68" fill="none" stroke="#375b78" stroke-width="9" stroke-linejoin="round"/>
-                <path d="M115 94 H175" stroke="#7894aa" stroke-width="8"/>
-                <text x="111" y="162" font-size="13" font-weight="700" fill="#183452">U-bend (do not dismantle)</text>
-                <path d="M300 55 H456 V82 H300 Z M329 82 V113 H429 V82" fill="none" stroke="#375b78" stroke-width="8" stroke-linejoin="round"/>
-                <circle cx="380" cy="53" r="16" fill="#fff" stroke="#b65d34" stroke-width="6"/>
-                <path d="M364 53 H396 M380 37 V69" stroke="#b65d34" stroke-width="4" stroke-linecap="round"/>
-                <text x="322" y="143" font-size="13" font-weight="700" fill="#183452">Known stopcock</text>
-            </svg>`,
-            steps: {
-                "en-GB": ["Only for a minor leak, and only if the known stopcock is safely reachable with dry hands, close it gently. Do not force a stuck valve.", "Do not dismantle the U-bend. If water is near electrics or the leak continues, keep away and contact emergency repairs."],
-                "uk-UA": ["Лише при невеликому витоку та якщо до відомого крана можна безпечно дістатися сухими руками, обережно закрийте його. Не застосовуйте силу.", "Не розбирайте U-подібний сифон. Якщо вода біля електрики або витік триває, відійдіть і зверніться до аварійної служби."],
-                "ru-RU": ["Только при небольшой протечке и если до известного крана можно безопасно добраться сухими руками, осторожно закройте его. Не применяйте силу.", "Не разбирайте U-образный сифон. Если вода рядом с электричеством или течь продолжается, отойдите и обратитесь в аварийную службу."],
-                "ro-RO": ["Doar pentru o scurgere minoră și dacă robinetul principal cunoscut este accesibil în siguranță cu mâinile uscate, închideți-l ușor. Nu forțați robinetul.", "Nu demontați sifonul în U. Dacă apa este aproape de instalația electrică sau scurgerea continuă, îndepărtați-vă și contactați serviciul de urgență."],
-                "pt-PT": ["Só perante uma fuga pequena e se conseguir alcançar em segurança a torneira principal conhecida com as mãos secas, feche-a devagar. Não force uma torneira presa.", "Não desmonte o sifão em U. Se houver água perto de eletricidade ou a fuga continuar, afaste-se e contacte a assistência de emergência."],
-                "hi-IN": ["केवल छोटी लीकेज में, और जब मुख्य वाल्व सूखे हाथों से सुरक्षित रूप से पहुँचा जा सके, तो उसे धीरे से बंद करें। अटके वाल्व पर ज़ोर न लगाएँ।", "U-बेंड को न खोलें। पानी बिजली के पास हो या रिसाव जारी रहे तो दूर हटें और आपातकालीन मरम्मत सेवा से संपर्क करें।"],
-                "ar-SA": ["في حالة تسرب بسيط فقط، وإذا أمكن الوصول بأمان إلى صمام الإغلاق المعروف بيدين جافتين، فأغلقه برفق. لا تجبر الصمام العالق.", "لا تفك مصيدة U. إذا كان الماء قرب الكهرباء أو استمر التسرب، فابتعد واتصل بخدمة الإصلاح الطارئ."]
             }
         }
     };
@@ -1016,9 +998,19 @@
         updateQuickFixGuide();
         const launcher = document.getElementById("guideLaunch");
         if (launcher.hidden) return;
+        document.getElementById("guideConsent").checked = false;
+        document.getElementById("continueGuideButton").disabled = true;
+        document.getElementById("guideConsentPanel").hidden = false;
+        document.getElementById("quickFixGuide").hidden = true;
         const dialog = document.getElementById("guideDialog");
         if (!dialog.open) dialog.showModal();
-        document.getElementById("closeGuide").focus();
+        document.getElementById("guideConsent").focus();
+    }
+    function continueToQuickGuide() {
+        if (!document.getElementById("guideConsent").checked) return;
+        document.getElementById("guideConsentPanel").hidden = true;
+        document.getElementById("quickFixGuide").hidden = false;
+        document.getElementById("listenGuideButton").focus();
     }
     function updateQuickFixGuide() {
         const category = document.getElementById("category").value;
@@ -1066,6 +1058,10 @@
         }
         const utterance = new window.SpeechSynthesisUtterance(guide.steps[voiceLanguage].join(" "));
         utterance.lang = voiceLanguage;
+        const voices = typeof speech.getVoices === "function" ? speech.getVoices() : [];
+        const matchingVoice = voices.find(voice =>
+            typeof voice.lang === "string" && voice.lang.toLowerCase() === voiceLanguage.toLowerCase());
+        if (matchingVoice) utterance.voice = matchingVoice;
         utterance.rate = 0.94;
         utterance.onstart = () => { document.getElementById("listenGuideButton").textContent = t("stopGuide"); };
         utterance.onend = () => { document.getElementById("listenGuideButton").textContent = t("listenGuide"); };
@@ -1081,8 +1077,10 @@
         }
     }
     function recordSelfHelpResolution() {
-        if (!quickFixGuides[document.getElementById("category").value]) {
-            showNotice(t("speechPlaybackError"));
+        if (!quickFixGuides[document.getElementById("category").value] ||
+            !document.getElementById("guideConsent").checked ||
+            document.getElementById("quickFixGuide").hidden) {
+            showNotice(t("guideConsentRequired"));
             return;
         }
         preventedCallouts += 1;
@@ -1091,14 +1089,13 @@
             updateKpis();
             return;
         }
-        document.getElementById("reportForm").reset();
-        clearVoiceReport();
-        document.getElementById("photoPreview").removeAttribute("src");
-        document.getElementById("photoPreview").classList.remove("visible");
-        updateRiskPreview();
         closeQuickGuide();
         renderReports(false);
         showNotice(t("selfHelpThanks"));
+    }
+    function continueReportingAfterGuide() {
+        closeQuickGuide();
+        showNotice(t("stillNeedHelp"));
     }
     function getVoiceLanguageName(voiceLanguage) {
         return voiceLanguageNames[voiceLanguage] || voiceLanguage || "Unknown";
@@ -1615,8 +1612,13 @@
     document.getElementById("simulateVoiceButton").addEventListener("click", simulateVoiceReport);
     document.getElementById("openGuideButton").addEventListener("click", openQuickGuide);
     document.getElementById("closeGuide").addEventListener("click", closeQuickGuide);
+    document.getElementById("guideConsent").addEventListener("change", event => {
+        document.getElementById("continueGuideButton").disabled = !event.target.checked;
+    });
+    document.getElementById("continueGuideButton").addEventListener("click", continueToQuickGuide);
     document.getElementById("listenGuideButton").addEventListener("click", listenToQuickGuide);
     document.getElementById("problemSolvedButton").addEventListener("click", recordSelfHelpResolution);
+    document.getElementById("stillNeedHelpButton").addEventListener("click", continueReportingAfterGuide);
     document.getElementById("voiceLanguage").addEventListener("change", updateQuickFixGuide);
     document.getElementById("guideDialog").addEventListener("cancel", stopGuideSpeech);
     document.getElementById("guideDialog").addEventListener("keydown", event => {
@@ -1638,7 +1640,10 @@
     ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
         document.getElementById(id).addEventListener("change", () => renderReports(false));
     });
-    document.getElementById("category").addEventListener("change", updateRiskPreview);
+    document.getElementById("category").addEventListener("change", () => {
+        updateRiskPreview();
+        if (quickFixGuides[document.getElementById("category").value]) openQuickGuide();
+    });
     document.querySelectorAll('input[name="vulnerability"]').forEach(input => input.addEventListener("change", updateRiskPreview));
     document.getElementById("photo").addEventListener("change", async event => {
         const preview = document.getElementById("photoPreview");
