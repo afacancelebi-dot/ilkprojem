@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#10233f">
     <style>
         :root {
+            font-size: 18px;
             color-scheme: light;
             --navy: #10233f;
             --navy-soft: #1d3658;
@@ -47,6 +48,7 @@
         .tab-button:hover { color: var(--navy); background: #edf2f7; }
         .tab-button[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
         .kpi-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .kpi-bar[hidden] { display: none; }
         .kpi-bar.dashboard-mode { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .kpi-card { min-height: 110px; padding: 17px 19px; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 10px; background: var(--surface); box-shadow: 0 3px 12px rgba(16,35,63,.035); }
         .kpi-card.critical { border-top-color: var(--red); }
@@ -58,6 +60,7 @@
         .compliance .kpi-value { color: var(--green); }
         .kpi-note { display: block; margin-top: 4px; color: var(--muted); font-size: .75rem; }
         .container { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; gap: 18px; }
+        .container.tenant-view.form-only { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
         .card { min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); box-shadow: var(--shadow); }
         .card-title { margin: 0; color: var(--navy); font-size: 1.12rem; letter-spacing: -.01em; }
         .card-subtitle { margin: 5px 0 17px; color: var(--muted); font-size: .84rem; }
@@ -121,6 +124,20 @@
         .ticket-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
         .ticket-actions .audit-button { border-color: #cbdcea; background: #eff6fb; color: #174e78; }
         .status-chip { color: var(--green); font-size: .73rem; font-weight: 750; }
+        .workflow-toolbar, .dashboard-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 13px; }
+        .workflow-toolbar { grid-template-columns: minmax(220px, 1fr) 2fr; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+        .dashboard-filters { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; }
+        .workflow-toolbar .field-label, .dashboard-filters .field-label, .workflow-fields .field-label { margin: 0 0 5px; font-size: .75rem; }
+        .field-control.compact { padding: 7px 8px; font-size: .78rem; }
+        .workflow-note { margin: 4px 0 0; color: var(--muted); font-size: .73rem; }
+        .workflow-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+        .workflow-details summary { color: var(--blue); cursor: pointer; font-size: .78rem; font-weight: 750; }
+        .workflow-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+        .workflow-fields .note-field { grid-column: 1 / -1; }
+        .workflow-fields textarea { min-height: 58px; }
+        .activity-log { margin: 10px 0 0; padding: 9px 10px 9px 27px; border-radius: 7px; background: #f7f9fb; color: #52677d; font-size: .73rem; }
+        .activity-log li + li { margin-top: 5px; }
+        .demo-disclaimer { margin: 0; color: #72591e; font-size: .73rem; line-height: 1.4; }
         .empty-state { padding: 25px 12px; color: var(--muted); text-align: center; font-size: .86rem; }
         .dashboard-view[hidden], .tenant-view[hidden] { display: none; }
         .dashboard-intro { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 1px 0 14px; }
@@ -151,6 +168,7 @@
             .kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 600px) {
+            :root { font-size: 17px; }
             .shell { padding: 14px 13px 28px; }
             .topbar { align-items: flex-start; gap: 10px; }
             .brand { gap: 9px; min-width: 0; }
@@ -165,6 +183,8 @@
             .kpi-value { font-size: 1.4rem; }
             .field-grid, .voice-controls { grid-template-columns: 1fr; gap: 0; }
             .voice-controls { gap: 8px; }
+            .workflow-toolbar, .workflow-fields { grid-template-columns: 1fr; }
+            .workflow-fields .note-field { grid-column: auto; }
             .card { padding: 16px; }
             .ticket-actions { align-items: flex-start; flex-direction: column; }
             .certificate-fields { grid-template-columns: 1fr; gap: 7px; }
@@ -210,7 +230,7 @@
         <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
     </nav>
 
-    <section class="kpi-bar" aria-label="Dashboard summary">
+    <section class="kpi-bar" aria-label="Dashboard summary" hidden>
         <article class="kpi-card">
             <span class="kpi-label" data-i18n="activeRepairs">Active Repairs</span>
             <strong class="kpi-value" id="activeCount">0</strong>
@@ -233,7 +253,7 @@
         </article>
     </section>
 
-    <section class="container tenant-view" id="tenantView" role="tabpanel" aria-labelledby="tenantTab">
+    <section class="container tenant-view form-only" id="tenantView" role="tabpanel" aria-labelledby="tenantTab">
         <article class="card">
             <div class="heading-row">
                 <div>
@@ -242,6 +262,19 @@
                 </div>
             </div>
             <form id="reportForm">
+                <label class="field-label" for="propertyAddress" data-i18n="propertyAddressLabel">Property address</label>
+                <input class="field-control" id="propertyAddress" type="text" maxlength="180" autocomplete="street-address" required data-i18n-placeholder="propertyAddressPlaceholder" placeholder="Enter the full property address">
+                <div class="field-grid">
+                    <div>
+                        <label class="field-label" for="postcode" data-i18n="postcodeLabel">Postcode</label>
+                        <input class="field-control" id="postcode" type="text" maxlength="8" autocomplete="postal-code" pattern="(?:GIR 0AA|[A-Za-z]{1,2}[0-9][A-Za-z0-9]?\s?[0-9][A-Za-z]{2})" required data-i18n-placeholder="postcodePlaceholder" placeholder="e.g. CO1 1AA">
+                    </div>
+                    <div>
+                        <label class="field-label" for="residentName" data-i18n="residentNameLabel">Resident name (optional)</label>
+                        <input class="field-control" id="residentName" type="text" maxlength="100" autocomplete="name" data-i18n-placeholder="residentNamePlaceholder" placeholder="Optional">
+                    </div>
+                </div>
+                <p class="field-hint" data-i18n="contactDetailsHint">Name is optional. Use fictional details for this demo; information stays in this browser.</p>
                 <div class="field-grid">
                     <div>
                         <label class="field-label" for="category" data-i18n="categoryLabel">Category</label>
@@ -292,8 +325,8 @@
                     <textarea class="field-control" id="originalTranscript" rows="2" readonly></textarea>
                     <p class="field-hint" data-i18n="voiceTranslationHint">Local demo translation stays in this browser. Check the English summary before submitting.</p>
                 </div>
-                <label class="field-label" id="descriptionLabel" for="description" data-i18n="descriptionLabel">Issue description</label>
-                <textarea class="field-control" id="description" maxlength="700" required data-i18n-placeholder="descriptionPlaceholder" placeholder="Describe what is happening and where..."></textarea>
+                <label class="field-label" id="descriptionLabel" for="description" data-i18n="descriptionLabel">Written issue report</label>
+                <textarea class="field-control" id="description" maxlength="700" required data-i18n-placeholder="descriptionPlaceholder" placeholder="Write what happened, where it is, and when it started..."></textarea>
                 <label class="field-label" for="photo" data-i18n="photoLabel">Photo evidence (optional)</label>
                 <input class="field-control file-control" id="photo" type="file" accept="image/*">
                 <p class="field-hint" data-i18n="photoHint">Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.</p>
@@ -303,11 +336,12 @@
                     <span class="risk-value"><span class="risk-number" id="riskScore">12</span><span>/ 25</span></span>
                 </div>
                 <div class="high-risk-label" id="highRiskLabel" role="status" data-i18n="highRiskLabel">HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED</div>
+                <p class="field-hint" data-i18n="riskScoreHint">Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.</p>
                 <button class="primary-button" type="submit" data-i18n="submitReport">Submit demo report</button>
             </form>
         </article>
 
-        <article class="card">
+        <article class="card" id="tenantQueueCard" hidden>
             <div class="heading-row">
                 <div>
                     <h2 class="card-title" data-i18n="tenantQueueHeading">My Demo Reports</h2>
@@ -331,6 +365,69 @@
                 <div>
                     <h2 class="card-title" data-i18n="caseRegister">Case register</h2>
                     <p class="card-subtitle" data-i18n="registerIntro">Open high-risk cases are prioritised. Status changes remain local to this browser.</p>
+                </div>
+            </div>
+            <div class="workflow-toolbar">
+                <div>
+                    <label class="field-label" for="demoActor" data-i18n="demoActorLabel">Demo operator</label>
+                    <select class="field-control compact" id="demoActor">
+                        <option value="officer" data-i18n="actorOfficer">CBH Demo Officer</option>
+                        <option value="fieldA" data-i18n="actorFieldA">Field Operative A (demo)</option>
+                        <option value="fieldB" data-i18n="actorFieldB">Field Operative B (demo)</option>
+                        <option value="coordinator" data-i18n="actorCoordinator">Repairs Coordinator (demo)</option>
+                    </select>
+                </div>
+                <p class="demo-disclaimer" data-i18n="demoIdentityNotice">Demo identity only; it is not verified. In a live system, staff identity must come from secure sign-in.</p>
+            </div>
+            <div class="dashboard-filters" aria-label="Case filters" data-i18n-aria-label="filterCaption">
+                <div>
+                    <label class="field-label" for="filterCategory" data-i18n="filterCategoryLabel">Work type</label>
+                    <select class="field-control compact" id="filterCategory">
+                        <option value="all" data-i18n="filterAll">All</option>
+                        <option value="damp" data-i18n="catDamp">Damp &amp; Mould / Rutubet ve Küf</option>
+                        <option value="leak" data-i18n="catLeak">Water Leak / Su Kaçağı</option>
+                        <option value="heating" data-i18n="catHeating">Heating &amp; Hot Water / Isıtma</option>
+                        <option value="electrical" data-i18n="catElectrical">Electrical / Elektrik</option>
+                        <option value="structural" data-i18n="catStructural">Structural / Yapısal</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="filterArea" data-i18n="filterAreaLabel">Area</label>
+                    <select class="field-control compact" id="filterArea">
+                        <option value="all" data-i18n="filterAll">All</option>
+                        <option>Greenstead</option><option>Monkwick</option><option>Shrub End</option><option>Highwoods</option><option>Town Centre</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="filterPriority" data-i18n="filterPriorityLabel">Priority</label>
+                    <select class="field-control compact" id="filterPriority">
+                        <option value="all" data-i18n="filterAll">All</option>
+                        <option value="high" data-i18n="high">HIGH RISK</option>
+                        <option value="medium" data-i18n="medium">ELEVATED</option>
+                        <option value="low" data-i18n="low">ROUTINE</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="filterStatus" data-i18n="filterStatusLabel">Work status</label>
+                    <select class="field-control compact" id="filterStatus">
+                        <option value="all" data-i18n="filterAll">All</option>
+                        <option value="new" data-i18n="statusNew">New</option>
+                        <option value="assigned" data-i18n="statusAssigned">Assigned</option>
+                        <option value="in_progress" data-i18n="statusInProgress">In progress</option>
+                        <option value="waiting" data-i18n="statusWaiting">Awaiting access / parts</option>
+                        <option value="resolved" data-i18n="statusResolved">Resolved</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="filterTeam" data-i18n="filterTeamLabel">Assigned team</label>
+                    <select class="field-control compact" id="filterTeam">
+                        <option value="all" data-i18n="filterAll">All</option>
+                        <option value="teamDamp" data-i18n="teamDamp">Damp &amp; Mould Team</option>
+                        <option value="teamPlumbing" data-i18n="teamPlumbing">Plumbing Repairs Team</option>
+                        <option value="teamHeating" data-i18n="teamHeating">Heating &amp; Hot Water Team</option>
+                        <option value="teamElectrical" data-i18n="teamElectrical">Electrical Repairs Team</option>
+                        <option value="teamStructural" data-i18n="teamStructural">Building &amp; Structural Team</option>
+                    </select>
                 </div>
             </div>
             <div class="queue-list" id="dashboardTickets"></div>
@@ -366,12 +463,20 @@
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
             compensationNote: "Estimated exposure avoided · simulation", reportHeading: "Report a housing issue",
             reportIntro: "Create a local demo case and see its indicative risk score.", categoryLabel: "Category",
+            propertyAddressLabel: "Property address (required)", propertyAddressPlaceholder: "Enter the full property address",
+            postcodeLabel: "Postcode (required)", postcodePlaceholder: "e.g. CO1 1AA",
+            residentNameLabel: "Resident name (optional)", residentNamePlaceholder: "Optional",
+            submittedAtLabel: "Submitted", reportedByLabel: "Reported by",
+            addressNotRecorded: "Address not recorded", sampleAddress: "Fictional demo property",
+            samplePostcode: "DEMO", addressRequiredError: "Enter the property address.",
+            postcodeRequiredError: "Enter a valid UK postcode.",
+            contactDetailsHint: "Name is optional. Use fictional details for this demo; information stays in this browser.",
             catDamp: "Damp & Mould / Rutubet ve Küf", catLeak: "Water Leak / Su Kaçağı",
             catHeating: "Heating & Hot Water / Isıtma", catElectrical: "Electrical / Elektrik",
             catStructural: "Structural / Yapısal", areaLabel: "Area / Neighbourhood",
             vulnerabilityLabel: "Household vulnerability indicators", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
-            elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Issue description",
+            elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Written issue report",
             voiceLanguageLabel: "Voice report language", voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
@@ -387,14 +492,34 @@
             voiceSimulated: "Demo voice report filled in the selected language with an English translation.",
             voiceError: "Voice input could not start. Check microphone permission or use the demo input button.",
             voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
-            descriptionPlaceholder: "Describe what is happening and where...", photoLabel: "Photo evidence (optional)",
+            descriptionPlaceholder: "Write what happened, where it is, and when it started...", photoLabel: "Photo evidence (optional)",
             photoHint: "Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.",
-            riskScore: "Indicative Risk Score", highRiskLabel: "HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED",
+            riskScore: "Indicative Risk Score", riskScoreHint: "Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.",
+            highRiskLabel: "HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED",
             submitReport: "Submit demo report", tenantQueueHeading: "My Demo Reports",
             tenantQueueIntro: "Fictional local records for this demonstration.", dashboardHeading: "Housing compliance overview",
             dashboardIntro: "Prioritised fictional cases, risk timers and audit trail tools.", export: "Export demo register",
-            caseRegister: "Case register", registerIntro: "Open high-risk cases are prioritised. Status changes remain local to this browser.",
-            disclaimer: "Simulation only: this prototype is not connected to CBH and is not legal advice. Sample cases, risk scores, timer deadlines, compliance status and compensation estimates are illustrative, not a determination of statutory compliance. Reports and photos stay in this browser's local storage.",
+            caseRegister: "Case register", registerIntro: "Open high-risk reports are prioritised. Filter by work type, area, team or status; routing and updates are demo-only.",
+            demoActorLabel: "Demo operator", actorOfficer: "CBH Demo Officer", actorFieldA: "Field Operative A (demo)",
+            actorFieldB: "Field Operative B (demo)", actorCoordinator: "Repairs Coordinator (demo)",
+            demoIdentityNotice: "Demo identity only; it is not verified. In a live system, staff identity must come from secure sign-in.",
+            filterCategoryLabel: "Work type", filterAreaLabel: "Area", filterPriorityLabel: "Priority",
+            filterStatusLabel: "Work status", filterTeamLabel: "Assigned team", filterAll: "All",
+            filterCaption: "Case filters", noFilteredCases: "No cases match these filters.",
+            teamDamp: "Damp & Mould Team", teamPlumbing: "Plumbing Repairs Team",
+            teamHeating: "Heating & Hot Water Team", teamElectrical: "Electrical Repairs Team",
+            teamStructural: "Building & Structural Team", assignedTeamLabel: "Assigned team",
+            assignmentRule: "Suggested route is based on work type; the selected area is shown for local allocation.",
+            updateWork: "Update assignment / progress", statusNew: "New", statusAssigned: "Assigned",
+            statusInProgress: "In progress", statusWaiting: "Awaiting access / parts",
+            updateNoteLabel: "Work update / resolution note", updateNotePlaceholder: "Add what was done or what is blocking progress...",
+            saveWorkUpdate: "Save work update (demo)", workflowNoteRequired: "Add a short note before marking the case resolved.",
+            workflowUpdated: "Demo work update saved.", invalidWorkflowSelection: "Choose a valid team, status and demo operator.",
+            activityHeading: "Work history",
+            lastUpdated: "Last updated", routedNote: "Auto-routed by work type; area retained for geographic allocation (demo).",
+            legacyWorkflowNote: "Existing demo resolution imported into the work history.",
+            systemActor: "Demo auto-router",
+            disclaimer: "Simulation only: this prototype is not connected to CBH and is not legal advice. Sample cases, risk scores, timer deadlines, compliance status, team routing, demo identities and compensation estimates are illustrative, not real dispatch or a determination of statutory compliance. Reports and photos stay in this browser's local storage.",
             close: "Close", printPdf: "Print / Save as PDF", riskLabel: "Risk score", timerLabel: "Statutory inspection timer",
             timerLeft: "left for demo inspection deadline", deadlinePassed: "demo timer elapsed",
             responseTimer: "24h response timer", responseLeft: "left",
@@ -424,12 +549,20 @@
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
             compensationNote: "Tahmini önlenen maruziyet · simülasyon", reportHeading: "Konut sorununu bildir",
             reportIntro: "Yerel bir demo kaydı oluşturun ve örnek risk puanını görün.", categoryLabel: "Kategori",
+            propertyAddressLabel: "Konut adresi (zorunlu)", propertyAddressPlaceholder: "Tam konut adresini girin",
+            postcodeLabel: "Posta kodu (zorunlu)", postcodePlaceholder: "Örn. CO1 1AA",
+            residentNameLabel: "Kiracı adı (isteğe bağlı)", residentNamePlaceholder: "İsteğe bağlı",
+            submittedAtLabel: "Bildirim tarihi", reportedByLabel: "Bildiren",
+            addressNotRecorded: "Adres kaydedilmemiş", sampleAddress: "Kurgusal demo konutu",
+            samplePostcode: "DEMO", addressRequiredError: "Konut adresini girin.",
+            postcodeRequiredError: "Geçerli bir Birleşik Krallık posta kodu girin.",
+            contactDetailsHint: "İsim isteğe bağlıdır. Demo için kurgusal bilgi kullanın; bilgiler bu tarayıcıda kalır.",
             catDamp: "Damp & Mould / Rutubet ve Küf", catLeak: "Water Leak / Su Kaçağı",
             catHeating: "Heating & Hot Water / Isıtma", catElectrical: "Electrical / Elektrik",
             catStructural: "Structural / Yapısal", areaLabel: "Konum / Bölge",
             vulnerabilityLabel: "Hane hassasiyeti göstergeleri", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
-            elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Sorunun açıklaması",
+            elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Yazılı bildirim (sorun açıklaması)",
             voiceLanguageLabel: "Sesli bildirim dili", voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
@@ -445,14 +578,35 @@
             voiceSimulated: "Seçilen dilde örnek ses kaydı ve İngilizce çevirisi forma dolduruldu.",
             voiceError: "Ses girişi başlatılamadı. Mikrofon iznini kontrol edin veya örnek giriş düğmesini kullanın.",
             voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
-            descriptionPlaceholder: "Neler olduğunu ve nerede yaşandığını açıklayın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
+            descriptionPlaceholder: "Sorunu, nerede olduğunu ve ne zaman başladığını yazın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
             photoHint: "Görseller tarayıcınızda sıkıştırılır ve yalnızca bu demoda kalır. Yüz veya kişisel belge eklemeyin.",
-            riskScore: "Örnek Risk Puanı", highRiskLabel: "YÜKSEK RİSK - AWAAB'S LAW 24 SAAT/7 GÜN SAYACI ETKİN",
+            riskScore: "Örnek Risk Puanı", riskScoreHint: "Sorun kategorisi ve hane hassasiyetine göre hesaplanan demo tahminidir. Kayıtların önceliklendirilmesini göstermek içindir; resmi değerlendirme değildir. 15 ve üzeri puan demo yüksek risk etiketini ve sayaçları etkinleştirir.",
+            highRiskLabel: "YÜKSEK RİSK - AWAAB'S LAW 24 SAAT/7 GÜN SAYACI ETKİN",
             submitReport: "Demo bildirimi gönder", tenantQueueHeading: "Demo Bildirimlerim",
             tenantQueueIntro: "Bu gösterim için oluşturulmuş yerel örnek kayıtlar.", dashboardHeading: "Konut uyumluluğu özeti",
             dashboardIntro: "Önceliklendirilmiş örnek kayıtlar, risk sayaçları ve denetim araçları.", export: "Demo kayıtlarını dışa aktar",
-            caseRegister: "Kayıt listesi", registerIntro: "Açık ve yüksek riskli kayıtlar önceliklidir. Durum değişiklikleri bu tarayıcıda kalır.",
-            disclaimer: "Yalnızca simülasyon: Bu prototip CBH'ye bağlı değildir ve hukuki tavsiye değildir. Örnek kayıtlar, risk puanları, sayaç süreleri, uyumluluk durumu ve tazminat tahminleri örnek amaçlıdır; yasal uyumluluk tespiti değildir. Bildirimler ve fotoğraflar bu tarayıcının yerel depolamasında kalır.",
+            caseRegister: "Kayıt listesi", registerIntro: "Açık ve yüksek riskli kayıtlar önceliklidir. İş türü, bölge, ekip veya duruma göre filtreleyin; yönlendirme ve güncellemeler demo amaçlıdır.",
+            demoActorLabel: "Demo kullanıcısı", actorOfficer: "CBH Demo Görevlisi", actorFieldA: "Saha Görevlisi A (demo)",
+            actorFieldB: "Saha Görevlisi B (demo)", actorCoordinator: "Onarım Koordinatörü (demo)",
+            demoIdentityNotice: "Bu kimlik yalnızca demo içindir ve doğrulanmaz. Gerçek sistemde personel kimliği güvenli oturum açma ile belirlenmelidir.",
+            filterCategoryLabel: "İş türü", filterAreaLabel: "Bölge", filterPriorityLabel: "Öncelik",
+            filterStatusLabel: "İş durumu", filterTeamLabel: "Atanan ekip", filterAll: "Tümü",
+            filterCaption: "Kayıt filtreleri", noFilteredCases: "Bu filtrelerle eşleşen kayıt yok.",
+            teamDamp: "Rutubet ve Küf Ekibi", teamPlumbing: "Su Tesisatı Onarım Ekibi",
+            teamHeating: "Isıtma ve Sıcak Su Ekibi", teamElectrical: "Elektrik Onarım Ekibi",
+            teamStructural: "Bina ve Yapı Ekibi", assignedTeamLabel: "Atanan ekip",
+            assignmentRule: "Önerilen ekip iş türüne göre belirlenir; bölge bilgisi yerel iş dağılımı için gösterilir.",
+            updateWork: "Atama / ilerleme güncelle",
+            statusNew: "Yeni", statusAssigned: "Atandı", statusInProgress: "İşlemde",
+            statusWaiting: "Erişim / parça bekliyor",
+            updateNoteLabel: "İş güncellemesi / çözüm notu", updateNotePlaceholder: "Yapılan işi veya ilerlemeyi engelleyen durumu yazın...",
+            saveWorkUpdate: "İş güncellemesini kaydet (demo)", workflowNoteRequired: "Kaydı çözüldü yapmadan önce kısa bir not ekleyin.",
+            workflowUpdated: "Demo iş güncellemesi kaydedildi.", invalidWorkflowSelection: "Geçerli ekip, durum ve demo kullanıcısı seçin.",
+            activityHeading: "İşlem geçmişi",
+            lastUpdated: "Son güncelleme", routedNote: "İş türüne göre otomatik yönlendirildi; bölge coğrafi dağıtım için korundu (demo).",
+            legacyWorkflowNote: "Önceki demo çözüm kaydı işlem geçmişine aktarıldı.",
+            systemActor: "Demo otomatik yönlendirme",
+            disclaimer: "Yalnızca simülasyon: Bu prototip CBH'ye bağlı değildir ve hukuki tavsiye değildir. Örnek kayıtlar, risk puanları, sayaç süreleri, uyumluluk durumu, ekip yönlendirmesi, demo kimlikleri ve tazminat tahminleri örnek amaçlıdır; gerçek iş ataması veya yasal uyumluluk tespiti değildir. Bildirimler ve fotoğraflar bu tarayıcının yerel depolamasında kalır.",
             close: "Kapat", printPdf: "Yazdır / PDF olarak kaydet", riskLabel: "Risk puanı", timerLabel: "Yasal inceleme sayacı",
             timerLeft: "demo inceleme süresi kaldı", deadlinePassed: "demo süresi doldu",
             responseTimer: "24 saat yanıt sayacı", responseLeft: "kaldı",
@@ -484,12 +638,29 @@
     const categoryBase = { damp: 12, leak: 9, heating: 9, electrical: 12, structural: 8 };
     const vulnerabilityPoints = { child: 5, respiratory: 4, elderly: 3 };
     const areas = ["Greenstead", "Monkwick", "Shrub End", "Highwoods", "Town Centre"];
+    const teamForCategory = {
+        damp: "teamDamp", leak: "teamPlumbing", heating: "teamHeating",
+        electrical: "teamElectrical", structural: "teamStructural"
+    };
+    const workflowStatuses = ["new", "assigned", "in_progress", "waiting", "resolved"];
+    const workflowStatusLabels = {
+        new: "statusNew", assigned: "statusAssigned", in_progress: "statusInProgress",
+        waiting: "statusWaiting", resolved: "statusResolved"
+    };
+
+    function getWorkflowStatus(report) {
+        if (report.resolved) return "resolved";
+        return workflowStatuses.includes(report.status) ? report.status : "assigned";
+    }
 
     function makeSample(id, category, area, description, flags, daysAgo) {
         const createdAt = Date.now() - daysAgo * DAY;
+        const assignedTeam = teamForCategory[category] || "teamStructural";
         return {
             id, category, area, description, vulnerabilities: flags, riskScore: calculateRisk(category, flags),
-            createdAt, resolved: false, photo: "", status: "open"
+            createdAt, propertyAddress: "", postcode: "", residentName: "", sampleRecord: true,
+            resolved: false, photo: "", status: "assigned", assignedTeam,
+            activityLog: [{ status: "assigned", assignedTeam, actor: "system", noteKey: "routedNote", at: createdAt }]
         };
     }
     const seedCases = [
@@ -505,6 +676,16 @@
     function calculateRisk(category, flags) {
         const added = (Array.isArray(flags) ? flags : []).reduce((total, flag) => total + (vulnerabilityPoints[flag] || 0), 0);
         return Math.min(25, (categoryBase[category] || 8) + added);
+    }
+    function nextReportId(createdAt) {
+        const year = new Date(createdAt).getFullYear();
+        let sequence = 1;
+        let id = "";
+        do {
+            id = `CBH-${year}-${String(sequence).padStart(4, "0")}`;
+            sequence += 1;
+        } while (reports.some(report => report.id === id));
+        return id;
     }
     function t(key) { return translations[language][key] || translations.en[key] || key; }
     function escapeHtml(value) {
@@ -522,13 +703,32 @@
     function loadState() {
         try {
             const stored = localStorage.getItem(STORAGE_KEY);
-            if (!stored) return { reports: seedCases.map(report => ({ ...report, vulnerabilities: [...report.vulnerabilities] })), language: "en" };
+            if (!stored) return { reports: cloneSeedReports(), language: "en" };
             const state = JSON.parse(stored);
             if (!state || !Array.isArray(state.reports)) throw new Error("Stored case data is invalid.");
-            return { reports: state.reports, language: state.language === "tr" ? "tr" : "en" };
+            const migratedReports = state.reports.map(report => {
+                const migrated = { ...report };
+                if (migrated.sampleRecord === undefined) migrated.sampleRecord = /^CBH-240[1-3]$/.test(migrated.id);
+                if (!Object.values(teamForCategory).includes(migrated.assignedTeam)) {
+                    migrated.assignedTeam = teamForCategory[migrated.category] || "teamStructural";
+                }
+                if (migrated.resolved || migrated.status === "resolved") {
+                    migrated.resolved = true;
+                    migrated.status = "resolved";
+                } else if (!workflowStatuses.includes(migrated.status)) migrated.status = "assigned";
+                if (!Array.isArray(migrated.activityLog)) {
+                    migrated.activityLog = [{
+                        status: migrated.status, assignedTeam: migrated.assignedTeam,
+                        actor: "system", noteKey: migrated.status === "resolved" ? "legacyWorkflowNote" : "routedNote",
+                        at: migrated.createdAt
+                    }];
+                }
+                return migrated;
+            });
+            return { reports: migratedReports, language: state.language === "tr" ? "tr" : "en" };
         } catch (error) {
             showNotice(translations.en.storageError);
-            return { reports: seedCases.map(report => ({ ...report, vulnerabilities: [...report.vulnerabilities] })), language: "en" };
+            return { reports: cloneSeedReports(), language: "en" };
         }
     }
     function saveState() {
@@ -550,6 +750,10 @@
             const key = element.dataset.i18nPlaceholder;
             if (translations[language][key]) element.placeholder = translations[language][key];
         });
+        document.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
+            const key = element.dataset.i18nAriaLabel;
+            if (translations[language][key]) element.setAttribute("aria-label", translations[language][key]);
+        });
         document.getElementById("languageCurrent").textContent = language.toUpperCase();
         document.getElementById("languageToggle").setAttribute("aria-label", language === "en" ? "Switch language to Turkish" : "Dili İngilizceye değiştir");
         document.getElementById("photoPreview").alt = language === "en" ? "Selected photo preview" : "Seçilen fotoğraf önizlemesi";
@@ -559,6 +763,7 @@
     }
     function setView(view) {
         const tenantView = view === "tenant";
+        document.querySelector(".kpi-bar").hidden = tenantView;
         document.getElementById("tenantView").hidden = !tenantView;
         document.getElementById("dashboardView").hidden = tenantView;
         document.getElementById("compensationKpi").hidden = tenantView;
@@ -781,13 +986,46 @@
     function getResponseRemaining(report) {
         return getCountdown(report.createdAt + DAY, t("responseExpired"), t("responseLeft"));
     }
+    function getTeamLabel(teamKey) {
+        return t(Object.values(teamForCategory).includes(teamKey) ? teamKey : (teamForCategory.damp));
+    }
+    function getActorLabel(actorKey) {
+        const actorLabelKeys = {
+            officer: "actorOfficer", fieldA: "actorFieldA", fieldB: "actorFieldB",
+            coordinator: "actorCoordinator", system: "systemActor"
+        };
+        return t(actorLabelKeys[actorKey] || "systemActor");
+    }
+    function cloneSeedReports() {
+        return seedCases.map(report => ({
+            ...report,
+            vulnerabilities: [...report.vulnerabilities],
+            activityLog: report.activityLog.map(activity => ({ ...activity }))
+        }));
+    }
+    function getLastActivity(report) {
+        return Array.isArray(report.activityLog) && report.activityLog.length
+            ? report.activityLog[report.activityLog.length - 1]
+            : null;
+    }
     function caseMarkup(report, showVoiceOriginal = false) {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
         const remaining = getRemaining(report);
         const responseRemaining = score >= 15 ? getResponseRemaining(report) : null;
         const category = categoryNames[report.category] ? categoryNames[report.category][language] : report.category;
-        const activeStatus = report.resolved ? t("statusResolved") : t("statusOpen");
+        const workflowStatus = getWorkflowStatus(report);
+        const activeStatus = t(workflowStatusLabels[workflowStatus]);
+        const assignedTeam = Object.values(teamForCategory).includes(report.assignedTeam)
+            ? report.assignedTeam
+            : (teamForCategory[report.category] || "teamStructural");
+        const lastActivity = getLastActivity(report);
+        const submittedAt = new Date(report.createdAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB");
+        const propertyAddress = report.propertyAddress || (report.sampleRecord ? t("sampleAddress") : t("addressNotRecorded"));
+        const postcode = report.postcode || (report.sampleRecord ? t("samplePostcode") : "—");
+        const reportedBy = showVoiceOriginal && report.residentName
+            ? `<div class="ticket-location">${escapeHtml(t("reportedByLabel"))}: ${escapeHtml(report.residentName)}</div>`
+            : "";
         const timerClass = score >= 15 ? "timer high" : "timer";
         const timerText = remaining.expired ? remaining.text : remaining.text;
         const voiceBadge = showVoiceOriginal && report.voiceTranslated
@@ -805,9 +1043,42 @@
         const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
             ? `<img class="ticket-photo" src="${escapeHtml(report.photo)}" alt="${escapeHtml(language === "en" ? "Photo evidence" : "Fotoğraf kanıtı")}">`
             : "";
+        const lastUpdated = lastActivity
+            ? `<div class="ticket-location">${escapeHtml(t("lastUpdated"))}: ${escapeHtml(getActorLabel(lastActivity.actor))} · ${escapeHtml(new Date(lastActivity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</div>`
+            : "";
+        const workflowControls = showVoiceOriginal ? `
+            <details class="workflow-details">
+                <summary>${escapeHtml(t("updateWork"))}</summary>
+                <div class="workflow-fields">
+                    <div><label class="field-label" for="team-${escapeHtml(report.id)}">${escapeHtml(t("assignedTeamLabel"))}</label>
+                        <select class="field-control compact" id="team-${escapeHtml(report.id)}" data-workflow-field="team">
+                            ${Object.values(teamForCategory).map(team => `<option value="${escapeHtml(team)}" ${team === assignedTeam ? "selected" : ""}>${escapeHtml(getTeamLabel(team))}</option>`).join("")}
+                        </select></div>
+                    <div><label class="field-label" for="status-${escapeHtml(report.id)}">${escapeHtml(t("filterStatusLabel"))}</label>
+                        <select class="field-control compact" id="status-${escapeHtml(report.id)}" data-workflow-field="status">
+                            ${workflowStatuses.map(status => `<option value="${status}" ${status === workflowStatus ? "selected" : ""}>${escapeHtml(t(workflowStatusLabels[status]))}</option>`).join("")}
+                        </select></div>
+                    <div class="note-field"><label class="field-label" for="note-${escapeHtml(report.id)}">${escapeHtml(t("updateNoteLabel"))}</label>
+                        <textarea class="field-control compact" id="note-${escapeHtml(report.id)}" maxlength="240" rows="2" data-workflow-field="note" placeholder="${escapeHtml(t("updateNotePlaceholder"))}"></textarea></div>
+                </div>
+                <p class="workflow-note">${escapeHtml(t("assignmentRule"))} · ${escapeHtml(report.area)}</p>
+                <button class="small-button" type="button" data-action="update-work" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("saveWorkUpdate"))}</button>
+            </details>` : "";
+        const activityHistory = showVoiceOriginal && Array.isArray(report.activityLog) && report.activityLog.length
+            ? `<details class="workflow-details"><summary>${escapeHtml(t("activityHeading"))} (${report.activityLog.length})</summary><ul class="activity-log">${[...report.activityLog].reverse().map(activity => {
+                const activityTeam = getTeamLabel(activity.assignedTeam);
+                const activityStatus = t(workflowStatusLabels[workflowStatuses.includes(activity.status) ? activity.status : "assigned"]);
+                const note = activity.noteKey ? t(activity.noteKey) : activity.note;
+                return `<li><strong>${escapeHtml(new Date(activity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong> · ${escapeHtml(getActorLabel(activity.actor))} · ${escapeHtml(activityStatus)} · ${escapeHtml(activityTeam)}${note ? `<br>${escapeHtml(note)}` : ""}</li>`;
+            }).join("")}</ul></details>` : "";
         return `<article class="ticket ${level}">
             <div class="ticket-top">
-                <div><div class="ticket-ref">${escapeHtml(report.id)}</div><div class="ticket-location">${escapeHtml(report.area)} · ${new Date(report.createdAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB")}</div></div>
+                <div><div class="ticket-ref">${escapeHtml(report.id)}</div>
+                    <div class="ticket-location">${escapeHtml(report.area)} · ${escapeHtml(t("submittedAtLabel"))}: ${escapeHtml(submittedAt)}</div>
+                    <div class="ticket-location">${escapeHtml(t("propertyAddressLabel"))}: ${escapeHtml(propertyAddress)} · ${escapeHtml(t("postcodeLabel"))}: ${escapeHtml(postcode)}</div>
+                    ${reportedBy}
+                    ${lastUpdated}
+                </div>
                 <span class="score-badge ${score >= 15 ? "high" : (score >= 10 ? "medium" : "")}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(t(level))}</span>
             </div>
             <div class="ticket-category">${escapeHtml(category)}</div>
@@ -815,6 +1086,7 @@
             ${voiceBadge}
             ${originalTranscript}
             <div class="ticket-meta">
+                <span class="meta-chip">${escapeHtml(t("assignedTeamLabel"))}: ${escapeHtml(getTeamLabel(assignedTeam))}</span>
                 <span class="meta-chip ${timerClass}">${escapeHtml(t("timerLabel"))}: ${escapeHtml(timerText)}</span>
                 ${urgentChip}
                 <span class="meta-chip">${escapeHtml(activeStatus)}</span>
@@ -822,15 +1094,37 @@
             ${photo}
             <div class="ticket-actions">
                 <button class="small-button audit-button" type="button" data-action="audit" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("generateCertificate"))}</button>
-                ${report.resolved ? `<span class="status-chip">${escapeHtml(t("statusResolved"))}</span>` : `<button class="small-button" type="button" data-action="resolve" data-report-id="${escapeHtml(report.id)}">${language === "en" ? "Mark resolved (demo)" : "Çözüldü olarak işaretle (demo)"}</button>`}
             </div>
+            ${workflowControls}
+            ${activityHistory}
         </article>`;
     }
     function renderReports(save = true) {
         reports.sort((a, b) => Number(Boolean(a.resolved)) - Number(Boolean(b.resolved)) || b.riskScore - a.riskScore || b.createdAt - a.createdAt);
+        const categoryFilter = document.getElementById("filterCategory").value;
+        const areaFilter = document.getElementById("filterArea").value;
+        const priorityFilter = document.getElementById("filterPriority").value;
+        const statusFilter = document.getElementById("filterStatus").value;
+        const teamFilter = document.getElementById("filterTeam").value;
+        const filteredReports = reports.filter(report => {
+            const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
+            const team = Object.values(teamForCategory).includes(report.assignedTeam)
+                ? report.assignedTeam
+                : (teamForCategory[report.category] || "teamStructural");
+            const priority = score >= 15 ? "high" : (score >= 10 ? "medium" : "low");
+            return (categoryFilter === "all" || report.category === categoryFilter) &&
+                (areaFilter === "all" || report.area === areaFilter) &&
+                (priorityFilter === "all" || priority === priorityFilter) &&
+                (statusFilter === "all" || getWorkflowStatus(report) === statusFilter) &&
+                (teamFilter === "all" || team === teamFilter);
+        });
         ["tenantTickets", "dashboardTickets"].forEach(id => {
             const list = document.getElementById(id);
-            list.innerHTML = reports.length ? reports.map(report => caseMarkup(report, id === "dashboardTickets")).join("") : `<div class="empty-state">${escapeHtml(t("noCases"))}</div>`;
+            const visibleReports = id === "dashboardTickets" ? filteredReports : reports;
+            const emptyMessage = id === "dashboardTickets" && reports.length ? t("noFilteredCases") : t("noCases");
+            list.innerHTML = visibleReports.length
+                ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets")).join("")
+                : `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
         });
         updateKpis();
         if (save) saveState();
@@ -854,6 +1148,16 @@
         const complianceText = timerExpired ? t("complianceLate") : t("complianceOk");
         const complianceDetail = timerExpired ? t("elapsedDeadline") : t("withinDeadline");
         const category = categoryNames[report.category] ? categoryNames[report.category][language] : report.category;
+        const workflowStatus = getWorkflowStatus(report);
+        const assignedTeam = Object.values(teamForCategory).includes(report.assignedTeam)
+            ? report.assignedTeam
+            : (teamForCategory[report.category] || "teamStructural");
+        const lastActivity = getLastActivity(report);
+        const propertyAddress = report.propertyAddress || (report.sampleRecord ? t("sampleAddress") : t("addressNotRecorded"));
+        const postcode = report.postcode || (report.sampleRecord ? t("samplePostcode") : "—");
+        const residentField = report.residentName
+            ? `<div class="certificate-field"><span>${escapeHtml(t("reportedByLabel"))}</span><strong>${escapeHtml(report.residentName)}</strong></div>`
+            : "";
         const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
             ? `<img class="certificate-photo" src="${escapeHtml(report.photo)}" alt="${escapeHtml(t("evidence"))}">`
             : `<p class="field-hint">${escapeHtml(t("noPhoto"))}</p>`;
@@ -865,9 +1169,14 @@
             <div class="certificate-fields">
                 <div class="certificate-field"><span>${escapeHtml(t("timestamp"))}</span><strong>${escapeHtml(new Date().toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("reference"))}</span><strong>${escapeHtml(report.id)}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("submittedAtLabel"))}</span><strong>${escapeHtml(new Date(report.createdAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("propertyAddressLabel"))} / ${escapeHtml(t("postcodeLabel"))}</span><strong>${escapeHtml(propertyAddress)} · ${escapeHtml(postcode)}</strong></div>
+                ${residentField}
                 <div class="certificate-field"><span>${escapeHtml(t("category"))} / ${escapeHtml(t("area"))}</span><strong>${escapeHtml(category)} · ${escapeHtml(report.area)}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("assignedTeamLabel"))}</span><strong>${escapeHtml(getTeamLabel(assignedTeam))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("score"))}</span><strong>${score} / 25 · ${escapeHtml(t(riskClass(score)))}</strong></div>
-                <div class="certificate-field"><span>${escapeHtml(t("status"))}</span><strong>${escapeHtml(report.resolved ? t("statusResolved") : t("statusOpen"))}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("status"))}</span><strong>${escapeHtml(t(workflowStatusLabels[workflowStatus]))}</strong></div>
+                ${lastActivity ? `<div class="certificate-field"><span>${escapeHtml(t("lastUpdated"))}</span><strong>${escapeHtml(getActorLabel(lastActivity.actor))} · ${escapeHtml(new Date(lastActivity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>` : ""}
                 <div class="certificate-field"><span>${escapeHtml(t("timerLabel"))}</span><strong>${escapeHtml(remaining.text)}</strong></div>
             </div>
             <div class="certificate-compliance">${escapeHtml(t("timerCompliance"))}: ${escapeHtml(complianceText)} — ${escapeHtml(complianceDetail)}${score >= 15 ? `; ${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)}` : ""}.<br><span style="font-weight:500">${escapeHtml(report.translatedDescription || report.description)}</span></div>
@@ -920,8 +1229,12 @@
             showNotice(t("resetError"));
             return;
         }
-        reports = seedCases.map(report => ({ ...report, vulnerabilities: [...report.vulnerabilities] }));
+        reports = cloneSeedReports();
         language = "en";
+        ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
+            document.getElementById(id).value = "all";
+        });
+        document.getElementById("demoActor").value = "officer";
         document.getElementById("reportForm").reset();
         clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
@@ -932,8 +1245,24 @@
     function csvCell(value) { return `"${String(value == null ? "" : value).replace(/"/g, '""')}"`; }
     function exportRegister() {
         const rows = [
-            ["Reference", "Category", "Area", "Risk score", "Created at", "Inspection timer", "Status", "CBH Officer English Translation", "Original Tenant Transcript", "Voice language"],
-            ...reports.map(report => [report.id, categoryNames[report.category].en, report.area, `${report.riskScore}/25`, new Date(report.createdAt).toISOString(), getRemaining(report).text, report.resolved ? "Resolved (demo)" : "Open", report.translatedDescription || report.description, report.originalTranscript || "", report.voiceLanguage || ""])
+            ["Reference", "Property address", "Postcode", "Resident name", "Category", "Area", "Assigned team", "Risk score", "Submitted at", "Work status", "Last updated by", "Last updated at", "Last work note", "Inspection timer", "CBH Officer English Translation", "Original Tenant Transcript", "Voice language"],
+            ...reports.map(report => {
+                const status = getWorkflowStatus(report);
+                const activity = getLastActivity(report);
+                const team = Object.values(teamForCategory).includes(report.assignedTeam) ? report.assignedTeam : teamForCategory[report.category];
+                const actorLabelKeys = { officer: "actorOfficer", fieldA: "actorFieldA", fieldB: "actorFieldB", coordinator: "actorCoordinator", system: "systemActor" };
+                return [
+                    report.id, report.propertyAddress || (report.sampleRecord ? t("sampleAddress") : ""),
+                    report.postcode || (report.sampleRecord ? t("samplePostcode") : ""), report.residentName || "",
+                    categoryNames[report.category].en, report.area, translations.en[team] || "",
+                    `${report.riskScore}/25`, new Date(report.createdAt).toISOString(),
+                    translations.en[workflowStatusLabels[status]], activity ? translations.en[actorLabelKeys[activity.actor] || "systemActor"] : "",
+                    activity ? new Date(activity.at).toISOString() : "",
+                    activity ? (activity.noteKey ? translations.en[activity.noteKey] : activity.note || "") : "",
+                    getRemaining(report).text, report.translatedDescription || report.description,
+                    report.originalTranscript || "", report.voiceLanguage || ""
+                ];
+            })
         ];
         const blob = new Blob(["\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
@@ -955,10 +1284,29 @@
             return;
         }
         if (button.dataset.action === "audit") openAudit(report.id);
-        if (button.dataset.action === "resolve") {
-            report.resolved = true;
-            report.status = "resolved";
+        if (button.dataset.action === "update-work") {
+            const card = button.closest(".ticket");
+            const team = card.querySelector('[data-workflow-field="team"]').value;
+            const status = card.querySelector('[data-workflow-field="status"]').value;
+            const note = card.querySelector('[data-workflow-field="note"]').value.trim();
+            const actor = document.getElementById("demoActor").value;
+            if (!Object.values(teamForCategory).includes(team) || !workflowStatuses.includes(status) ||
+                !["officer", "fieldA", "fieldB", "coordinator"].includes(actor)) {
+                showNotice(t("invalidWorkflowSelection"));
+                return;
+            }
+            if (status === "resolved" && !note) {
+                showNotice(t("workflowNoteRequired"));
+                card.querySelector('[data-workflow-field="note"]').focus();
+                return;
+            }
+            report.assignedTeam = team;
+            report.status = status;
+            report.resolved = status === "resolved";
+            if (!Array.isArray(report.activityLog)) report.activityLog = [];
+            report.activityLog.push({ status, assignedTeam: team, actor, note, at: Date.now() });
             renderReports();
+            showNotice(t("workflowUpdated"));
         }
     }
 
@@ -974,6 +1322,9 @@
     document.getElementById("simulateVoiceButton").addEventListener("click", simulateVoiceReport);
     document.getElementById("tenantTab").addEventListener("click", () => setView("tenant"));
     document.getElementById("dashboardTab").addEventListener("click", () => setView("dashboard"));
+    ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => renderReports(false));
+    });
     document.getElementById("category").addEventListener("change", updateRiskPreview);
     document.querySelectorAll('input[name="vulnerability"]').forEach(input => input.addEventListener("change", updateRiskPreview));
     document.getElementById("photo").addEventListener("change", async event => {
@@ -995,8 +1346,27 @@
             showNotice(error.message || t("imageError"));
         }
     });
+    document.getElementById("propertyAddress").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
+    document.getElementById("postcode").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
     document.getElementById("reportForm").addEventListener("submit", async event => {
         event.preventDefault();
+        const addressField = document.getElementById("propertyAddress");
+        const postcodeField = document.getElementById("postcode");
+        const propertyAddress = addressField.value.trim();
+        const postcode = postcodeField.value.trim().replace(/\s+/g, " ").toUpperCase();
+        if (!propertyAddress) {
+            addressField.setCustomValidity(t("addressRequiredError"));
+            addressField.reportValidity();
+            return;
+        }
+        addressField.setCustomValidity("");
+        if (!/^(?:GIR 0AA|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})$/i.test(postcode)) {
+            postcodeField.setCustomValidity(t("postcodeRequiredError"));
+            postcodeField.reportValidity();
+            return;
+        }
+        postcodeField.setCustomValidity("");
+        postcodeField.value = postcode;
         const category = document.getElementById("category").value;
         const flags = selectedVulnerabilities();
         const originalField = document.getElementById("originalTranscript");
@@ -1012,13 +1382,17 @@
                 return;
             }
         }
-        const id = "CBH-" + String(Date.now()).slice(-6);
+        const createdAt = Date.now();
+        const id = nextReportId(createdAt);
+        const assignedTeam = teamForCategory[category] || "teamStructural";
         const englishDescription = document.getElementById("description").value.trim();
         reports.push({
             id, category, area: document.getElementById("area").value,
+            propertyAddress, postcode, residentName: document.getElementById("residentName").value.trim(),
             description: englishDescription, translatedDescription: originalTranscript ? englishDescription : "",
             vulnerabilities: flags, riskScore: calculateRisk(category, flags),
-            createdAt: Date.now(), resolved: false, photo, status: "open",
+            createdAt, resolved: false, photo, status: "assigned", assignedTeam, sampleRecord: false,
+            activityLog: [{ status: "assigned", assignedTeam, actor: "system", noteKey: "routedNote", at: createdAt }],
             originalTranscript, voiceLanguage, voiceTranslated: Boolean(originalTranscript)
         });
         renderReports();
