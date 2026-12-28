@@ -1,0 +1,200 @@
+name: Morning Advisor - CBH Product Review
+
+on:
+  schedule:
+    # GitHub cron is UTC: these two runs cover 08:00 London in GMT and BST.
+    # The timezone gate below ensures that only one scheduled run creates an issue.
+    - cron: '0 8 * * *'
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  create-daily-advisor-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository read-only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run only at 08:00 Europe/London for scheduled events
+        id: london_time
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          london_hour="$(TZ=Europe/London date +'%H')"
+          if [ "$london_hour" = "08" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Analyze demo and create a review issue
+        if: github.event_name == 'workflow_dispatch' || steps.london_time.outputs.should_run == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require("fs");
+            const source = fs.readFileSync("index.html", "utf8");
+            const has = (pattern) => pattern.test(source);
+
+            const londonParts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit"
+            }).formatToParts(new Date());
+            const datePart = (name) => londonParts.find((part) => part.type === name).value;
+            const reportDate = `${datePart("year")}-${datePart("month")}-${datePart("day")}`;
+
+            const statutoryWindows = [
+              ["Acil tehlike için 24 saat", /24\s*(?:hours?|h)\b/i],
+              ["Önemli tehlike incelemesi için 10 iş günü", /\b10\s+working\s+days\b/i],
+              ["İnceleme sonrası yazılı özet için 3 iş günü", /\b3\s+working\s+days\b/i],
+              ["Güvenlik/ileri çalışmalar için 5 iş günü", /\b5\s+working\s+days\b/i],
+              ["İleri çalışmalar için 12 hafta", /\b12\s+weeks\b/i],
+              ["Gerekli olduğunda uygun alternatif konaklama", /alternative accommodation/i]
+            ];
+            const missingWindows = statutoryWindows
+              .filter(([, pattern]) => !pattern.test(source))
+              .map(([label]) => label);
+            const hasDemoTimers = has(/getRemaining|24H\/7D|7\s*\*\s*DAY/i);
+            const hasHazardDeadlineMapping =
+              has(/emergency[\s\S]{0,200}24\s*(?:hours?|h)/i) &&
+              has(/significant[\s\S]{0,200}10\s+working\s+days/i);
+
+            const compensationCriteria = [
+              /distress\s+and\s+inconvenience/i,
+              /Housing Ombudsman.{0,80}(?:remed|compensation|redress)/i,
+              /remed(?:y|ies).{0,80}compensation/i
+            ];
+            const hasCompensationFormula = has(/open\.length\s*\*\s*1500|PREVENTED_CALLOUT_VALUE/i);
+            const hasRemedyCriteria = compensationCriteria.some((pattern) => pattern.test(source));
+
+            const a11yChecks = [
+              ["`<main>` landmark", has(/<main\b/i)],
+              ["Form controls associated with labels", has(/<label\b[^>]*\bfor=/i)],
+              ["Live status announcements", has(/aria-live=/i)],
+              ["Visible keyboard focus styles", has(/:focus-visible/i)],
+              ["Skip link to main content", has(/<a\b[^>]*href=["']#(?:main|content)["']/i)]
+            ];
+            const hasAutomatedA11yTool = has(/axe-core|pa11y|lighthouse/i);
+
+            const voiceLocales = ["en-GB", "uk-UA", "ru-RU", "ro-RO", "pt-PT", "hi-IN", "ar-SA"];
+            const missingVoiceLocales = voiceLocales.filter((locale) => !source.includes(`value="${locale}"`));
+            const hasEnglishTurkishUi = has(/\ben:\s*\{/i) && has(/\btr:\s*\{/i);
+
+            const browserOnlyStorage = has(/localStorage/i);
+            const hasLiveApiCalls = has(/\bfetch\s*\(|XMLHttpRequest|WebSocket/i);
+
+            const findings = [];
+            findings.push(
+              hasDemoTimers
+                ? "Demo sayaç işaretleri bulundu; ancak bunlar tek başına Awaab's Law uyumluluğunu kanıtlamaz."
+                : "Awaab's Law için görünür bir demo zamanlayıcısı bulunamadı."
+            );
+            findings.push(
+              missingWindows.length
+                ? `index.html içinde açıkça bulunmayan yasal süre işaretleri: ${missingWindows.join(", ")}.`
+                : "Kontrol edilen süre ifadeleri bulundu; sürelerin kategoriye ve gün türüne göre doğru eşleştiği doğrulanmalıdır."
+            );
+            findings.push(
+              hasHazardDeadlineMapping
+                ? "Acil/önemli tehlike süreleriyle ilgili metin bulundu; uygulama davranışı ve gün hesabı ayrıca doğrulanmalıdır."
+                : "Acil ve önemli tehlike sınıflarını kendi yasal sürelerine bağlayan açık bir eşleştirme bulunamadı."
+            );
+            findings.push(
+              hasCompensationFormula
+                ? "Tazminat/değer göstergesi için örnek hesaplama işareti bulundu; Housing Ombudsman telafi ölçütleriyle doğrulanmış bir değerlendirme değildir."
+                : "Tazminat riskinin nasıl hesaplandığı statik taramada bulunamadı."
+            );
+            findings.push(
+              hasRemedyCriteria
+                ? "Ombudsman telafi ölçütlerine benzeyen metin bulundu; hukuki doğruluk ayrıca incelenmelidir."
+                : "Distress/inconvenience ve Ombudsman remedy ölçütleri koda açıkça yansıtılmamış görünüyor."
+            );
+            findings.push(
+              `WCAG sinyalleri: ${a11yChecks.map(([label, present]) => `${label} ${present ? "var" : "bulunamadı"}`).join("; ")}. ` +
+              `${hasAutomatedA11yTool ? "Bir erişilebilirlik aracı işareti bulundu." : "WCAG 2.1 AA'yı doğrulayan otomatik test işareti yok."} ` +
+              "Bu statik tarama AA uygunluk beyanı değildir; renk kontrastı, klavye ve ekran okuyucu testleri gerekir."
+            );
+            findings.push(
+              `Çok dilli arayüz: ${hasEnglishTurkishUi ? "EN/TR UI sözlükleri bulundu" : "EN/TR UI sözlükleri açıkça bulunamadı"}; ` +
+              `${missingVoiceLocales.length ? `eksik TTS yerel ayarları: ${missingVoiceLocales.join(", ")}` : "7 konuşma yerel ayarı bulundu"}. ` +
+              "Ses dili seçimi, tüm arayüzün o dile çevrildiği anlamına gelmez."
+            );
+            findings.push(
+              browserOnlyStorage && !hasLiveApiCalls
+                ? "Kayıtlar localStorage üzerinde; canlı CBH API, merkezi iş emri yönlendirmesi veya Fixflo/Plentific entegrasyonu statik taramada görülmedi."
+                : "Bazı entegrasyon işaretleri bulundu; gerçek kimlik doğrulama, API ve iş emri akışları ayrıca doğrulanmalıdır."
+            );
+            findings.push(
+              "Fixflo/Plentific için bu workflow canlı web araştırması yapmaz. Ürün özellikleri ve rekabet iddiaları, satıcıların güncel belgeleri üzerinden manuel doğrulanmalıdır."
+            );
+
+            const proposals = [
+              {
+                title: "CBH onaylı Awaab's Law zaman çizelgesi",
+                detail: "Tehlike sınıfı, inceleme/özet/güvenlik işi tarihleri, gecikme uyarısı ve kayıt geçmişini yalnızca CBH'nin onayladığı kurallarla gösteren demo akışı.",
+                command: "index.html dışında dosya değiştirmeden, Awaab's Law için yalnızca demo amaçlı bir olay-zaman çizelgesi tasarla. Acil ve önemli tehlike sürelerini ayrı göster; her süreyi CBH tarafından onaylanacak yapılandırılmış alanlardan al. Eksik/şüpheli veride uyum sağlandı gibi gösterme; yasal tavsiye veya gerçek CBH entegrasyonu iddia etme. Mevcut rapor gönderme ve kuyruk davranışını koru."
+              },
+              {
+                title: "Kiracı için erişilebilir durum ve iletişim geçmişi",
+                detail: "Bildirim alındı, ekip atandı, inceleme planlandı ve sonraki adım gibi olayları klavye/ekran okuyucuya uygun, seçili dilde sunan şeffaf bir takip görünümü.",
+                command: "index.html içinde mevcut verilerle çalışan, yalnızca demo olan bir kiracı durum geçmişi ekle. EN/TR metinleri, aria-live durum duyuruları, görünür odak ve modal klavye davranışını koru. Yeni gerçek bildirim göndermeden veya kiracı form verisini silmeden mevcut rapor akışına bağla."
+              },
+              {
+                title: "İş emri entegrasyonu için güvenli demo sınırı",
+                detail: "Fixflo/Plentific ve CBH operasyonlarıyla karşılaştırmak üzere ekip, iş emri, SLA, kanıt ve dış sistem entegrasyon ihtiyaçlarını gösteren; canlı sistem gibi davranmayan bir entegrasyon hazırlık paneli.",
+                command: "index.html içinde gerçek API çağrısı yapmayan bir entegrasyon hazırlık paneli oluştur. Ekip atama, iş emri durumu, SLA verisi, fotoğraf kanıtı, audit trail ve dış sistem entegrasyonu gereksinimlerini açıkça demo/gelecek çalışma olarak etiketle. Fixflo veya Plentific hakkında doğrulanmamış üstünlük iddiası ekleme; mevcut iki sütunlu ve mobil düzeni koru."
+              }
+            ];
+
+            const proposalSections = proposals.map((proposal, index) => [
+              `### ${index + 1}. ${proposal.title}`,
+              proposal.detail,
+              "**Onaylıyorsanız VS Code Copilot Ajanına Vereceğiniz Hazır Komut**",
+              "```text",
+              proposal.command,
+              "```"
+            ].join("\n\n")).join("\n\n");
+
+            const body = [
+              `**Rapor tarihi (Europe/London): ${reportDate}**`,
+              `**İncelenen dosya:** \`index.html\` · **Commit:** \`${context.sha.slice(0, 7)}\``,
+              "",
+              "> Bu rapor, dosya içeriğinde anahtar ifade ve yapı işaretlerini tarayan statik bir kontrolün sonucudur. Hukuki değerlendirme, WCAG uygunluk sertifikası veya güncel rakip ürün araştırması değildir; olumlu görünen işaretler de tek başına uyumluluk kanıtı sayılmaz.",
+              "",
+              "## Tespit Edilen Eksikler",
+              ...findings.map((finding) => `- ${finding}`),
+              "",
+              "### Rakip kıyaslaması için doğrulanacak başlıklar",
+              "- Merkezi iş emri/varlık verisi, yüklenici ağı ve ekip yönlendirme.",
+              "- SLA ve performans raporları, kiracı iletişimi, mobil saha iş akışı ve entegrasyon seçenekleri.",
+              "- Fixflo ve Plentific özellikleri yalnızca güncel resmi ürün belgeleri incelendikten sonra karşılaştırılmalıdır.",
+              "",
+              "## Belediyeye Satışı Güçlendirecek 3 Yeni Özellik Önerisi",
+              proposalSections,
+              "",
+              "### Kontrol kaynakları",
+              "- [CBH Repairs](https://cbhomes.org.uk/you-and-your-home/repairs-improvements/repairs/)",
+              "- [CBH Damp and Mould / Awaab's Law](https://cbhomes.org.uk/you-and-your-home/repairs-improvements/damp-and-mould/)",
+              "- [Housing Ombudsman](https://www.housing-ombudsman.org.uk/landlords-info/)",
+              "- [WCAG 2.1 Recommendation](https://www.w3.org/TR/WCAG21/)",
+              "- [Fixflo](https://www.fixflo.com/) · [Plentific](https://www.plentific.com/)",
+              "",
+              "⚠️ Bu rapor yalnızca bilgi ve onay amaçlıdır. Canlı sistemde hiçbir değişiklik yapılmamıştır."
+            ].join("\n");
+
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `📊 Günlük Ürün Geliştirme ve Rakip Analiz Raporu - ${reportDate}`,
+              body
+            });
+            core.info(`Rapor issue oluşturuldu: ${issue.data.html_url}`);
