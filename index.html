@@ -70,7 +70,9 @@
         .field-control:focus, button:focus-visible { outline: 3px solid rgba(23,105,170,.25); outline-offset: 2px; border-color: var(--blue); }
         textarea.field-control { min-height: 98px; resize: vertical; }
         .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .voice-controls { display: grid; grid-template-columns: minmax(145px, .75fr) 1fr 1fr; align-items: end; gap: 8px; margin-top: 13px; }
+        .language-choice { max-width: 440px; margin-bottom: 12px; }
+        .language-choice .field-label { margin-top: 0; }
+        .voice-controls { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 8px; margin-top: 13px; }
         .voice-controls .field-label { margin-top: 0; }
         .voice-button { background: #0f766e; color: #fff; border-color: #0f766e; }
         .voice-button:hover { background: #115e59; }
@@ -138,6 +140,27 @@
         .activity-log { margin: 10px 0 0; padding: 9px 10px 9px 27px; border-radius: 7px; background: #f7f9fb; color: #52677d; font-size: .73rem; }
         .activity-log li + li { margin-top: 5px; }
         .demo-disclaimer { margin: 0; color: #72591e; font-size: .73rem; line-height: 1.4; }
+        .guide-launch { margin: 12px 0; }
+        .guide-launch[hidden] { display: none; }
+        .guide-launch-button { border-color: #b7d1e4; background: #edf5fb; color: #174e78; }
+        .guide-dialog { width: min(820px, calc(100% - 24px)); max-width: 820px; max-height: 92vh; overflow: auto; padding: 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
+        .guide-dialog::backdrop { background: rgba(11,26,44,.68); }
+        .quick-guide { margin: 0; padding: 18px; border: 1px solid #cfe0ee; border-radius: 9px; background: #f5f9fc; }
+        .quick-guide-heading { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+        .quick-guide-heading h2 { margin: 0; color: var(--navy); font-size: .98rem; }
+        .quick-guide-heading .field-hint { margin: 4px 0 0; }
+        .guide-safety-mark { display: grid; width: 25px; height: 25px; flex: 0 0 25px; place-items: center; border-radius: 50%; background: #fff3d6; color: #805711; font-weight: 850; }
+        .guide-visual { margin: 12px 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+        .guide-visual svg { display: block; width: 100%; max-height: 180px; }
+        .guide-steps { margin: 8px 0 12px; padding-left: 22px; color: #354c64; font-size: .8rem; line-height: 1.5; }
+        .guide-steps li + li { margin-top: 5px; }
+        .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .guide-solved-button { border-color: #b8ddca; background: #eff9f3; color: #176444; }
+        .guide-solved-button:hover { background: #e2f2e9; }
+        .guide-demo-note { margin: 8px 0 0; }
+        .dashboard-savings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+        .dashboard-savings .kpi-card { min-height: 95px; }
+        .dashboard-savings .kpi-value { font-size: 1.45rem; }
         .empty-state { padding: 25px 12px; color: var(--muted); text-align: center; font-size: .86rem; }
         .dashboard-view[hidden], .tenant-view[hidden] { display: none; }
         .dashboard-intro { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 1px 0 14px; }
@@ -185,11 +208,18 @@
             .voice-controls { gap: 8px; }
             .workflow-toolbar, .workflow-fields { grid-template-columns: 1fr; }
             .workflow-fields .note-field { grid-column: auto; }
+            .dashboard-savings { gap: 8px; }
+            .dashboard-savings .kpi-card { padding: 12px; }
+            .dashboard-savings .kpi-label { font-size: .66rem; }
+            .dashboard-savings .kpi-value { font-size: 1.25rem; }
+            .guide-actions { flex-direction: column; align-items: stretch; }
             .card { padding: 16px; }
             .ticket-actions { align-items: flex-start; flex-direction: column; }
             .certificate-fields { grid-template-columns: 1fr; gap: 7px; }
             .audit-modal { padding: 13px; }
             .audit-document { padding: 15px; }
+            .guide-dialog { width: calc(100% - 16px); max-height: 94vh; padding: 8px; }
+            .quick-guide { padding: 13px; }
         }
         @media print {
             body { background: #fff; }
@@ -262,6 +292,19 @@
                 </div>
             </div>
             <form id="reportForm">
+                <div class="language-choice">
+                    <label class="field-label" for="voiceLanguage" data-i18n="guideLanguageLabel">Your language (guide &amp; voice report)</label>
+                    <select class="field-control" id="voiceLanguage" aria-describedby="guideLanguageHint">
+                        <option value="en-GB">English (en-GB)</option>
+                        <option value="uk-UA">Українська - Ukrainian (uk-UA)</option>
+                        <option value="ru-RU">Русский - Russian (ru-RU)</option>
+                        <option value="ro-RO">Română - Romanian (ro-RO)</option>
+                        <option value="pt-PT">Português - Portuguese (pt-PT)</option>
+                        <option value="hi-IN">हिन्दी - Hindi (hi-IN)</option>
+                        <option value="ar-SA">العربية - Arabic (ar-SA)</option>
+                    </select>
+                    <p class="field-hint" id="guideLanguageHint" data-i18n="guideLanguageHint">Choose your language first. Guide text, narration, and voice reports use this setting.</p>
+                </div>
                 <label class="field-label" for="propertyAddress" data-i18n="propertyAddressLabel">Property address</label>
                 <input class="field-control" id="propertyAddress" type="text" maxlength="180" autocomplete="street-address" required data-i18n-placeholder="propertyAddressPlaceholder" placeholder="Enter the full property address">
                 <div class="field-grid">
@@ -293,6 +336,9 @@
                         </select>
                     </div>
                 </div>
+                <div class="guide-launch" id="guideLaunch" hidden>
+                    <button class="small-button guide-launch-button" id="openGuideButton" type="button" data-i18n="openGuide">Open Visual &amp; Audio Guide</button>
+                </div>
                 <span class="field-label" data-i18n="vulnerabilityLabel">Household vulnerability indicators</span>
                 <div class="sensitivity-list">
                     <label class="check-label"><input type="checkbox" name="vulnerability" value="child"><span data-i18n="childUnder5">Child under 5 / 5 yaş altı çocuk</span></label>
@@ -300,18 +346,6 @@
                     <label class="check-label"><input type="checkbox" name="vulnerability" value="elderly"><span data-i18n="elderly">Elderly or vulnerable / Yaşlı veya hassas birey</span></label>
                 </div>
                 <div class="voice-controls">
-                    <div>
-                        <label class="field-label" for="voiceLanguage" data-i18n="voiceLanguageLabel">Voice language</label>
-                        <select class="field-control" id="voiceLanguage">
-                            <option value="en-GB">English (en-GB)</option>
-                            <option value="uk-UA">Українська - Ukrainian (uk-UA)</option>
-                            <option value="ru-RU">Русский - Russian (ru-RU)</option>
-                            <option value="ro-RO">Română - Romanian (ro-RO)</option>
-                            <option value="pt-PT">Português - Portuguese (pt-PT)</option>
-                            <option value="hi-IN">हिन्दी - Hindi (hi-IN)</option>
-                            <option value="ar-SA">العربية - Arabic (ar-SA)</option>
-                        </select>
-                    </div>
                     <button class="small-button voice-button" id="voiceButton" type="button" data-i18n="voiceButton">🎙️ Record Voice Report</button>
                     <button class="small-button voice-demo-button" id="simulateVoiceButton" type="button" data-i18n="simulateVoiceButton">▶ Simulate Voice Demo</button>
                 </div>
@@ -360,6 +394,18 @@
             </div>
             <button class="small-button" id="exportButton" type="button" data-i18n="export">Export demo register</button>
         </div>
+        <section class="dashboard-savings" aria-label="Self-help demo savings" data-i18n-aria-label="savingsCaption">
+            <article class="kpi-card compliance">
+                <span class="kpi-label" data-i18n="preventedCallouts">Prevented Callouts (demo)</span>
+                <strong class="kpi-value" id="preventedCalloutsCount">0</strong>
+                <span class="kpi-note" data-i18n="savingsNote">Illustrative only · £120 per simulated self-help success</span>
+            </article>
+            <article class="kpi-card">
+                <span class="kpi-label" data-i18n="savedBudget">Saved Budget (demo)</span>
+                <strong class="kpi-value" id="savedBudgetValue">£0</strong>
+                <span class="kpi-note" data-i18n="savingsNote">Illustrative only · £120 per simulated self-help success</span>
+            </article>
+        </section>
         <article class="card">
             <div class="heading-row">
                 <div>
@@ -439,6 +485,28 @@
 
 <div class="notice" id="notice" role="alert" aria-live="assertive"></div>
 
+<dialog class="guide-dialog" id="guideDialog" aria-labelledby="quickGuideTitle" aria-describedby="quickGuideIntro">
+    <section class="quick-guide" id="quickFixGuide" aria-labelledby="quickGuideTitle">
+        <div class="quick-guide-heading">
+            <div>
+                <h2 id="quickGuideTitle" data-i18n="quickGuideTitle">Quick Fix Guide (safe checks)</h2>
+                <p class="field-hint" id="quickGuideIntro" data-i18n="quickGuideIntro">Use only safe checks; guide text and audio follow your selected language above. Do not attempt repairs.</p>
+            </div>
+            <span class="guide-safety-mark" aria-hidden="true">!</span>
+        </div>
+        <div class="guide-visual" id="guideVisual"></div>
+        <ol class="guide-steps" id="guideSteps"></ol>
+        <div class="guide-actions">
+            <button class="small-button" id="listenGuideButton" type="button" data-i18n="listenGuide">🔊 Listen to Guide (Sesli Dinle)</button>
+            <button class="small-button guide-solved-button" id="problemSolvedButton" type="button" data-i18n="problemSolved">Problem Solved! Cancel Callout (demo)</button>
+        </div>
+        <p class="field-hint guide-demo-note" data-i18n="calloutDemoNote">Demo only: this does not cancel a real repair appointment or create a real saving.</p>
+    </section>
+    <div class="modal-actions">
+        <button class="utility-button" id="closeGuide" type="button" data-i18n="close">Close</button>
+    </div>
+</dialog>
+
 <div class="modal-backdrop" id="auditBackdrop" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
     <div class="audit-modal">
         <div class="audit-document" id="auditDocument"></div>
@@ -453,6 +521,7 @@
     "use strict";
     const STORAGE_KEY = "civicguard_cbh_compliance_demo_v1";
     const DAY = 24 * 60 * 60 * 1000;
+    const PREVENTED_CALLOUT_VALUE = 120;
     const translations = {
         en: {
             brandSuffix: "Housing Compliance", reset: "Reset Demo", pilotTitle: "Pilot Demonstration Environment",
@@ -463,6 +532,17 @@
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
             compensationNote: "Estimated exposure avoided · simulation", reportHeading: "Report a housing issue",
             reportIntro: "Create a local demo case and see its indicative risk score.", categoryLabel: "Category",
+            quickGuideTitle: "Quick Fix Guide (safe checks)", quickGuideIntro: "Use only safe checks; guide text and audio follow your selected language above. Do not attempt repairs.",
+            openGuide: "Open Visual & Audio Guide",
+            listenGuide: "🔊 Listen to Guide (Sesli Dinle)", stopGuide: "⏹ Stop Guide",
+            problemSolved: "Problem Solved! Cancel Callout (demo)",
+            calloutDemoNote: "Demo only: this does not cancel a real repair appointment or create a real saving.",
+            selfHelpThanks: "Thanks for trying the self-help guide. Demo counters updated; no real callout was cancelled.",
+            speechUnavailable: "Speech playback is unavailable in this browser.",
+            speechPlaybackError: "The guide could not be played. Check browser audio settings and try again.",
+            guideHeatingAlt: "Illustration of a boiler pressure gauge and filling loop, for identification only.",
+            guideElectricalAlt: "Illustration of a consumer unit with a tripped circuit breaker and RCD.",
+            guidePlumbingAlt: "Illustration of an under-sink U-bend and main stopcock.",
             propertyAddressLabel: "Property address (required)", propertyAddressPlaceholder: "Enter the full property address",
             postcodeLabel: "Postcode (required)", postcodePlaceholder: "e.g. CO1 1AA",
             residentNameLabel: "Resident name (optional)", residentNamePlaceholder: "Optional",
@@ -477,7 +557,9 @@
             vulnerabilityLabel: "Household vulnerability indicators", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Written issue report",
-            voiceLanguageLabel: "Voice report language", voiceButton: "🎙️ Record Voice Report",
+            guideLanguageLabel: "Your language (guide & voice report)",
+            guideLanguageHint: "Choose your language first. Guide text, narration, and voice reports use this setting.",
+            voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
             originalTranscript: "Original Tenant Transcript (Language Tag)",
@@ -506,6 +588,8 @@
             filterCategoryLabel: "Work type", filterAreaLabel: "Area", filterPriorityLabel: "Priority",
             filterStatusLabel: "Work status", filterTeamLabel: "Assigned team", filterAll: "All",
             filterCaption: "Case filters", noFilteredCases: "No cases match these filters.",
+            savingsCaption: "Self-help demo savings", preventedCallouts: "Prevented Callouts (demo)",
+            savedBudget: "Saved Budget (demo)", savingsNote: "Illustrative only · £120 per simulated self-help success",
             teamDamp: "Damp & Mould Team", teamPlumbing: "Plumbing Repairs Team",
             teamHeating: "Heating & Hot Water Team", teamElectrical: "Electrical Repairs Team",
             teamStructural: "Building & Structural Team", assignedTeamLabel: "Assigned team",
@@ -549,6 +633,17 @@
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
             compensationNote: "Tahmini önlenen maruziyet · simülasyon", reportHeading: "Konut sorununu bildir",
             reportIntro: "Yerel bir demo kaydı oluşturun ve örnek risk puanını görün.", categoryLabel: "Kategori",
+            quickGuideTitle: "Hızlı Çözüm Rehberi (güvenli kontroller)", quickGuideIntro: "Yalnızca güvenli kontrolleri yapın; rehber metni ve seslendirme yukarıda seçilen dilde olur. Onarım denemeyin.",
+            openGuide: "Görsel ve Sesli Rehberi Aç",
+            listenGuide: "🔊 Rehberi Dinle", stopGuide: "⏹ Rehberi Durdur",
+            problemSolved: "Sorun Çözüldü! Usta Çağrısını İptal Et (demo)",
+            calloutDemoNote: "Yalnızca demo: gerçek bir onarım randevusunu iptal etmez veya gerçek tasarruf oluşturmaz.",
+            selfHelpThanks: "Rehberi denediğiniz için teşekkürler. Demo sayaçları güncellendi; gerçek bir usta çağrısı iptal edilmedi.",
+            speechUnavailable: "Bu tarayıcıda sesli okuma kullanılamıyor.",
+            speechPlaybackError: "Rehber seslendirilemedi. Tarayıcı ses ayarlarını kontrol edip yeniden deneyin.",
+            guideHeatingAlt: "Yalnızca tanıma amaçlı kombi basınç göstergesi ve doldurma hattı çizimi.",
+            guideElectricalAlt: "Atmış bir devre kesici ve kaçak akım rölesi bulunan sigorta kutusu çizimi.",
+            guidePlumbingAlt: "Lavabo altındaki U sifonu ve ana su vanası çizimi.",
             propertyAddressLabel: "Konut adresi (zorunlu)", propertyAddressPlaceholder: "Tam konut adresini girin",
             postcodeLabel: "Posta kodu (zorunlu)", postcodePlaceholder: "Örn. CO1 1AA",
             residentNameLabel: "Kiracı adı (isteğe bağlı)", residentNamePlaceholder: "İsteğe bağlı",
@@ -563,7 +658,9 @@
             vulnerabilityLabel: "Hane hassasiyeti göstergeleri", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Yazılı bildirim (sorun açıklaması)",
-            voiceLanguageLabel: "Sesli bildirim dili", voiceButton: "🎙️ Record Voice Report",
+            guideLanguageLabel: "Diliniz (rehber ve sesli bildirim)",
+            guideLanguageHint: "Önce dilinizi seçin. Rehber metni, seslendirme ve sesli bildirimler bu dili kullanır.",
+            voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
             originalTranscript: "Original Tenant Transcript (Language Tag)",
@@ -592,6 +689,8 @@
             filterCategoryLabel: "İş türü", filterAreaLabel: "Bölge", filterPriorityLabel: "Öncelik",
             filterStatusLabel: "İş durumu", filterTeamLabel: "Atanan ekip", filterAll: "Tümü",
             filterCaption: "Kayıt filtreleri", noFilteredCases: "Bu filtrelerle eşleşen kayıt yok.",
+            savingsCaption: "Kendi kendine çözüm demo tasarrufu", preventedCallouts: "Önlenen Usta Çağrısı (demo)",
+            savedBudget: "Tasarruf Edilen Bütçe (demo)", savingsNote: "Yalnızca tahmini · her demo çözümü için £120",
             teamDamp: "Rutubet ve Küf Ekibi", teamPlumbing: "Su Tesisatı Onarım Ekibi",
             teamHeating: "Isıtma ve Sıcak Su Ekibi", teamElectrical: "Elektrik Onarım Ekibi",
             teamStructural: "Bina ve Yapı Ekibi", assignedTeamLabel: "Atanan ekip",
@@ -670,6 +769,7 @@
     ];
     let reports = [];
     let language = "en";
+    let preventedCallouts = 0;
     let noticeTimeout;
     let voiceRecognition = null;
 
@@ -703,7 +803,7 @@
     function loadState() {
         try {
             const stored = localStorage.getItem(STORAGE_KEY);
-            if (!stored) return { reports: cloneSeedReports(), language: "en" };
+            if (!stored) return { reports: cloneSeedReports(), language: "en", preventedCallouts: 0 };
             const state = JSON.parse(stored);
             if (!state || !Array.isArray(state.reports)) throw new Error("Stored case data is invalid.");
             const migratedReports = state.reports.map(report => {
@@ -725,15 +825,20 @@
                 }
                 return migrated;
             });
-            return { reports: migratedReports, language: state.language === "tr" ? "tr" : "en" };
+            const count = Number(state.preventedCallouts);
+            return {
+                reports: migratedReports,
+                language: state.language === "tr" ? "tr" : "en",
+                preventedCallouts: Number.isSafeInteger(count) && count >= 0 ? count : 0
+            };
         } catch (error) {
             showNotice(translations.en.storageError);
-            return { reports: cloneSeedReports(), language: "en" };
+            return { reports: cloneSeedReports(), language: "en", preventedCallouts: 0 };
         }
     }
     function saveState() {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ reports, language }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ reports, language, preventedCallouts }));
             return true;
         } catch (error) {
             showNotice(t("storageError"));
@@ -778,6 +883,7 @@
         const score = calculateRisk(document.getElementById("category").value, selectedVulnerabilities());
         document.getElementById("riskScore").textContent = score;
         document.getElementById("highRiskLabel").classList.toggle("visible", score >= 15);
+        updateQuickFixGuide();
     }
     const voiceLanguageNames = {
         "en-GB": "English", "uk-UA": "Ukrainian", "ru-RU": "Russian", "ro-RO": "Romanian",
@@ -814,6 +920,186 @@
             english: "Damp and black mould are present on the bedroom wall. Water is also leaking from the pipe near the window."
         }
     };
+    const quickFixGuides = {
+        heating: {
+            altKey: "guideHeatingAlt",
+            svg: `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img">
+                <rect x="14" y="12" width="492" height="156" rx="14" fill="#f8fafc" stroke="#d7e1ea"/>
+                <circle cx="105" cy="90" r="60" fill="#fff" stroke="#26445f" stroke-width="8"/>
+                <path d="M62 119 A52 52 0 0 1 77 48" fill="none" stroke="#d86b63" stroke-width="9" stroke-linecap="round"/>
+                <path d="M77 48 A52 52 0 0 1 137 49" fill="none" stroke="#31966f" stroke-width="9" stroke-linecap="round"/>
+                <path d="M137 49 A52 52 0 0 1 150 119" fill="none" stroke="#d86b63" stroke-width="9" stroke-linecap="round"/>
+                <line x1="105" y1="90" x2="132" y2="62" stroke="#183452" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="105" cy="90" r="6" fill="#183452"/>
+                <text x="66" y="137" font-size="12" fill="#52677d">0.5</text><text x="88" y="52" font-size="12" fill="#176444">1.0</text>
+                <text x="119" y="52" font-size="12" fill="#176444">1.5</text><text x="157" y="96" font-size="12" fill="#52677d">2.5</text>
+                <text x="88" y="111" font-size="13" font-weight="700" fill="#183452">bar</text>
+                <path d="M225 67 H340 V99 H225 Z M252 99 V126 H318 V99" fill="none" stroke="#375b78" stroke-width="8" stroke-linejoin="round"/>
+                <path d="M281 67 V42 H309" fill="none" stroke="#375b78" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="309" cy="42" r="12" fill="#fff" stroke="#b65d34" stroke-width="6"/>
+                <text x="365" y="72" font-size="16" font-weight="700" fill="#183452">Gauge + filling loop</text>
+                <text x="365" y="97" font-size="13" fill="#52677d">Visual reference only</text>
+                <text x="365" y="119" font-size="13" fill="#176444">Green: 1.0-1.5 bar*</text>
+                <text x="365" y="143" font-size="11" fill="#52677d">*Check your boiler manual</text>
+            </svg>`,
+            steps: {
+                "en-GB": ["Look at the pressure gauge only. 1.0 to 1.5 bar is an illustrative reference; your boiler manual takes priority.", "Do not operate the filling valve or open the boiler. If there is an error or the reading is outside your manual's range, report it."],
+                "uk-UA": ["Лише подивіться на манометр. Значення від 1,0 до 1,5 бара є орієнтиром; інструкція до вашого котла має пріоритет.", "Не користуйтеся клапаном заповнення й не відкривайте котел. Якщо з'явилася помилка або значення поза діапазоном у посібнику, повідомте CBH."],
+                "ru-RU": ["Только посмотрите на манометр. Значение от 1,0 до 1,5 бар — ориентир; следуйте инструкции именно к вашему котлу.", "Не трогайте клапан заполнения и не открывайте котёл. При ошибке или значении вне диапазона инструкции сообщите CBH."],
+                "ro-RO": ["Priviți doar manometrul. Intervalul de la 1,0 la 1,5 bari este orientativ; manualul centralei dumneavoastră are prioritate.", "Nu acționați robinetul de umplere și nu deschideți centrala. Raportați mesajele de eroare sau valorile în afara manualului."],
+                "pt-PT": ["Observe apenas o manómetro. O intervalo de 1,0 a 1,5 bar é apenas indicativo; o manual da sua caldeira prevalece.", "Não mexa na válvula de enchimento nem abra a caldeira. Comunique erros ou valores fora do intervalo do manual."],
+                "hi-IN": ["केवल दबाव गेज देखें। 1.0 से 1.5 बार केवल एक संकेत है; आपके बॉयलर का मैनुअल प्राथमिक है।", "फिलिंग वाल्व न चलाएँ और बॉयलर न खोलें। त्रुटि या मैनुअल की सीमा से बाहर रीडिंग पर CBH को सूचना दें।"],
+                "ar-SA": ["انظر إلى مقياس الضغط فقط. من 1.0 إلى 1.5 بار نطاق إرشادي؛ دليل الغلاية الخاصة بك هو المرجع.", "لا تشغّل صمام التعبئة ولا تفتح الغلاية. أبلغ CBH عند ظهور خطأ أو قراءة خارج نطاق الدليل."]
+            }
+        },
+        electrical: {
+            altKey: "guideElectricalAlt",
+            svg: `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img">
+                <rect x="14" y="12" width="492" height="156" rx="14" fill="#f8fafc" stroke="#d7e1ea"/>
+                <rect x="50" y="25" width="205" height="130" rx="8" fill="#fff" stroke="#375b78" stroke-width="4"/>
+                <text x="72" y="48" font-size="14" font-weight="700" fill="#183452">Consumer unit (illustration)</text>
+                <rect x="72" y="61" width="67" height="76" rx="5" fill="#eef3f6" stroke="#90a5b7"/>
+                <rect x="155" y="61" width="79" height="76" rx="5" fill="#eef3f6" stroke="#90a5b7"/>
+                <text x="84" y="80" font-size="10" fill="#52677d">MCB</text><rect x="94" y="88" width="21" height="33" rx="4" fill="#fff" stroke="#52677d" stroke-width="2"/>
+                <path d="M104 114 V96" stroke="#1769aa" stroke-width="5" stroke-linecap="round"/><path d="M98 100 L104 92 L110 100" fill="none" stroke="#1769aa" stroke-width="3"/>
+                <text x="165" y="80" font-size="10" fill="#52677d">RCD / RCD test</text><rect x="180" y="88" width="29" height="33" rx="4" fill="#fff" stroke="#52677d" stroke-width="2"/>
+                <path d="M194 96 V112" stroke="#b74444" stroke-width="5" stroke-linecap="round"/>
+                <text x="296" y="63" font-size="16" font-weight="700" fill="#183452">Reset only if safe</text>
+                <text x="296" y="88" font-size="13" fill="#52677d">Dry, intact equipment only</text>
+                <text x="296" y="112" font-size="13" fill="#a12525">Water / heat / sparks?</text>
+                <text x="296" y="135" font-size="13" font-weight="700" fill="#a12525">Do not touch. Report.</text>
+            </svg>`,
+            steps: {
+                "en-GB": ["If there is water, heat, sparks or a burning smell, do not touch the fuse box. Move away and contact emergency repairs.", "Only if it is dry and undamaged, follow CBH's reset guidance once. Never remove the cover; if the switch trips again, stop and report it."],
+                "uk-UA": ["Якщо є вода, нагрівання, іскри або запах гару, не торкайтеся електрощита. Відійдіть і зверніться до аварійної служби.", "Лише якщо все сухе й не пошкоджене, один раз виконайте інструкцію CBH щодо скидання. Не знімайте кришку; якщо вимикач спрацьовує знову, повідомте про це."],
+                "ru-RU": ["Если есть вода, нагрев, искры или запах гари, не прикасайтесь к электрощиту. Отойдите и обратитесь в аварийную службу.", "Только если всё сухое и неповреждённое, один раз следуйте инструкции CBH по сбросу. Не снимайте крышку; если выключатель сработает снова, сообщите об этом."],
+                "ro-RO": ["Dacă observați apă, căldură, scântei sau miros de ars, nu atingeți tabloul electric. Îndepărtați-vă și contactați serviciul de urgență pentru reparații.", "Numai dacă este uscat și intact, urmați o singură dată instrucțiunile CBH de resetare. Nu scoateți capacul; dacă întrerupătorul declanșează din nou, raportați."],
+                "pt-PT": ["Se houver água, calor, faíscas ou cheiro a queimado, não toque no quadro elétrico. Afaste-se e contacte a assistência de emergência.", "Só se estiver seco e intacto, siga uma vez as instruções de reposição da CBH. Nunca retire a tampa; se o disjuntor voltar a disparar, comunique o problema."],
+                "hi-IN": ["पानी, गर्मी, चिंगारी या जलने की गंध हो तो फ्यूज़ बॉक्स न छुएँ। दूर हटें और आपातकालीन मरम्मत सेवा से संपर्क करें।", "केवल सूखा और सही-सलामत होने पर CBH के रीसेट निर्देश एक बार मानें। कवर न खोलें; स्विच फिर ट्रिप हो तो रिपोर्ट करें।"],
+                "ar-SA": ["إذا وُجد ماء أو حرارة أو شرر أو رائحة احتراق، فلا تلمس لوحة الكهرباء. ابتعد واتصل بخدمة الإصلاح الطارئ.", "إذا كانت جافة وسليمة فقط، فاتبع إرشادات CBH لإعادة الضبط مرة واحدة. لا تنزع الغطاء؛ إذا فصل المفتاح مرة أخرى فأبلغ عن ذلك."]
+            }
+        },
+        leak: {
+            altKey: "guidePlumbingAlt",
+            svg: `<svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img">
+                <rect x="14" y="12" width="492" height="156" rx="14" fill="#f8fafc" stroke="#d7e1ea"/>
+                <path d="M55 43 H235 V68 H55 Z M75 68 V94 H95 V116 C95 144 195 144 195 116 V94 H215 V68" fill="none" stroke="#375b78" stroke-width="9" stroke-linejoin="round"/>
+                <path d="M115 94 H175" stroke="#7894aa" stroke-width="8"/>
+                <text x="111" y="162" font-size="13" font-weight="700" fill="#183452">U-bend (do not dismantle)</text>
+                <path d="M300 55 H456 V82 H300 Z M329 82 V113 H429 V82" fill="none" stroke="#375b78" stroke-width="8" stroke-linejoin="round"/>
+                <circle cx="380" cy="53" r="16" fill="#fff" stroke="#b65d34" stroke-width="6"/>
+                <path d="M364 53 H396 M380 37 V69" stroke="#b65d34" stroke-width="4" stroke-linecap="round"/>
+                <text x="322" y="143" font-size="13" font-weight="700" fill="#183452">Known stopcock</text>
+            </svg>`,
+            steps: {
+                "en-GB": ["Only for a minor leak, and only if the known stopcock is safely reachable with dry hands, close it gently. Do not force a stuck valve.", "Do not dismantle the U-bend. If water is near electrics or the leak continues, keep away and contact emergency repairs."],
+                "uk-UA": ["Лише при невеликому витоку та якщо до відомого крана можна безпечно дістатися сухими руками, обережно закрийте його. Не застосовуйте силу.", "Не розбирайте U-подібний сифон. Якщо вода біля електрики або витік триває, відійдіть і зверніться до аварійної служби."],
+                "ru-RU": ["Только при небольшой протечке и если до известного крана можно безопасно добраться сухими руками, осторожно закройте его. Не применяйте силу.", "Не разбирайте U-образный сифон. Если вода рядом с электричеством или течь продолжается, отойдите и обратитесь в аварийную службу."],
+                "ro-RO": ["Doar pentru o scurgere minoră și dacă robinetul principal cunoscut este accesibil în siguranță cu mâinile uscate, închideți-l ușor. Nu forțați robinetul.", "Nu demontați sifonul în U. Dacă apa este aproape de instalația electrică sau scurgerea continuă, îndepărtați-vă și contactați serviciul de urgență."],
+                "pt-PT": ["Só perante uma fuga pequena e se conseguir alcançar em segurança a torneira principal conhecida com as mãos secas, feche-a devagar. Não force uma torneira presa.", "Não desmonte o sifão em U. Se houver água perto de eletricidade ou a fuga continuar, afaste-se e contacte a assistência de emergência."],
+                "hi-IN": ["केवल छोटी लीकेज में, और जब मुख्य वाल्व सूखे हाथों से सुरक्षित रूप से पहुँचा जा सके, तो उसे धीरे से बंद करें। अटके वाल्व पर ज़ोर न लगाएँ।", "U-बेंड को न खोलें। पानी बिजली के पास हो या रिसाव जारी रहे तो दूर हटें और आपातकालीन मरम्मत सेवा से संपर्क करें।"],
+                "ar-SA": ["في حالة تسرب بسيط فقط، وإذا أمكن الوصول بأمان إلى صمام الإغلاق المعروف بيدين جافتين، فأغلقه برفق. لا تجبر الصمام العالق.", "لا تفك مصيدة U. إذا كان الماء قرب الكهرباء أو استمر التسرب، فابتعد واتصل بخدمة الإصلاح الطارئ."]
+            }
+        }
+    };
+    function stopGuideSpeech() {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        const button = document.getElementById("listenGuideButton");
+        if (button) button.textContent = t("listenGuide");
+    }
+    function closeQuickGuide() {
+        stopGuideSpeech();
+        const dialog = document.getElementById("guideDialog");
+        if (dialog.open) dialog.close();
+    }
+    function openQuickGuide() {
+        updateQuickFixGuide();
+        const launcher = document.getElementById("guideLaunch");
+        if (launcher.hidden) return;
+        const dialog = document.getElementById("guideDialog");
+        if (!dialog.open) dialog.showModal();
+        document.getElementById("closeGuide").focus();
+    }
+    function updateQuickFixGuide() {
+        const category = document.getElementById("category").value;
+        const guide = quickFixGuides[category];
+        const launcher = document.getElementById("guideLaunch");
+        const dialog = document.getElementById("guideDialog");
+        if (!guide) {
+            stopGuideSpeech();
+            launcher.hidden = true;
+            if (dialog.open) dialog.close();
+            return;
+        }
+        const voiceLanguage = document.getElementById("voiceLanguage").value;
+        const steps = guide.steps[voiceLanguage];
+        if (!steps) {
+            showNotice(t("speechPlaybackError"));
+            launcher.hidden = true;
+            if (dialog.open) dialog.close();
+            return;
+        }
+        stopGuideSpeech();
+        launcher.hidden = false;
+        document.getElementById("guideVisual").innerHTML =
+            guide.svg.replace("<svg ", `<svg aria-label="${escapeHtml(t(guide.altKey))}" `);
+        const guideSteps = document.getElementById("guideSteps");
+        guideSteps.lang = voiceLanguage;
+        guideSteps.innerHTML = steps.map(step => `<li>${escapeHtml(step)}</li>`).join("");
+    }
+    function listenToQuickGuide() {
+        const speech = window.speechSynthesis;
+        if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
+            showNotice(t("speechUnavailable"));
+            return;
+        }
+        if (speech.speaking || speech.pending) {
+            stopGuideSpeech();
+            return;
+        }
+        const category = document.getElementById("category").value;
+        const voiceLanguage = document.getElementById("voiceLanguage").value;
+        const guide = quickFixGuides[category];
+        if (!guide || !guide.steps[voiceLanguage]) {
+            showNotice(t("speechPlaybackError"));
+            return;
+        }
+        const utterance = new window.SpeechSynthesisUtterance(guide.steps[voiceLanguage].join(" "));
+        utterance.lang = voiceLanguage;
+        utterance.rate = 0.94;
+        utterance.onstart = () => { document.getElementById("listenGuideButton").textContent = t("stopGuide"); };
+        utterance.onend = () => { document.getElementById("listenGuideButton").textContent = t("listenGuide"); };
+        utterance.onerror = event => {
+            document.getElementById("listenGuideButton").textContent = t("listenGuide");
+            if (event.error !== "canceled" && event.error !== "interrupted") showNotice(t("speechPlaybackError"));
+        };
+        try {
+            speech.speak(utterance);
+        } catch (error) {
+            document.getElementById("listenGuideButton").textContent = t("listenGuide");
+            showNotice(t("speechPlaybackError"));
+        }
+    }
+    function recordSelfHelpResolution() {
+        if (!quickFixGuides[document.getElementById("category").value]) {
+            showNotice(t("speechPlaybackError"));
+            return;
+        }
+        preventedCallouts += 1;
+        if (!saveState()) {
+            preventedCallouts -= 1;
+            updateKpis();
+            return;
+        }
+        document.getElementById("reportForm").reset();
+        clearVoiceReport();
+        document.getElementById("photoPreview").removeAttribute("src");
+        document.getElementById("photoPreview").classList.remove("visible");
+        updateRiskPreview();
+        closeQuickGuide();
+        renderReports(false);
+        showNotice(t("selfHelpThanks"));
+    }
     function getVoiceLanguageName(voiceLanguage) {
         return voiceLanguageNames[voiceLanguage] || voiceLanguage || "Unknown";
     }
@@ -961,6 +1247,7 @@
         setVoiceTranscript(example.original, voiceLanguage, "voiceSimulated", example.english);
     }
     function clearVoiceReport() {
+        stopGuideSpeech();
         if (voiceRecognition) {
             voiceRecognition.abort();
             voiceRecognition = null;
@@ -1137,6 +1424,10 @@
         document.getElementById("compensationValue").textContent = new Intl.NumberFormat(language === "tr" ? "en-GB" : "en-GB", {
             style: "currency", currency: "GBP", maximumFractionDigits: 0
         }).format(open.length * 1500);
+        document.getElementById("preventedCalloutsCount").textContent = preventedCallouts;
+        document.getElementById("savedBudgetValue").textContent = new Intl.NumberFormat("en-GB", {
+            style: "currency", currency: "GBP", maximumFractionDigits: 0
+        }).format(preventedCallouts * PREVENTED_CALLOUT_VALUE);
     }
     function openAudit(reportId) {
         const report = reports.find(item => item.id === reportId);
@@ -1231,6 +1522,7 @@
         }
         reports = cloneSeedReports();
         language = "en";
+        preventedCallouts = 0;
         ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
             document.getElementById(id).value = "all";
         });
@@ -1313,6 +1605,7 @@
     const savedState = loadState();
     reports = savedState.reports;
     language = savedState.language;
+    preventedCallouts = savedState.preventedCallouts;
     document.getElementById("languageToggle").addEventListener("click", () => {
         language = language === "en" ? "tr" : "en";
         applyLanguage();
@@ -1320,6 +1613,26 @@
     document.getElementById("resetButton").addEventListener("click", resetDemo);
     document.getElementById("voiceButton").addEventListener("click", startVoiceReport);
     document.getElementById("simulateVoiceButton").addEventListener("click", simulateVoiceReport);
+    document.getElementById("openGuideButton").addEventListener("click", openQuickGuide);
+    document.getElementById("closeGuide").addEventListener("click", closeQuickGuide);
+    document.getElementById("listenGuideButton").addEventListener("click", listenToQuickGuide);
+    document.getElementById("problemSolvedButton").addEventListener("click", recordSelfHelpResolution);
+    document.getElementById("voiceLanguage").addEventListener("change", updateQuickFixGuide);
+    document.getElementById("guideDialog").addEventListener("cancel", stopGuideSpeech);
+    document.getElementById("guideDialog").addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeQuickGuide();
+        }
+    });
+    document.getElementById("guideDialog").addEventListener("close", () => {
+        stopGuideSpeech();
+        const launcher = document.getElementById("guideLaunch");
+        (launcher.hidden ? document.getElementById("category") : document.getElementById("openGuideButton")).focus();
+    });
+    document.getElementById("guideDialog").addEventListener("click", event => {
+        if (event.target.id === "guideDialog") closeQuickGuide();
+    });
     document.getElementById("tenantTab").addEventListener("click", () => setView("tenant"));
     document.getElementById("dashboardTab").addEventListener("click", () => setView("dashboard"));
     ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
