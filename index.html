@@ -67,6 +67,21 @@
         .field-control:focus, button:focus-visible { outline: 3px solid rgba(23,105,170,.25); outline-offset: 2px; border-color: var(--blue); }
         textarea.field-control { min-height: 98px; resize: vertical; }
         .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .voice-controls { display: grid; grid-template-columns: minmax(145px, .75fr) 1fr 1fr; align-items: end; gap: 8px; margin-top: 13px; }
+        .voice-controls .field-label { margin-top: 0; }
+        .voice-button { background: #0f766e; color: #fff; border-color: #0f766e; }
+        .voice-button:hover { background: #115e59; }
+        .voice-demo-button { background: #eff6fb; color: #174e78; border-color: #cbdcea; }
+        .voice-status { min-height: 1.25em; margin: 8px 0 0; color: var(--muted); font-size: .78rem; }
+        .voice-transcript-panel { display: none; margin-top: 9px; padding: 11px; border: 1px solid #d5e5f1; border-radius: 8px; background: #f7fafc; }
+        .voice-transcript-panel.visible { display: block; }
+        .voice-transcript-panel .field-label { margin-top: 0; }
+        .voice-transcript-panel textarea { min-height: 66px; margin-bottom: 10px; font-size: .84rem; }
+        .voice-badge { display: inline-flex; align-items: center; margin: 6px 6px 0 0; padding: 4px 8px; border-radius: 999px; background: #e8f2f8; color: #174e78; font-size: .72rem; font-weight: 750; }
+        .original-transcript { margin-top: 8px; color: #52677d; font-size: .78rem; }
+        .original-transcript .original-toggle { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #1769aa; font-size: .78rem; text-decoration: underline; }
+        .original-transcript .original-toggle:hover { background: transparent; color: #0f4e82; }
+        .original-transcript p { margin: 6px 0 0; padding: 8px; border-radius: 6px; background: #f2f6f9; overflow-wrap: anywhere; }
         .field-hint, .disclaimer { color: var(--muted); font-size: .78rem; }
         .sensitivity-list { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; }
         .check-label { display: flex; align-items: flex-start; gap: 9px; margin: 0; color: #354c64; font-size: .84rem; font-weight: 550; }
@@ -148,7 +163,8 @@
             .kpi-card { min-height: 98px; padding: 13px; }
             .kpi-label { font-size: .66rem; }
             .kpi-value { font-size: 1.4rem; }
-            .field-grid { grid-template-columns: 1fr; gap: 0; }
+            .field-grid, .voice-controls { grid-template-columns: 1fr; gap: 0; }
+            .voice-controls { gap: 8px; }
             .card { padding: 16px; }
             .ticket-actions { align-items: flex-start; flex-direction: column; }
             .certificate-fields { grid-template-columns: 1fr; gap: 7px; }
@@ -250,7 +266,33 @@
                     <label class="check-label"><input type="checkbox" name="vulnerability" value="respiratory"><span data-i18n="respiratory">Respiratory condition / Astım veya solunum rahatsızlığı</span></label>
                     <label class="check-label"><input type="checkbox" name="vulnerability" value="elderly"><span data-i18n="elderly">Elderly or vulnerable / Yaşlı veya hassas birey</span></label>
                 </div>
-                <label class="field-label" for="description" data-i18n="descriptionLabel">Issue description</label>
+                <div class="voice-controls">
+                    <div>
+                        <label class="field-label" for="voiceLanguage" data-i18n="voiceLanguageLabel">Voice language</label>
+                        <select class="field-control" id="voiceLanguage">
+                            <option value="en-GB">English (en-GB)</option>
+                            <option value="uk-UA">Українська - Ukrainian (uk-UA)</option>
+                            <option value="ru-RU">Русский - Russian (ru-RU)</option>
+                            <option value="ro-RO">Română - Romanian (ro-RO)</option>
+                            <option value="pt-PT">Português - Portuguese (pt-PT)</option>
+                            <option value="hi-IN">हिन्दी - Hindi (hi-IN)</option>
+                            <option value="ar-SA">العربية - Arabic (ar-SA)</option>
+                        </select>
+                    </div>
+                    <button class="small-button voice-button" id="voiceButton" type="button" data-i18n="voiceButton">🎙️ Record Voice Report</button>
+                    <button class="small-button voice-demo-button" id="simulateVoiceButton" type="button" data-i18n="simulateVoiceButton">▶ Simulate Voice Demo</button>
+                </div>
+                <label class="check-label" style="margin-top:9px">
+                    <input type="checkbox" id="voiceConsent">
+                    <span data-i18n="voiceConsent">I agree to browser speech recognition; audio may be processed by my browser/provider.</span>
+                </label>
+                <p class="voice-status" id="voiceStatus" role="status" aria-live="polite"></p>
+                <div class="voice-transcript-panel" id="voiceTranscriptPanel">
+                    <label class="field-label" id="originalTranscriptLabel" for="originalTranscript" data-i18n="originalTranscript">Original Tenant Transcript (Language Tag)</label>
+                    <textarea class="field-control" id="originalTranscript" rows="2" readonly></textarea>
+                    <p class="field-hint" data-i18n="voiceTranslationHint">Local demo translation stays in this browser. Check the English summary before submitting.</p>
+                </div>
+                <label class="field-label" id="descriptionLabel" for="description" data-i18n="descriptionLabel">Issue description</label>
                 <textarea class="field-control" id="description" maxlength="700" required data-i18n-placeholder="descriptionPlaceholder" placeholder="Describe what is happening and where..."></textarea>
                 <label class="field-label" for="photo" data-i18n="photoLabel">Photo evidence (optional)</label>
                 <input class="field-control file-control" id="photo" type="file" accept="image/*">
@@ -330,6 +372,21 @@
             vulnerabilityLabel: "Household vulnerability indicators", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Issue description",
+            voiceLanguageLabel: "Voice report language", voiceButton: "🎙️ Record Voice Report",
+            voiceStopButton: "⏹ Stop Voice Report",
+            simulateVoiceButton: "▶ Simulate Voice Demo",
+            originalTranscript: "Original Tenant Transcript (Language Tag)",
+            voiceTranslatedDescription: "CBH Officer English Translation",
+            voiceTranslationHint: "This offline demo creates a language-specific English summary locally. Check it before submitting; the original is retained.",
+            voiceConsent: "I agree to browser speech recognition; audio may be processed by my browser/provider.",
+            voiceConsentRequired: "Please confirm browser speech-processing consent before using the microphone.",
+            voiceListening: "Listening… speak now, then pause to finish.",
+            voiceUnsupported: "Speech recognition is unavailable in this browser. Use the demo input button instead.",
+            voiceDenied: "Microphone access was denied. Allow microphone access or use the demo input button.",
+            voiceCaptured: "Transcript captured and an English issue summary added. Review it before submitting.",
+            voiceSimulated: "Demo voice report filled in the selected language with an English translation.",
+            voiceError: "Voice input could not start. Check microphone permission or use the demo input button.",
+            voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
             descriptionPlaceholder: "Describe what is happening and where...", photoLabel: "Photo evidence (optional)",
             photoHint: "Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.",
             riskScore: "Indicative Risk Score", highRiskLabel: "HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED",
@@ -373,6 +430,21 @@
             vulnerabilityLabel: "Hane hassasiyeti göstergeleri", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Sorunun açıklaması",
+            voiceLanguageLabel: "Sesli bildirim dili", voiceButton: "🎙️ Record Voice Report",
+            voiceStopButton: "⏹ Stop Voice Report",
+            simulateVoiceButton: "▶ Simulate Voice Demo",
+            originalTranscript: "Original Tenant Transcript (Language Tag)",
+            voiceTranslatedDescription: "CBH Officer English Translation",
+            voiceTranslationHint: "Çevrimdışı demo seçilen dil için İngilizce özet oluşturur. Göndermeden önce kontrol edin; özgün kayıt saklanır.",
+            voiceConsent: "Tarayıcıdaki ses tanımayı kabul ediyorum; ses tarayıcım/sağlayıcım tarafından işlenebilir.",
+            voiceConsentRequired: "Mikrofonu kullanmadan önce tarayıcıda ses işleme onayını verin.",
+            voiceListening: "Dinleniyor… şimdi konuşun, bitirmek için kısa bir ara verin.",
+            voiceUnsupported: "Bu tarayıcıda ses tanıma kullanılamıyor. Örnek giriş düğmesini kullanın.",
+            voiceDenied: "Mikrofon izni verilmedi. Mikrofon izni verin veya örnek giriş düğmesini kullanın.",
+            voiceCaptured: "Konuşma metne dönüştürüldü ve İngilizce sorun özeti eklendi. Göndermeden önce kontrol edin.",
+            voiceSimulated: "Seçilen dilde örnek ses kaydı ve İngilizce çevirisi forma dolduruldu.",
+            voiceError: "Ses girişi başlatılamadı. Mikrofon iznini kontrol edin veya örnek giriş düğmesini kullanın.",
+            voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
             descriptionPlaceholder: "Neler olduğunu ve nerede yaşandığını açıklayın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
             photoHint: "Görseller tarayıcınızda sıkıştırılır ve yalnızca bu demoda kalır. Yüz veya kişisel belge eklemeyin.",
             riskScore: "Örnek Risk Puanı", highRiskLabel: "YÜKSEK RİSK - AWAAB'S LAW 24 SAAT/7 GÜN SAYACI ETKİN",
@@ -428,6 +500,7 @@
     let reports = [];
     let language = "en";
     let noticeTimeout;
+    let voiceRecognition = null;
 
     function calculateRisk(category, flags) {
         const added = (Array.isArray(flags) ? flags : []).reduce((total, flag) => total + (vulnerabilityPoints[flag] || 0), 0);
@@ -480,6 +553,7 @@
         document.getElementById("languageCurrent").textContent = language.toUpperCase();
         document.getElementById("languageToggle").setAttribute("aria-label", language === "en" ? "Switch language to Turkish" : "Dili İngilizceye değiştir");
         document.getElementById("photoPreview").alt = language === "en" ? "Selected photo preview" : "Seçilen fotoğraf önizlemesi";
+        syncVoiceLabels();
         updateRiskPreview();
         renderReports();
     }
@@ -500,6 +574,198 @@
         document.getElementById("riskScore").textContent = score;
         document.getElementById("highRiskLabel").classList.toggle("visible", score >= 15);
     }
+    const voiceLanguageNames = {
+        "en-GB": "English", "uk-UA": "Ukrainian", "ru-RU": "Russian", "ro-RO": "Romanian",
+        "pt-PT": "Portuguese", "hi-IN": "Hindi", "ar-SA": "Arabic",
+        tr: "Turkish", en: "English", pl: "Polish", ar: "Arabic"
+    };
+    const exampleVoiceReports = {
+        "en-GB": {
+            original: "There is damp and black mould on the bedroom wall. Water is also leaking from the pipe below the window.",
+            english: "Black mould and damp are affecting the bedroom wall. Water is leaking from the pipe below the window."
+        },
+        "uk-UA": {
+            original: "У спальні на стіні волога й чорна пліснява. Біля вікна також протікає труба.",
+            english: "Damp and black mould are present on the bedroom wall. A pipe near the window is also leaking."
+        },
+        "ru-RU": {
+            original: "В спальне на стене сырость и чёрная плесень. Труба возле окна также протекает.",
+            english: "Damp and black mould are present on the bedroom wall. A pipe near the window is also leaking."
+        },
+        "ro-RO": {
+            original: "Pe peretele din dormitor este umezeală și mucegai negru. Țeava de lângă fereastră are și o scurgere.",
+            english: "Damp and black mould are present on the bedroom wall. A pipe beside the window is also leaking."
+        },
+        "pt-PT": {
+            original: "Há humidade e bolor negro na parede do quarto. O tubo junto à janela também está a verter água.",
+            english: "Damp and black mould are present on the bedroom wall. A pipe beside the window is also leaking."
+        },
+        "hi-IN": {
+            original: "बेडरूम की दीवार पर नमी और काली फफूंदी है। खिड़की के पास पाइप से पानी भी रिस रहा है।",
+            english: "Damp and black mould are present on the bedroom wall. Water is also leaking from the pipe near the window."
+        },
+        "ar-SA": {
+            original: "توجد رطوبة وعفن أسود على جدار غرفة النوم. كما يوجد تسرب مياه من الأنبوب قرب النافذة.",
+            english: "Damp and black mould are present on the bedroom wall. Water is also leaking from the pipe near the window."
+        }
+    };
+    function getVoiceLanguageName(voiceLanguage) {
+        return voiceLanguageNames[voiceLanguage] || voiceLanguage || "Unknown";
+    }
+    function syncVoiceLabels() {
+        const originalField = document.getElementById("originalTranscript");
+        const hasTranscript = Boolean(originalField.value.trim());
+        const description = document.getElementById("description");
+        document.getElementById("descriptionLabel").textContent = hasTranscript
+            ? t("voiceTranslatedDescription")
+            : t("descriptionLabel");
+        document.getElementById("originalTranscriptLabel").textContent = hasTranscript
+            ? `${t("originalTranscript")} — ${getVoiceLanguageName(originalField.dataset.language)} (${originalField.dataset.language})`
+            : t("originalTranscript");
+        originalField.lang = originalField.dataset.language || "";
+        description.lang = hasTranscript ? "en-GB" : document.documentElement.lang;
+    }
+    function translateVoiceTranscript(transcript, voiceLanguage) {
+        if (voiceLanguage === "en-GB") return transcript;
+        const normalized = transcript.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, "");
+        const patterns = {
+            "uk-UA": {
+                damp: /плісняв|цвіл|волог/, leak: /протікан|теч|труб|витік/, heating: /опален|гаряч/,
+                electrical: /електр|розет/, structural: /тріщин|структур/,
+                bedroom: /спальн|кімнат/, wall: /стін/, ceiling: /стел/, rain: /дощ/
+            },
+            "ru-RU": {
+                damp: /плесен|сырост|влажн/, leak: /протека|теч|труб|утечк/, heating: /отоплен|горяч/,
+                electrical: /электр|розет/, structural: /трещин|структур/,
+                bedroom: /спальн|комнат/, wall: /стен/, ceiling: /потол/, rain: /дожд/
+            },
+            "ro-RO": {
+                damp: /mucegai|umezeal|igrasie/, leak: /scurg|pierder|teava|conducta/, heating: /incalz|caldura|apa calda/,
+                electrical: /electric|priza/, structural: /fisur|crapatur|structural/,
+                bedroom: /dormitor|camera/, wall: /peret/, ceiling: /tavan/, rain: /ploaie/
+            },
+            "pt-PT": {
+                damp: /bolor|humidade|umidade|infiltr/, leak: /fuga|infiltr|cano|tubo|vazamento/, heating: /aquec|agua quente/,
+                electrical: /eletric|tomada/, structural: /fissura|rachadura|estrutural/,
+                bedroom: /quarto/, wall: /parede/, ceiling: /teto/, rain: /chuva/
+            },
+            "hi-IN": {
+                damp: /सीलन|नमी|फफूंदी|फफूंद/, leak: /रिसाव|लीक|पाइप|पानी/, heating: /हीटिंग|गर्म पानी|गरम पानी/,
+                electrical: /बिजली|सॉकेट/, structural: /दरार|संरचनात्मक/,
+                bedroom: /शयनकक्ष|बेडरूम|कमरे/, wall: /दीवार/, ceiling: /छत/, rain: /बारिश/
+            },
+            "ar-SA": {
+                damp: /عفن|رطوب/, leak: /تسرب|ماء|أنبوب/, heating: /تدفئة|تسخين|ساخن/,
+                electrical: /كهرباء|مقبس/, structural: /تصدع|شق/,
+                bedroom: /غرفة النوم|غرفة/, wall: /جدار/, ceiling: /سقف/, rain: /مطر/
+            }
+        }[voiceLanguage];
+        const detectedType = ["damp", "leak", "heating", "electrical", "structural"]
+            .find(type => patterns[type].test(normalized));
+        const type = detectedType || document.getElementById("category").value;
+        const location = patterns.bedroom.test(normalized) ? "in the bedroom" : "at the property";
+        const surface = patterns.wall.test(normalized) ? "on the wall" : (patterns.ceiling.test(normalized) ? "on the ceiling" : "");
+        let summary;
+        if (type === "damp") {
+            summary = `Resident reports damp and mould ${surface ? `${surface} ` : ""}${location}.`;
+        } else if (type === "leak") {
+            summary = `Resident reports a water leak ${location}.`;
+        } else if (type === "heating") {
+            summary = `Resident reports loss of heating and hot water ${location}.`;
+        } else if (type === "electrical") {
+            summary = `Resident reports an electrical safety issue ${location}.`;
+        } else {
+            summary = `Resident reports a structural defect ${location}.`;
+        }
+        if (patterns.rain.test(normalized)) summary += " The issue worsens after rainfall.";
+        if (!detectedType) summary += " Review the original transcript for further details.";
+        return summary;
+    }
+    function setVoiceTranscript(transcript, voiceLanguage, statusKey, englishTranslation) {
+        const original = transcript.trim();
+        if (!original) return;
+        const originalField = document.getElementById("originalTranscript");
+        document.getElementById("voiceLanguage").value = voiceLanguage;
+        originalField.value = original;
+        originalField.dataset.language = voiceLanguage;
+        document.getElementById("voiceTranscriptPanel").classList.add("visible");
+        document.getElementById("description").value =
+            englishTranslation || translateVoiceTranscript(original, voiceLanguage);
+        document.getElementById("voiceStatus").textContent = t(statusKey);
+        syncVoiceLabels();
+    }
+    function startVoiceReport() {
+        if (voiceRecognition) {
+            voiceRecognition.stop();
+            return;
+        }
+        if (!document.getElementById("voiceConsent").checked) {
+            document.getElementById("voiceStatus").textContent = t("voiceConsentRequired");
+            document.getElementById("voiceConsent").focus();
+            return;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            document.getElementById("voiceStatus").textContent = t("voiceUnsupported");
+            return;
+        }
+        const voiceLanguage = document.getElementById("voiceLanguage").value;
+        const recognition = new SpeechRecognition();
+        let recognitionFailed = false;
+        voiceRecognition = recognition;
+        recognition.lang = voiceLanguage;
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.onstart = () => {
+            document.getElementById("voiceButton").textContent = t("voiceStopButton");
+            document.getElementById("voiceStatus").textContent = t("voiceListening");
+        };
+        recognition.onresult = event => {
+            let transcript = "";
+            for (let index = 0; index < event.results.length; index += 1) {
+                transcript += event.results[index][0].transcript + " ";
+            }
+            setVoiceTranscript(transcript, voiceLanguage, "voiceListening");
+        };
+        recognition.onerror = event => {
+            recognitionFailed = true;
+            document.getElementById("voiceButton").textContent = t("voiceButton");
+            document.getElementById("voiceStatus").textContent =
+                event.error === "not-allowed" || event.error === "service-not-allowed"
+                    ? t("voiceDenied")
+                    : t("voiceError");
+        };
+        recognition.onend = () => {
+            if (voiceRecognition === recognition) voiceRecognition = null;
+            document.getElementById("voiceButton").textContent = t("voiceButton");
+            if (!recognitionFailed && document.getElementById("originalTranscript").value.trim()) {
+                document.getElementById("voiceStatus").textContent = t("voiceCaptured");
+            }
+        };
+        try {
+            recognition.start();
+        } catch (error) {
+            voiceRecognition = null;
+            document.getElementById("voiceButton").textContent = t("voiceButton");
+            document.getElementById("voiceStatus").textContent = t("voiceError");
+        }
+    }
+    function simulateVoiceReport() {
+        const voiceLanguage = document.getElementById("voiceLanguage").value;
+        const example = exampleVoiceReports[voiceLanguage];
+        setVoiceTranscript(example.original, voiceLanguage, "voiceSimulated", example.english);
+    }
+    function clearVoiceReport() {
+        if (voiceRecognition) {
+            voiceRecognition.abort();
+            voiceRecognition = null;
+        }
+        document.getElementById("originalTranscript").value = "";
+        delete document.getElementById("originalTranscript").dataset.language;
+        document.getElementById("voiceTranscriptPanel").classList.remove("visible");
+        document.getElementById("voiceStatus").textContent = "";
+        syncVoiceLabels();
+    }
     function riskClass(score) { return score >= 15 ? "high" : (score >= 10 ? "medium" : "low"); }
     function getCountdown(deadline, expiredText = t("deadlinePassed"), leftText = t("timerLeft")) {
         const remaining = deadline - Date.now();
@@ -515,7 +781,7 @@
     function getResponseRemaining(report) {
         return getCountdown(report.createdAt + DAY, t("responseExpired"), t("responseLeft"));
     }
-    function caseMarkup(report) {
+    function caseMarkup(report, showVoiceOriginal = false) {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
         const remaining = getRemaining(report);
@@ -524,6 +790,15 @@
         const activeStatus = report.resolved ? t("statusResolved") : t("statusOpen");
         const timerClass = score >= 15 ? "timer high" : "timer";
         const timerText = remaining.expired ? remaining.text : remaining.text;
+        const voiceBadge = showVoiceOriginal && report.voiceTranslated
+            ? `<span class="voice-badge">${escapeHtml(t("voiceBadge"))} (${escapeHtml(getVoiceLanguageName(report.voiceLanguage))} → English)</span>`
+            : "";
+        const originalTranscript = showVoiceOriginal && report.originalTranscript
+            ? `<div class="original-transcript">
+                <button class="original-toggle" type="button" data-action="original" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("showOriginal"))}</button>
+                <p class="original-transcript-text" hidden><strong>${escapeHtml(getVoiceLanguageName(report.voiceLanguage))} (${escapeHtml(report.voiceLanguage)})</strong><br>${escapeHtml(report.originalTranscript)}</p>
+            </div>`
+            : "";
         const urgentChip = score >= 15
             ? `<span class="meta-chip timer high">${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)} · 7d ${escapeHtml(t("timerLabel").toLowerCase())}</span>`
             : "";
@@ -536,7 +811,9 @@
                 <span class="score-badge ${score >= 15 ? "high" : (score >= 10 ? "medium" : "")}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(t(level))}</span>
             </div>
             <div class="ticket-category">${escapeHtml(category)}</div>
-            <p class="ticket-desc">${escapeHtml(report.description)}</p>
+            <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
+            ${voiceBadge}
+            ${originalTranscript}
             <div class="ticket-meta">
                 <span class="meta-chip ${timerClass}">${escapeHtml(t("timerLabel"))}: ${escapeHtml(timerText)}</span>
                 ${urgentChip}
@@ -553,7 +830,7 @@
         reports.sort((a, b) => Number(Boolean(a.resolved)) - Number(Boolean(b.resolved)) || b.riskScore - a.riskScore || b.createdAt - a.createdAt);
         ["tenantTickets", "dashboardTickets"].forEach(id => {
             const list = document.getElementById(id);
-            list.innerHTML = reports.length ? reports.map(caseMarkup).join("") : `<div class="empty-state">${escapeHtml(t("noCases"))}</div>`;
+            list.innerHTML = reports.length ? reports.map(report => caseMarkup(report, id === "dashboardTickets")).join("") : `<div class="empty-state">${escapeHtml(t("noCases"))}</div>`;
         });
         updateKpis();
         if (save) saveState();
@@ -593,7 +870,7 @@
                 <div class="certificate-field"><span>${escapeHtml(t("status"))}</span><strong>${escapeHtml(report.resolved ? t("statusResolved") : t("statusOpen"))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("timerLabel"))}</span><strong>${escapeHtml(remaining.text)}</strong></div>
             </div>
-            <div class="certificate-compliance">${escapeHtml(t("timerCompliance"))}: ${escapeHtml(complianceText)} — ${escapeHtml(complianceDetail)}${score >= 15 ? `; ${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)}` : ""}.<br><span style="font-weight:500">${escapeHtml(report.description)}</span></div>
+            <div class="certificate-compliance">${escapeHtml(t("timerCompliance"))}: ${escapeHtml(complianceText)} — ${escapeHtml(complianceDetail)}${score >= 15 ? `; ${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)}` : ""}.<br><span style="font-weight:500">${escapeHtml(report.translatedDescription || report.description)}</span></div>
             <h3 style="margin:17px 0 5px;color:var(--navy);font-size:.9rem">${escapeHtml(t("evidence"))}</h3>
             ${photo}
             <p class="certificate-note">${escapeHtml(t("certificateDisclaimer"))}</p>
@@ -646,6 +923,7 @@
         reports = seedCases.map(report => ({ ...report, vulnerabilities: [...report.vulnerabilities] }));
         language = "en";
         document.getElementById("reportForm").reset();
+        clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
         setView("tenant");
@@ -654,8 +932,8 @@
     function csvCell(value) { return `"${String(value == null ? "" : value).replace(/"/g, '""')}"`; }
     function exportRegister() {
         const rows = [
-            ["Reference", "Category", "Area", "Risk score", "Created at", "Inspection timer", "Status", "Description"],
-            ...reports.map(report => [report.id, categoryNames[report.category].en, report.area, `${report.riskScore}/25`, new Date(report.createdAt).toISOString(), getRemaining(report).text, report.resolved ? "Resolved (demo)" : "Open", report.description])
+            ["Reference", "Category", "Area", "Risk score", "Created at", "Inspection timer", "Status", "CBH Officer English Translation", "Original Tenant Transcript", "Voice language"],
+            ...reports.map(report => [report.id, categoryNames[report.category].en, report.area, `${report.riskScore}/25`, new Date(report.createdAt).toISOString(), getRemaining(report).text, report.resolved ? "Resolved (demo)" : "Open", report.translatedDescription || report.description, report.originalTranscript || "", report.voiceLanguage || ""])
         ];
         const blob = new Blob(["\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
@@ -670,6 +948,12 @@
         if (!button) return;
         const report = reports.find(item => item.id === button.dataset.reportId);
         if (!report) return;
+        if (button.dataset.action === "original") {
+            const originalText = button.parentElement.querySelector(".original-transcript-text");
+            originalText.hidden = !originalText.hidden;
+            button.textContent = t(originalText.hidden ? "showOriginal" : "hideOriginal");
+            return;
+        }
         if (button.dataset.action === "audit") openAudit(report.id);
         if (button.dataset.action === "resolve") {
             report.resolved = true;
@@ -686,6 +970,8 @@
         applyLanguage();
     });
     document.getElementById("resetButton").addEventListener("click", resetDemo);
+    document.getElementById("voiceButton").addEventListener("click", startVoiceReport);
+    document.getElementById("simulateVoiceButton").addEventListener("click", simulateVoiceReport);
     document.getElementById("tenantTab").addEventListener("click", () => setView("tenant"));
     document.getElementById("dashboardTab").addEventListener("click", () => setView("dashboard"));
     document.getElementById("category").addEventListener("change", updateRiskPreview);
@@ -713,6 +999,9 @@
         event.preventDefault();
         const category = document.getElementById("category").value;
         const flags = selectedVulnerabilities();
+        const originalField = document.getElementById("originalTranscript");
+        const originalTranscript = originalField.value.trim();
+        const voiceLanguage = originalTranscript ? originalField.dataset.language : "";
         const file = document.getElementById("photo").files[0];
         let photo = "";
         if (file) {
@@ -724,14 +1013,17 @@
             }
         }
         const id = "CBH-" + String(Date.now()).slice(-6);
+        const englishDescription = document.getElementById("description").value.trim();
         reports.push({
             id, category, area: document.getElementById("area").value,
-            description: document.getElementById("description").value.trim(),
+            description: englishDescription, translatedDescription: originalTranscript ? englishDescription : "",
             vulnerabilities: flags, riskScore: calculateRisk(category, flags),
-            createdAt: Date.now(), resolved: false, photo, status: "open"
+            createdAt: Date.now(), resolved: false, photo, status: "open",
+            originalTranscript, voiceLanguage, voiceTranslated: Boolean(originalTranscript)
         });
         renderReports();
         event.target.reset();
+        clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
         updateRiskPreview();
