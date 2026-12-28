@@ -174,6 +174,29 @@
         .dashboard-intro h2 { margin: 0; color: var(--navy); font-size: 1.18rem; }
         .dashboard-intro p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
         .disclaimer { margin: 18px 0 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; line-height: 1.5; }
+        .statutory-timeline { margin-top: 15px; padding: 14px; border: 1px solid #d6dfe8; border-radius: 9px; background: #f8fafc; }
+        .statutory-timeline-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .statutory-timeline h3 { margin: 0; color: var(--navy); font-size: .9rem; }
+        .policy-badge { display: inline-flex; flex: 0 0 auto; padding: 4px 7px; border-radius: 999px; border: 1px solid #d8b66a; background: #fff7df; color: #805711; font-size: .68rem; font-weight: 800; }
+        .statutory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+        .statutory-hazard { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+        .statutory-hazard strong { display: block; color: var(--navy); font-size: .78rem; }
+        .statutory-hazard span { display: block; margin-top: 4px; color: #52677d; font-size: .73rem; }
+        .statutory-note { margin: 10px 0 0; color: var(--muted); font-size: .72rem; }
+        .tenant-timeline-card { margin-top: 18px; }
+        .tenant-timeline-card[hidden] { display: none; }
+        .timeline-step-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; }
+        .timeline-step { position: relative; min-height: 116px; padding: 10px; border: 1px solid var(--line); border-top: 4px solid #aab8c6; border-radius: 8px; background: #fff; }
+        .timeline-step.complete { border-top-color: var(--green); }
+        .timeline-step.pending { border-top-color: #be7a1c; background: #fffdf7; }
+        .timeline-step:focus { outline: 3px solid rgba(23,105,170,.25); outline-offset: 2px; }
+        .timeline-step strong { display: block; color: var(--navy); font-size: .78rem; }
+        .timeline-step time, .timeline-step .pending-text { display: block; margin-top: 7px; color: #52677d; font-size: .72rem; }
+        .communication-history { margin-top: 12px; }
+        .communication-history h3 { margin: 0 0 8px; color: var(--navy); font-size: .86rem; }
+        .communication-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+        .communication-list li { padding: 8px 10px; border-left: 3px solid #aab8c6; border-radius: 6px; background: #f7f9fb; color: #52677d; font-size: .75rem; }
+        .communication-list strong { color: var(--navy); }
         .notice { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: none; max-width: 370px; padding: 13px 16px; border-radius: 8px; background: #8c2828; color: #fff; box-shadow: var(--shadow); font-size: .86rem; }
         .notice.visible { display: block; }
         .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(11,26,44,.63); }
@@ -213,6 +236,7 @@
             .kpi-value { font-size: 1.4rem; }
             .field-grid, .voice-controls { grid-template-columns: 1fr; gap: 0; }
             .voice-controls { gap: 8px; }
+            .statutory-grid, .timeline-step-list { grid-template-columns: 1fr; }
             .workflow-toolbar, .workflow-fields { grid-template-columns: 1fr; }
             .workflow-fields .note-field { grid-column: auto; }
             .dashboard-savings { gap: 8px; }
@@ -302,7 +326,9 @@
                 <div class="language-choice">
                     <label class="field-label" for="voiceLanguage" data-i18n="guideLanguageLabel">Your language (guide &amp; voice report)</label>
                     <select class="field-control" id="voiceLanguage" aria-describedby="guideLanguageHint">
-                        <option value="en-GB">English (en-GB)</option>
+                        <option value="en-GB">English - British English (en-GB)</option>
+                        <option value="tr-TR">Türkçe - Turkish (tr-TR)</option>
+                        <option value="pl-PL">Polski - Polish (pl-PL)</option>
                         <option value="uk-UA">Українська - Ukrainian (uk-UA)</option>
                         <option value="ru-RU">Русский - Russian (ru-RU)</option>
                         <option value="ro-RO">Română - Romanian (ro-RO)</option>
@@ -379,6 +405,7 @@
                 </div>
                 <div class="high-risk-label" id="highRiskLabel" role="status" data-i18n="highRiskLabel">HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED</div>
                 <p class="field-hint" data-i18n="riskScoreHint">Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.</p>
+                <div id="riskStatutoryTimeline"></div>
                 <button class="primary-button" type="submit" data-i18n="submitReport">Submit demo report</button>
             </form>
         </article>
@@ -391,6 +418,18 @@
                 </div>
             </div>
             <div class="queue-list" id="tenantTickets"></div>
+        </article>
+
+        <article class="card tenant-timeline-card" id="tenantTimelineCard" hidden>
+            <div class="heading-row">
+                <div>
+                    <h2 class="card-title" data-i18n="caseTimelineHeading">Case Timeline &amp; Communication History</h2>
+                    <p class="card-subtitle" data-i18n="caseTimelineIntro">Updates from the existing local demo case data.</p>
+                </div>
+            </div>
+            <label class="field-label" for="tenantTimelineCase" data-i18n="selectCaseLabel">Select case</label>
+            <select class="field-control" id="tenantTimelineCase"></select>
+            <div id="tenantTimelineContent" role="status" aria-live="polite" aria-atomic="true"></div>
         </article>
     </section>
 
@@ -648,7 +687,28 @@
             storageError: "Browser storage is unavailable or full. This change may not persist after refresh.",
             addSuccess: "Demo report added and saved in this browser.", resetError: "The demo could not be reset in browser storage.",
             exportFile: "cbh-demo-case-register.csv", withinDeadline: "Within the illustrative 7-day window",
-            elapsedDeadline: "Beyond the illustrative 7-day window"
+            elapsedDeadline: "Beyond the illustrative 7-day window",
+            statutoryTimelineTitle: "Awaab's Law Statutory Timeline (Demo)",
+            policyBadge: "CBH Policy Configurable / Demo Simulation",
+            emergencyHazard: "Emergency",
+            emergencyResponse: "Response / make safe: 24 hours",
+            significantHazard: "Significant Hazard",
+            inspectionDeadline: "Inspection: 10 working days",
+            summaryDeadline: "Written summary: 3 working days",
+            safetyDeadline: "Safety works: 5 working days",
+            furtherDeadline: "Further works: 12 weeks",
+            statutoryNote: "Demo display only. A missing or unconfirmed hazard classification does not trigger or establish legal compliance.",
+            caseTimelineHeading: "Case Timeline & Communication History",
+            caseTimelineIntro: "Updates from the existing local demo case data.",
+            selectCaseLabel: "Select case",
+            notificationReceived: "Notification received",
+            riskScored: "Risk scored",
+            teamAssigned: "Team assigned",
+            inspectionPlanned: "Inspection planned",
+            pendingUpdate: "Not yet recorded",
+            communicationHeading: "Communication history",
+            noCommunication: "No communication history is available.",
+            notRecorded: "Not recorded"
         },
         tr: {
             brandSuffix: "Konut Uyumluluğu", reset: "Demoyu Sıfırla", pilotTitle: "Pilot Gösterim Ortamı",
@@ -757,7 +817,28 @@
             storageError: "Tarayıcı depolaması kullanılamıyor veya dolu. Değişiklik yenilemeden sonra saklanmayabilir.",
             addSuccess: "Demo bildirimi bu tarayıcıya kaydedildi.", resetError: "Demo tarayıcı depolamasında sıfırlanamadı.",
             exportFile: "cbh-demo-kayit-listesi.csv", withinDeadline: "Örnek 7 günlük süre içinde",
-            elapsedDeadline: "Örnek 7 günlük süre aşıldı"
+            elapsedDeadline: "Örnek 7 günlük süre aşıldı",
+            statutoryTimelineTitle: "Awaab Yasası Yasal Zaman Çizelgesi (Demo)",
+            policyBadge: "CBH Politikasına Göre Yapılandırılabilir / Demo Simülasyonu",
+            emergencyHazard: "Acil Tehlike",
+            emergencyResponse: "Yanıt / güvenli hale getirme: 24 saat",
+            significantHazard: "Önemli Tehlike",
+            inspectionDeadline: "İnceleme: 10 iş günü",
+            summaryDeadline: "Yazılı özet: 3 iş günü",
+            safetyDeadline: "Güvenlik çalışmaları: 5 iş günü",
+            furtherDeadline: "İleri çalışmalar: 12 hafta",
+            statutoryNote: "Yalnızca demo gösterimi. Eksik veya onaylanmamış tehlike sınıflandırması otomatik olarak yasal uyumluluk sağlamaz.",
+            caseTimelineHeading: "Vaka Takip ve İletişim Geçmişi",
+            caseTimelineIntro: "Mevcut yerel demo vaka verilerinden güncellemeler.",
+            selectCaseLabel: "Vaka seçin",
+            notificationReceived: "Bildirim alındı",
+            riskScored: "Risk puanlandı",
+            teamAssigned: "Ekip atandı",
+            inspectionPlanned: "İnceleme planlandı",
+            pendingUpdate: "Henüz kaydedilmedi",
+            communicationHeading: "İletişim geçmişi",
+            noCommunication: "İletişim geçmişi bulunmuyor.",
+            notRecorded: "Kaydedilmemiş"
         }
     };
     const categoryNames = {
@@ -898,6 +979,7 @@
         syncVoiceLabels();
         updateRiskPreview();
         renderReports();
+        renderTenantCaseTimeline();
     }
     function setView(view) {
         const tenantView = view === "tenant";
@@ -916,17 +998,49 @@
         const score = calculateRisk(document.getElementById("category").value, selectedVulnerabilities());
         document.getElementById("riskScore").textContent = score;
         document.getElementById("highRiskLabel").classList.toggle("visible", score >= 15);
+        document.getElementById("riskStatutoryTimeline").innerHTML = getStatutoryTimelineMarkup();
         updateQuickFixGuide();
+    }
+    function getStatutoryTimelineMarkup() {
+        return `
+            <section class="statutory-timeline" aria-labelledby="statutoryTimelineTitle">
+                <div class="statutory-timeline-header">
+                    <h3 id="statutoryTimelineTitle">${escapeHtml(t("statutoryTimelineTitle"))}</h3>
+                    <span class="policy-badge">${escapeHtml(t("policyBadge"))}</span>
+                </div>
+                <div class="statutory-grid">
+                    <div class="statutory-hazard">
+                        <strong>${escapeHtml(t("emergencyHazard"))} — 24h</strong>
+                        <span>${escapeHtml(t("emergencyResponse"))}</span>
+                    </div>
+                    <div class="statutory-hazard">
+                        <strong>${escapeHtml(t("significantHazard"))}</strong>
+                        <span>${escapeHtml(t("inspectionDeadline"))}</span>
+                        <span>${escapeHtml(t("summaryDeadline"))}</span>
+                        <span>${escapeHtml(t("safetyDeadline"))}</span>
+                        <span>${escapeHtml(t("furtherDeadline"))}</span>
+                    </div>
+                </div>
+                <p class="statutory-note">${escapeHtml(t("statutoryNote"))}</p>
+            </section>`;
     }
     const voiceLanguageNames = {
         "en-GB": "English", "uk-UA": "Ukrainian", "ru-RU": "Russian", "ro-RO": "Romanian",
-        "pt-PT": "Portuguese", "hi-IN": "Hindi", "ar-SA": "Arabic",
+        "pt-PT": "Portuguese", "hi-IN": "Hindi", "ar-SA": "Arabic", "tr-TR": "Turkish", "pl-PL": "Polish",
         tr: "Turkish", en: "English", pl: "Polish", ar: "Arabic"
     };
     const exampleVoiceReports = {
         "en-GB": {
             original: "There is damp and black mould on the bedroom wall. Water is also leaking from the pipe below the window.",
             english: "Black mould and damp are affecting the bedroom wall. Water is leaking from the pipe below the window."
+        },
+        "tr-TR": {
+            original: "Yatak odasının duvarında rutubet ve siyah küf var. Pencerenin altındaki borudan da su sızıyor.",
+            english: "Damp and black mould are present on the bedroom wall. Water is leaking from the pipe below the window."
+        },
+        "pl-PL": {
+            original: "Na ścianie w sypialni jest wilgoć i czarna pleśń. Rura pod oknem również przecieka.",
+            english: "Damp and black mould are present on the bedroom wall. A pipe below the window is also leaking."
         },
         "uk-UA": {
             original: "У спальні на стіні волога й чорна пліснява. Біля вікна також протікає труба.",
@@ -975,6 +1089,8 @@
             </svg>`,
             steps: {
                 "en-GB": ["Look at the pressure gauge only. 1.0 to 1.5 bar is an illustrative reference; your boiler manual takes priority.", "Do not operate the filling valve or open the boiler. If there is an error or the reading is outside your manual's range, report it."],
+                "tr-TR": ["Sadece basınç göstergesine bakın. 1,0 ile 1,5 bar arası örnek bir referanstır; öncelikli kaynak kazanınızın kılavuzudur.", "Dolum vanasını çalıştırmayın ve kazanı açmayın. Bir hata görünürse veya değer kılavuzdaki aralık dışındaysa bildirin."],
+                "pl-PL": ["Spójrz tylko na manometr ciśnienia. Zakres 1,0–1,5 bara jest wyłącznie orientacyjny; instrukcja kotła ma pierwszeństwo.", "Nie obsługuj zaworu napełniania i nie otwieraj kotła. Jeśli pojawi się błąd lub odczyt wykracza poza zakres instrukcji, zgłoś problem."],
                 "uk-UA": ["Лише подивіться на манометр. Значення від 1,0 до 1,5 бара є орієнтиром; інструкція до вашого котла має пріоритет.", "Не користуйтеся клапаном заповнення й не відкривайте котел. Якщо з'явилася помилка або значення поза діапазоном у посібнику, повідомте CBH."],
                 "ru-RU": ["Только посмотрите на манометр. Значение от 1,0 до 1,5 бар — ориентир; следуйте инструкции именно к вашему котлу.", "Не трогайте клапан заполнения и не открывайте котёл. При ошибке или значении вне диапазона инструкции сообщите CBH."],
                 "ro-RO": ["Priviți doar manometrul. Intervalul de la 1,0 la 1,5 bari este orientativ; manualul centralei dumneavoastră are prioritate.", "Nu acționați robinetul de umplere și nu deschideți centrala. Raportați mesajele de eroare sau valorile în afara manualului."],
@@ -1056,21 +1172,44 @@
             showNotice(t("speechPlaybackError"));
             return;
         }
-        const utterance = new window.SpeechSynthesisUtterance(guide.steps[voiceLanguage].join(" "));
-        utterance.lang = voiceLanguage;
         const voices = typeof speech.getVoices === "function" ? speech.getVoices() : [];
-        const matchingVoice = voices.find(voice =>
-            typeof voice.lang === "string" && voice.lang.toLowerCase() === voiceLanguage.toLowerCase());
-        if (matchingVoice) utterance.voice = matchingVoice;
-        utterance.rate = 0.94;
-        utterance.onstart = () => { document.getElementById("listenGuideButton").textContent = t("stopGuide"); };
-        utterance.onend = () => { document.getElementById("listenGuideButton").textContent = t("listenGuide"); };
-        utterance.onerror = event => {
-            document.getElementById("listenGuideButton").textContent = t("listenGuide");
-            if (event.error !== "canceled" && event.error !== "interrupted") showNotice(t("speechPlaybackError"));
-        };
+        const requestedBase = voiceLanguage.toLowerCase().split("-")[0];
+        const normalizeSpeechLocale = value =>
+            typeof value === "string" ? value.toLowerCase().replace("_", "-") : "";
+        const matchingVoice = voices
+            .filter(voice => typeof voice.lang === "string")
+            .sort((a, b) => {
+                const rank = voice => {
+                    const locale = normalizeSpeechLocale(voice.lang);
+                    if (locale === voiceLanguage.toLowerCase()) return 4;
+                    if (voiceLanguage === "en-GB" && locale.startsWith("en-gb")) return 3;
+                    if (locale.split("-")[0] === requestedBase) return voice.localService ? 2 : 1;
+                    return 0;
+                };
+                return rank(b) - rank(a);
+            })
+            .find(voice => {
+                const locale = normalizeSpeechLocale(voice.lang);
+                if (voiceLanguage === "en-GB") return locale === "en-gb" || locale.startsWith("en-gb");
+                return locale.split("-")[0] === requestedBase;
+            });
+        document.getElementById("listenGuideButton").textContent = t("stopGuide");
+        const steps = guide.steps[voiceLanguage];
         try {
-            speech.speak(utterance);
+            steps.forEach((step, index) => {
+                const utterance = new window.SpeechSynthesisUtterance(step);
+                utterance.lang = voiceLanguage;
+                if (matchingVoice) utterance.voice = matchingVoice;
+                utterance.rate = ["ar-SA", "hi-IN"].includes(voiceLanguage) ? 0.82 : 0.88;
+                utterance.pitch = 1;
+                utterance.onerror = event => {
+                    if (event.error !== "canceled" && event.error !== "interrupted") showNotice(t("speechPlaybackError"));
+                };
+                if (index === steps.length - 1) {
+                    utterance.onend = () => { document.getElementById("listenGuideButton").textContent = t("listenGuide"); };
+                }
+                speech.speak(utterance);
+            });
         } catch (error) {
             document.getElementById("listenGuideButton").textContent = t("listenGuide");
             showNotice(t("speechPlaybackError"));
@@ -1117,6 +1256,16 @@
         if (voiceLanguage === "en-GB") return transcript;
         const normalized = transcript.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, "");
         const patterns = {
+            "tr-TR": {
+                damp: /küf|rutubet|nem|mantar/, leak: /kaçak|sızıntı|boru|su/, heating: /ısıtma|kalorifer|sıcak su/,
+                electrical: /elektrik|priz/, structural: /çatlak|yapısal/,
+                bedroom: /yatak odası|yatak/, wall: /duvar/, ceiling: /tavan/, rain: /yağmur/
+            },
+            "pl-PL": {
+                damp: /pleśń|wilgo|zagrzyb/, leak: /przeciek|wyciek|rura|woda/, heating: /ogrzewanie|gorąca woda|ciepla woda/,
+                electrical: /elektrycz|gniazd/, structural: /pękniec|szczelin|struktural/,
+                bedroom: /sypialni|pokoj/, wall: /ścian/, ceiling: /sufit/, rain: /deszcz/
+            },
             "uk-UA": {
                 damp: /плісняв|цвіл|волог/, leak: /протікан|теч|труб|витік/, heating: /опален|гаряч/,
                 electrical: /електр|розет/, structural: /тріщин|структур/,
@@ -1292,6 +1441,75 @@
             ? report.activityLog[report.activityLog.length - 1]
             : null;
     }
+    const tenantTimelineCopies = {
+        "en-GB": { received:"Notification received", risk:"Risk scored", team:"Team assigned", inspection:"Inspection planned", pending:"Not yet recorded", communication:"Communication history", empty:"No communication history is available.", notRecorded:"Not recorded" },
+        "tr-TR": { received:"Bildirim alındı", risk:"Risk puanlandı", team:"Ekip atandı", inspection:"İnceleme planlandı", pending:"Henüz kaydedilmedi", communication:"İletişim geçmişi", empty:"İletişim geçmişi bulunmuyor.", notRecorded:"Kaydedilmemiş" },
+        "pl-PL": { received:"Zgłoszenie przyjęte", risk:"Oceniono ryzyko", team:"Przydzielono zespół", inspection:"Zaplanowano przegląd", pending:"Jeszcze nie zapisano", communication:"Historia komunikacji", empty:"Brak historii komunikacji.", notRecorded:"Nie zapisano" },
+        "uk-UA": { received:"Повідомлення отримано", risk:"Ризик оцінено", team:"Команду призначено", inspection:"Огляд заплановано", pending:"Ще не записано", communication:"Історія спілкування", empty:"Історія спілкування відсутня.", notRecorded:"Не записано" },
+        "ru-RU": { received:"Уведомление получено", risk:"Риск оценён", team:"Назначена команда", inspection:"Осмотр запланирован", pending:"Ещё не записано", communication:"История общения", empty:"История общения отсутствует.", notRecorded:"Не записано" },
+        "ro-RO": { received:"Notificarea a fost primită", risk:"Riscul a fost evaluat", team:"Echipa a fost desemnată", inspection:"Inspecția este planificată", pending:"Nu este încă înregistrat", communication:"Istoric comunicare", empty:"Nu există istoric de comunicare.", notRecorded:"Neînregistrat" },
+        "pt-PT": { received:"Notificação recebida", risk:"Risco avaliado", team:"Equipa atribuída", inspection:"Inspeção planeada", pending:"Ainda não registado", communication:"Histórico de comunicação", empty:"Não existe histórico de comunicação.", notRecorded:"Não registado" },
+        "hi-IN": { received:"सूचना प्राप्त हुई", risk:"जोखिम का आकलन हुआ", team:"टीम नियुक्त की गई", inspection:"निरीक्षण योजना बनाई गई", pending:"अभी दर्ज नहीं हुआ", communication:"संपर्क इतिहास", empty:"कोई संपर्क इतिहास उपलब्ध नहीं है.", notRecorded:"दर्ज नहीं" },
+        "ar-SA": { received:"تم استلام الإبلاغ", risk:"تم تقييم المخاطر", team:"تم تعيين الفريق", inspection:"تمت جدولة المعاينة", pending:"لم يُسجل بعد", communication:"سجل التواصل", empty:"لا يوجد سجل تواصل.", notRecorded:"غير مسجل" }
+    };
+    function getTenantTimelineCopy() {
+        if (language === "tr") return tenantTimelineCopies["tr-TR"];
+        const voiceLanguage = document.getElementById("voiceLanguage").value;
+        return tenantTimelineCopies[voiceLanguage] || tenantTimelineCopies["en-GB"];
+    }
+    function renderTenantCaseTimeline() {
+        const card = document.getElementById("tenantTimelineCard");
+        const select = document.getElementById("tenantTimelineCase");
+        const content = document.getElementById("tenantTimelineContent");
+        card.hidden = reports.length === 0;
+        document.getElementById("tenantQueueCard").hidden = reports.length === 0;
+        if (!reports.length) {
+            select.innerHTML = "";
+            content.innerHTML = "";
+            return;
+        }
+        const previousId = select.value;
+        select.innerHTML = reports.map(report =>
+            `<option value="${escapeHtml(report.id)}">${escapeHtml(report.id)} — ${escapeHtml(report.area)}</option>`
+        ).join("");
+        select.value = reports.some(report => report.id === previousId)
+            ? previousId
+            : reports[0].id;
+        const report = reports.find(item => item.id === select.value) || reports[0];
+        const copy = getTenantTimelineCopy();
+        const locale = language === "tr" ? "tr-TR" : (document.getElementById("voiceLanguage").value || "en-GB");
+        const activities = Array.isArray(report.activityLog) ? report.activityLog : [];
+        const firstActivity = activities.length ? activities[0] : null;
+        const latestActivity = activities.length ? activities[activities.length - 1] : null;
+        const planningActivity = activities.find(activity =>
+            ["in_progress", "waiting", "resolved"].includes(activity.status)) || null;
+        const teamActivity = activities.find(activity => activity.status === "assigned" || activity.assignedTeam) || firstActivity;
+        const formatTime = timestamp => timestamp
+            ? new Date(timestamp).toLocaleString(locale, { dateStyle:"medium", timeStyle:"short" })
+            : copy.notRecorded;
+        const stepMarkup = [
+            { label:copy.received, at:report.createdAt, complete:true },
+            { label:copy.risk, at:report.createdAt, complete:true },
+            { label:copy.team, at:teamActivity ? teamActivity.at : report.createdAt, complete:Boolean(teamActivity) },
+            { label:copy.inspection, at:planningActivity ? planningActivity.at : null, complete:Boolean(planningActivity) }
+        ].map(step => step.complete
+            ? `<li class="timeline-step complete" tabindex="0"><strong>${escapeHtml(step.label)}</strong><time datetime="${escapeHtml(new Date(step.at).toISOString())}">${escapeHtml(formatTime(step.at))}</time></li>`
+            : `<li class="timeline-step pending" tabindex="0"><strong>${escapeHtml(step.label)}</strong><span class="pending-text">${escapeHtml(copy.pending)}</span></li>`
+        ).join("");
+        const historyMarkup = activities.length
+            ? activities.slice().reverse().map(activity => {
+                const activityStatus = t(workflowStatusLabels[workflowStatuses.includes(activity.status) ? activity.status : "assigned"]);
+                const note = activity.noteKey ? t(activity.noteKey) : (activity.note || "");
+                return `<li><strong>${escapeHtml(formatTime(activity.at))}</strong> — ${escapeHtml(activityStatus)}${note ? `: ${escapeHtml(note)}` : ""}</li>`;
+            }).join("")
+            : `<li>${escapeHtml(copy.empty)}</li>`;
+        content.innerHTML = `
+            <ol class="timeline-step-list" aria-label="${escapeHtml(copy.communication)}">${stepMarkup}</ol>
+            <section class="communication-history">
+                <h3>${escapeHtml(copy.communication)}</h3>
+                <ul class="communication-list">${historyMarkup}</ul>
+            </section>`;
+    }
     function caseMarkup(report, showVoiceOriginal = false) {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
@@ -1410,6 +1628,7 @@
                 ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets")).join("")
                 : `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
         });
+        renderTenantCaseTimeline();
         updateKpis();
         if (save) saveState();
     }
@@ -1468,6 +1687,7 @@
                 <div class="certificate-field"><span>${escapeHtml(t("timerLabel"))}</span><strong>${escapeHtml(remaining.text)}</strong></div>
             </div>
             <div class="certificate-compliance">${escapeHtml(t("timerCompliance"))}: ${escapeHtml(complianceText)} — ${escapeHtml(complianceDetail)}${score >= 15 ? `; ${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)}` : ""}.<br><span style="font-weight:500">${escapeHtml(report.translatedDescription || report.description)}</span></div>
+            ${getStatutoryTimelineMarkup()}
             <h3 style="margin:17px 0 5px;color:var(--navy);font-size:.9rem">${escapeHtml(t("evidence"))}</h3>
             ${photo}
             <p class="certificate-note">${escapeHtml(t("certificateDisclaimer"))}</p>
@@ -1619,7 +1839,11 @@
     document.getElementById("listenGuideButton").addEventListener("click", listenToQuickGuide);
     document.getElementById("problemSolvedButton").addEventListener("click", recordSelfHelpResolution);
     document.getElementById("stillNeedHelpButton").addEventListener("click", continueReportingAfterGuide);
-    document.getElementById("voiceLanguage").addEventListener("change", updateQuickFixGuide);
+    document.getElementById("voiceLanguage").addEventListener("change", () => {
+        updateQuickFixGuide();
+        renderTenantCaseTimeline();
+    });
+    document.getElementById("tenantTimelineCase").addEventListener("change", renderTenantCaseTimeline);
     document.getElementById("guideDialog").addEventListener("cancel", stopGuideSpeech);
     document.getElementById("guideDialog").addEventListener("keydown", event => {
         if (event.key === "Escape") {
