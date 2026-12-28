@@ -162,6 +162,7 @@
         .guide-steps { margin: 8px 0 12px; padding-left: 22px; color: #354c64; font-size: .8rem; line-height: 1.5; }
         .guide-steps li + li { margin-top: 5px; }
         .guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .speech-pack-notice { align-self: center; flex: 1 1 220px; margin: 0; color: var(--muted); font-size: .72rem; }
         .guide-solved-button { border-color: #b8ddca; background: #eff9f3; color: #176444; }
         .guide-solved-button:hover { background: #e2f2e9; }
         .guide-demo-note { margin: 8px 0 0; }
@@ -555,6 +556,7 @@
         <ol class="guide-steps" id="guideSteps"></ol>
         <div class="guide-actions">
             <button class="small-button" id="listenGuideButton" type="button" data-i18n="listenGuide">🔊 Listen to Guide (Sesli Dinle)</button>
+            <span class="speech-pack-notice" id="speechPackNotice" role="status" aria-live="polite" hidden></span>
             <button class="small-button guide-solved-button" id="problemSolvedButton" type="button" data-i18n="problemSolved">I think it helped (demo)</button>
             <button class="small-button" id="stillNeedHelpButton" type="button" data-i18n="stillNeedHelpButton">Still need help — continue report</button>
         </div>
@@ -886,6 +888,9 @@
     let preventedCallouts = 0;
     let noticeTimeout;
     let voiceRecognition = null;
+    let speechVoices = [];
+    let guideSpeechRequest = 0;
+    let guideSpeechActive = false;
 
     function calculateRisk(category, flags) {
         const added = (Array.isArray(flags) ? flags : []).reduce((total, flag) => total + (vulnerabilityPoints[flag] || 0), 0);
@@ -1100,7 +1105,88 @@
             }
         }
     };
+    function normalizeSpeechLocale(locale) {
+        return typeof locale === "string" ? locale.toLowerCase().replace(/_/g, "-") : "";
+    }
+    function getMatchingSpeechVoice(voices, voiceLanguage) {
+        const requestedLocale = normalizeSpeechLocale(voiceLanguage);
+        const requestedBase = requestedLocale.split("-")[0];
+        const candidates = voices.filter(voice => normalizeSpeechLocale(voice.lang).split("-")[0] === requestedBase);
+        const rank = voice => {
+            const locale = normalizeSpeechLocale(voice.lang);
+            const name = typeof voice.name === "string" ? voice.name.toLowerCase() : "";
+            const brandedNaturalVoice = /natural|google|microsoft/.test(name);
+            if (requestedLocale === "en-gb") {
+                if (locale.startsWith("en-gb") && brandedNaturalVoice) return 5;
+                if (locale.startsWith("en-us")) return 4;
+                if (locale.startsWith("en-gb")) return 3;
+                return 2;
+            }
+            if (locale === requestedLocale) return brandedNaturalVoice ? 4 : 3;
+            return voice.localService ? 2 : 1;
+        };
+        candidates.sort((a, b) => rank(b) - rank(a));
+        return candidates[0] || null;
+    }
+    function refreshSpeechVoices() {
+        const speech = window.speechSynthesis;
+        if (!speech || typeof speech.getVoices !== "function") return;
+        speechVoices = speech.getVoices();
+        const notice = document.getElementById("speechPackNotice");
+        if (notice && !notice.hidden) {
+            const voiceLanguage = document.getElementById("voiceLanguage").value;
+            if (getMatchingSpeechVoice(speechVoices, voiceLanguage)) updateSpeechPackNotice(voiceLanguage, false);
+        }
+    }
+    function waitForSpeechVoice(speech, voiceLanguage) {
+        refreshSpeechVoices();
+        const voice = getMatchingSpeechVoice(speechVoices, voiceLanguage);
+        if (voice) return Promise.resolve(voice);
+        return new Promise(resolve => {
+            let settled = false;
+            const finish = matchingVoice => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timeoutId);
+                if (typeof speech.removeEventListener === "function") {
+                    speech.removeEventListener("voiceschanged", onVoicesChanged);
+                } else if (speech.onvoiceschanged === onVoicesChanged) {
+                    speech.onvoiceschanged = null;
+                }
+                resolve(matchingVoice);
+            };
+            const onVoicesChanged = () => {
+                refreshSpeechVoices();
+                const matchingVoice = getMatchingSpeechVoice(speechVoices, voiceLanguage);
+                if (matchingVoice) finish(matchingVoice);
+            };
+            const timeoutId = setTimeout(() => {
+                refreshSpeechVoices();
+                finish(getMatchingSpeechVoice(speechVoices, voiceLanguage));
+            }, 1500);
+            if (typeof speech.addEventListener === "function") {
+                speech.addEventListener("voiceschanged", onVoicesChanged);
+            } else {
+                speech.onvoiceschanged = onVoicesChanged;
+            }
+        });
+    }
+    function updateSpeechPackNotice(voiceLanguage, visible) {
+        const notice = document.getElementById("speechPackNotice");
+        if (!notice) return;
+        if (!visible) {
+            notice.hidden = true;
+            notice.textContent = "";
+            return;
+        }
+        notice.textContent = language === "tr"
+            ? `${getVoiceLanguageName(voiceLanguage)} dili için tarayıcı ses paketi yüklü değil; rehberi metin olarak görüntüleyebilirsiniz.`
+            : `Browser voice pack not installed for ${getVoiceLanguageName(voiceLanguage)} – showing text guide.`;
+        notice.hidden = false;
+    }
     function stopGuideSpeech() {
+        guideSpeechRequest += 1;
+        guideSpeechActive = false;
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         const button = document.getElementById("listenGuideButton");
         if (button) button.textContent = t("listenGuide");
@@ -1155,13 +1241,13 @@
         guideSteps.lang = voiceLanguage;
         guideSteps.innerHTML = steps.map(step => `<li>${escapeHtml(step)}</li>`).join("");
     }
-    function listenToQuickGuide() {
+    async function listenToQuickGuide() {
         const speech = window.speechSynthesis;
         if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
             showNotice(t("speechUnavailable"));
             return;
         }
-        if (speech.speaking || speech.pending) {
+        if (guideSpeechActive || speech.speaking || speech.pending) {
             stopGuideSpeech();
             return;
         }
@@ -1172,46 +1258,48 @@
             showNotice(t("speechPlaybackError"));
             return;
         }
-        const voices = typeof speech.getVoices === "function" ? speech.getVoices() : [];
-        const requestedBase = voiceLanguage.toLowerCase().split("-")[0];
-        const normalizeSpeechLocale = value =>
-            typeof value === "string" ? value.toLowerCase().replace("_", "-") : "";
-        const matchingVoice = voices
-            .filter(voice => typeof voice.lang === "string")
-            .sort((a, b) => {
-                const rank = voice => {
-                    const locale = normalizeSpeechLocale(voice.lang);
-                    if (locale === voiceLanguage.toLowerCase()) return 4;
-                    if (voiceLanguage === "en-GB" && locale.startsWith("en-gb")) return 3;
-                    if (locale.split("-")[0] === requestedBase) return voice.localService ? 2 : 1;
-                    return 0;
-                };
-                return rank(b) - rank(a);
-            })
-            .find(voice => {
-                const locale = normalizeSpeechLocale(voice.lang);
-                if (voiceLanguage === "en-GB") return locale === "en-gb" || locale.startsWith("en-gb");
-                return locale.split("-")[0] === requestedBase;
-            });
-        document.getElementById("listenGuideButton").textContent = t("stopGuide");
+        const requestId = ++guideSpeechRequest;
+        guideSpeechActive = true;
+        const button = document.getElementById("listenGuideButton");
+        button.textContent = t("stopGuide");
+        updateSpeechPackNotice(voiceLanguage, false);
         const steps = guide.steps[voiceLanguage];
         try {
+            const matchingVoice = await waitForSpeechVoice(speech, voiceLanguage);
+            if (requestId !== guideSpeechRequest) return;
+            if (!matchingVoice) {
+                guideSpeechActive = false;
+                button.textContent = t("listenGuide");
+                updateSpeechPackNotice(voiceLanguage, true);
+                return;
+            }
             steps.forEach((step, index) => {
                 const utterance = new window.SpeechSynthesisUtterance(step);
                 utterance.lang = voiceLanguage;
-                if (matchingVoice) utterance.voice = matchingVoice;
+                utterance.voice = matchingVoice;
                 utterance.rate = ["ar-SA", "hi-IN"].includes(voiceLanguage) ? 0.82 : 0.88;
                 utterance.pitch = 1;
                 utterance.onerror = event => {
-                    if (event.error !== "canceled" && event.error !== "interrupted") showNotice(t("speechPlaybackError"));
+                    if (requestId !== guideSpeechRequest) return;
+                    if (event.error !== "canceled" && event.error !== "interrupted") {
+                        guideSpeechActive = false;
+                        button.textContent = t("listenGuide");
+                        showNotice(t("speechPlaybackError"));
+                    }
                 };
                 if (index === steps.length - 1) {
-                    utterance.onend = () => { document.getElementById("listenGuideButton").textContent = t("listenGuide"); };
+                    utterance.onend = () => {
+                        if (requestId !== guideSpeechRequest) return;
+                        guideSpeechActive = false;
+                        button.textContent = t("listenGuide");
+                    };
                 }
                 speech.speak(utterance);
             });
         } catch (error) {
-            document.getElementById("listenGuideButton").textContent = t("listenGuide");
+            if (requestId !== guideSpeechRequest) return;
+            guideSpeechActive = false;
+            button.textContent = t("listenGuide");
             showNotice(t("speechPlaybackError"));
         }
     }
@@ -1840,6 +1928,7 @@
     document.getElementById("problemSolvedButton").addEventListener("click", recordSelfHelpResolution);
     document.getElementById("stillNeedHelpButton").addEventListener("click", continueReportingAfterGuide);
     document.getElementById("voiceLanguage").addEventListener("change", () => {
+        updateSpeechPackNotice("", false);
         updateQuickFixGuide();
         renderTenantCaseTimeline();
     });
@@ -1956,6 +2045,14 @@
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && document.getElementById("auditBackdrop").classList.contains("open")) closeAudit();
     });
+    if (window.speechSynthesis) {
+        refreshSpeechVoices();
+        if (typeof window.speechSynthesis.addEventListener === "function") {
+            window.speechSynthesis.addEventListener("voiceschanged", refreshSpeechVoices);
+        } else {
+            window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+        }
+    }
     applyLanguage();
     window.setInterval(() => renderReports(false), 60 * 1000);
 </script>
