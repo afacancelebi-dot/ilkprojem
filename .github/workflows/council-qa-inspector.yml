@@ -1,0 +1,127 @@
+name: UK Council QA Inspector
+
+on:
+  schedule:
+    # UTC slots cover 10:00 in both GMT and BST; the London-time gate prevents duplicate reports.
+    - cron: '0 9 * * *'
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  inspect-council-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository read-only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run only at 10:00 Europe/London for scheduled events
+        id: london_time
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          london_time="$(TZ=Europe/London date +'%H:%M')"
+          minute_number="${london_time#*:}"
+          minute_number="${minute_number#0}"
+          if [ -z "$minute_number" ]; then minute_number=0; fi
+          if [ "${london_time%:*}" = "10" ] && [ "$minute_number" -lt 20 ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Inspect accessibility, translations, speech and print
+        if: github.event_name == 'workflow_dispatch' || steps.london_time.outputs.should_run == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require("fs");
+            const source = fs.readFileSync("index.html", "utf8");
+            const enStart = source.indexOf("        en: {", source.indexOf("const translations"));
+            const trStart = source.indexOf("        tr: {", enStart);
+            const translationEnd = source.indexOf("\n    };\n    const categoryNames", trStart);
+            const keysIn = (text) => new Set([...text.matchAll(/(?:^\s{12}|,\s*)([A-Za-z][A-Za-z0-9]*)\s*:/gm)].map((match) => match[1]));
+            const englishKeys = enStart >= 0 && trStart > enStart
+              ? keysIn(source.slice(enStart + "        en: {".length, trStart))
+              : new Set();
+            const turkishKeys = trStart >= 0 && translationEnd > trStart
+              ? keysIn(source.slice(trStart + "        tr: {".length, translationEnd))
+              : new Set();
+            const missingTurkish = [...englishKeys].filter((key) => !turkishKeys.has(key));
+            const voiceSelect = source.match(/<select\b(?=[^>]*\bid=["']voiceLanguage["'])[^>]*>([\s\S]*?)<\/select>/i);
+            const voiceLocales = voiceSelect
+              ? [...voiceSelect[1].matchAll(/<option\b[^>]*\bvalue=["']([^"']+)["']/gi)].map((match) => match[1])
+              : [];
+            const guideStart = source.indexOf("const quickFixGuides =");
+            const guideEnd = source.indexOf("function normalizeSpeechLocale", guideStart);
+            const guideSource = guideStart >= 0 && guideEnd > guideStart ? source.slice(guideStart, guideEnd) : "";
+            const missingGuideLocales = voiceLocales.filter((locale) =>
+              !new RegExp(`["']${locale}["']\\s*:\\s*\\[`).test(guideSource)
+            );
+            const checks = [
+              ["Document language declared", /<html\b[^>]*\blang=/i.test(source)],
+              ["Form labels and live announcements", /<label\b[^>]*\bfor=/i.test(source) && /aria-live=/i.test(source)],
+              ["Visible keyboard focus style", /:focus-visible/i.test(source)],
+              ["Image alternatives present", /<img\b[^>]*\balt=/i.test(source)],
+              ["Speech synthesis and language selection", /SpeechSynthesisUtterance/.test(source) && /id=["']voiceLanguage["']/.test(source)],
+              ["Delayed voice-list handling", /voiceschanged/.test(source) && /getVoices\s*\(/.test(source)],
+              ["Speech errors surfaced", /speechPlaybackError/.test(source) && /onerror/.test(source)],
+              ["Localized guide steps for every selectable voice language", voiceLocales.length > 0 && missingGuideLocales.length === 0],
+              ["Print-specific output styling", /@media\s+print/i.test(source) && /window\.print\s*\(/.test(source)]
+            ];
+            const gaps = checks.filter(([, present]) => !present).map(([label]) => label);
+            const findings = [
+              `Statik WCAG 2.1 AA sinyalleri: ${checks.filter(([, present]) => present).map(([label]) => label).join(", ") || "hiçbiri bulunamadı"}.`,
+              gaps.length ? `Kod taramasında bulunamayan sinyaller: ${gaps.join(", ")}.` : "Kontrol edilen statik sinyaller bulundu; bu WCAG 2.1 AA uygunluğu kanıtlamaz.",
+              `EN sözlüğünde ${englishKeys.size}, TR sözlüğünde ${turkishKeys.size} anahtar bulundu; Türkçe karşılığı bulunmayan anahtar sayısı: ${missingTurkish.length}${missingTurkish.length ? ` (${missingTurkish.slice(0, 20).join(", ")})` : ""}. Eksik anahtarlar uygulamada İngilizce fallback ile görünebilir.`,
+              `Seçilebilir ses dilleri: ${voiceLocales.length ? voiceLocales.join(", ") : "bulunamadı"}; rehber adımı eksik dil sayısı: ${missingGuideLocales.length}${missingGuideLocales.length ? ` (${missingGuideLocales.join(", ")})` : ""}.`,
+              "Kontrast oranı, gerçek klavye dolaşımı, ekran okuyucu telaffuzu, yakınlaştırma/reflow ve hata duyuruları statik taramayla doğrulanamaz; tarayıcı tabanlı test gereklidir.",
+              "SpeechSynthesis dil/voice eşleşmesi, ses paketi olmayan cihaz ve voiceschanged gecikmesi farklı tarayıcılarda denenmelidir.",
+              "PDF/print denetiminde kesilen içerik, sayfa sonları, renklerin yazdırılması, okunabilir URL/tarih ve erişilebilir metin sırası kontrol edilmelidir."
+            ];
+            const parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date());
+            const part = (name) => parts.find((item) => item.type === name).value;
+            const reportDate = `${part("year")}-${part("month")}-${part("day")}`;
+            const copilotCommand = [
+              "Perform a focused technical QA review of index.html for WCAG 2.1 AA accessibility signals, English/Turkish and voice-language text coverage, SpeechSynthesis voice selection/loading/error handling, and PDF/print quality.",
+              "Separate verified code evidence from browser-dependent checks. Report exact selectors/translation keys and concrete reproduction steps; do not claim conformance from static scanning alone.",
+              "Implement only explicitly approved, minimal fixes in index.html. Preserve existing features and design, avoid dependencies/frameworks, and do not modify any other file.",
+              "Validate with a browser, keyboard-only navigation, a screen reader where available, and print preview."
+            ].join(" ");
+            const body = [
+              `**Rapor tarihi (Europe/London): ${reportDate}**`,
+              `**İncelenen dosya:** \`index.html\` · **Commit:** \`${context.sha.slice(0, 7)}\``,
+              "",
+              "> Statik QA işaretleri WCAG uygunluk beyanı, hukuki inceleme veya gerçek cihaz testi değildir. Tarayıcı/işletim sistemi sesleri ve yazdırma davranışı ayrıca doğrulanmalıdır.",
+              "",
+              "## Tespitler",
+              ...findings.map((finding) => `- ${finding}`),
+              "",
+              "## Önerilen doğrulama sırası",
+              "1. Klavye ile tüm etkileşimleri ve görünür odak durumlarını test edin.",
+              "2. EN/TR metinlerini ve seçilen konuşma dillerini kapsama göre karşılaştırın; eksik çevirileri doğrulayın.",
+              "3. en-GB ve diğer dil ailelerinde yüklenmiş/yüklenmemiş ses paketlerini, gecikmeli voiceschanged olayını ve hata durumlarını deneyin.",
+              "4. Audit Certificate çıktısını PDF/print önizlemesinde masaüstü ve mobil genişliklerde inceleyin.",
+              "",
+              "## Copilot'a verilecek hazır komut",
+              "```text",
+              copilotCommand,
+              "```",
+              "",
+              "Bu rapor kodu değiştirmez ve uygunluk sertifikası değildir."
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[UK Belediye QA Ajanı] Teknik ve Uyumluluk Raporu — ${reportDate}`,
+              body
+            });
+            core.info(`QA raporu oluşturuldu: ${issue.data.html_url}`);

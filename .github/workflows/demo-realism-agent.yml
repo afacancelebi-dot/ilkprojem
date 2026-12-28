@@ -1,0 +1,104 @@
+name: Demo Realism Auditor
+
+on:
+  schedule:
+    # UTC slots cover 09:30 in both GMT and BST; the London-time gate prevents duplicate reports.
+    - cron: '30 8 * * *'
+    - cron: '30 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit-demo-realism:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository read-only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run only at 09:30 Europe/London for scheduled events
+        id: london_time
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          london_time="$(TZ=Europe/London date +'%H:%M')"
+          minute_number="${london_time#*:}"
+          minute_number="${minute_number#0}"
+          if [ -z "$minute_number" ]; then minute_number=0; fi
+          if [ "${london_time%:*}" = "09" ] && [ "$minute_number" -ge 30 ] && [ "$minute_number" -lt 50 ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Inspect demo data and publish realism report
+        if: github.event_name == 'workflow_dispatch' || steps.london_time.outputs.should_run == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require("fs");
+            const source = fs.readFileSync("index.html", "utf8");
+            const checks = [
+              ["Preloaded sample cases", /const\s+seedCases\s*=\s*\[/.test(source)],
+              ["Risk score rendering", /riskScore|calculateRisk/.test(source)],
+              ["Dashboard KPI presentation", /dashboard-savings|kpi-card/.test(source)],
+              ["Print-specific certificate styling", /@media\s+print/i.test(source)],
+              ["Certificate print action", /printAudit|window\.print\s*\(/.test(source)],
+              ["CSV/register export", /exportRegister|text\/csv|exportFile/.test(source)],
+              ["Case activity history", /activityLog|activityHistory/.test(source)],
+              ["Data visualization elements", /<canvas\b|chart\.js|highcharts|plotly/i.test(source)]
+            ];
+            const sampleCaseMatches = [...source.matchAll(/makeSample\(\s*["']([^"']+)["']/g)];
+            const caseIds = sampleCaseMatches.map((match) => match[1]);
+            const gaps = checks.filter(([, present]) => !present).map(([label]) => label);
+            const findings = [
+              `Kontrol edilen sinyaller: ${checks.filter(([, present]) => present).map(([label]) => label).join(", ") || "hiçbiri bulunamadı"}.`,
+              `Kaynakta açıkça listelenen örnek vaka kimlikleri: ${caseIds.length ? caseIds.join(", ") : "otomatik olarak çıkarılamadı"}.`,
+              gaps.length ? `İyileştirme için incelenmesi gereken boşluklar: ${gaps.join(", ")}.` : "Kontrol edilen tüm statik sunum sinyalleri bulundu; içerik ve işleyiş yine de gözle doğrulanmalı.",
+              "PDF/print görünümünde sayfa taşması, başlık/altbilgi, tarih, referans, okunabilirlik ve örnek/gerçek kayıt ayrımını tarayıcıdan kontrol edin.",
+              "Satış senaryoları kurgusal ve açıkça demo etiketli olmalı; istatistikler tahmin olduklarını göstermeli, hukuki uyum veya gerçek tasarruf iddiası oluşturmamalı."
+            ];
+            const parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date());
+            const part = (name) => parts.find((item) => item.type === name).value;
+            const reportDate = `${part("year")}-${part("month")}-${part("day")}`;
+            const copilotCommand = [
+              "Review index.html demo data, preloaded housing cases, PDF/print certificate output, and council dashboard statistics.",
+              "Recommend realistic but explicitly fictional council-facing scenarios, useful dashboard charts, and a balanced preloaded case mix. For every proposal, explain the value to a UK council and identify what is illustrative versus verified.",
+              "Implement only a user-approved, minimal change in index.html. Preserve existing report submission, risk/priority ordering, council queue rendering, browser-only storage, and responsive layout.",
+              "Do not invent legal compliance, operational outcomes, cost savings, or council integrations. Keep all added content clearly marked as simulation and validate the PDF/print output."
+            ].join(" ");
+            const body = [
+              `**Rapor tarihi (Europe/London): ${reportDate}**`,
+              `**İncelenen dosya:** \`index.html\` · **Commit:** \`${context.sha.slice(0, 7)}\``,
+              "",
+              "> Bu ajan statik kaynak işaretlerini inceler. Kurgusal örnek verileri gerçek belediye vaka verisi, hukuki sonuç veya doğrulanmış performans olarak değerlendirmez.",
+              "",
+              "## Tespitler",
+              ...findings.map((finding) => `- ${finding}`),
+              "",
+              "## Sunumu güçlendirecek öneriler",
+              "- Örnek vaka çeşitliliğini düşük/orta/yüksek öncelik, farklı iş türleri ve açıkça belirtilmiş erişilebilirlik ihtiyaçlarıyla dengeli gösterin.",
+              "- Dashboard'a zaman içindeki vaka hacmi, durum dağılımı ve risk dilimi görselleştirmeleri eklemeyi değerlendirin; örnek veri olduğuna dair sürekli açıklama ekleyin.",
+              "- PDF/print belgesinde demo filigranı, oluşturulma zamanı, vaka kimliği ve simülasyon uyarısının her sayfada anlaşılır olmasını doğrulayın.",
+              "",
+              "## Copilot'a verilecek hazır komut",
+              "```text",
+              copilotCommand,
+              "```",
+              "",
+              "Otomatik rapor hiçbir vaka verisini veya uygulama dosyasını değiştirmez."
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[Demo Gerçekçilik Ajanı] İçerik ve Senaryo Raporu — ${reportDate}`,
+              body
+            });
+            core.info(`Demo gerçekçilik raporu oluşturuldu: ${issue.data.html_url}`);

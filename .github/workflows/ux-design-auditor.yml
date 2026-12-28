@@ -1,0 +1,105 @@
+name: UX & Tasarim Auditor
+
+on:
+  schedule:
+    # UTC slots cover 09:00 in both GMT and BST; the London-time gate prevents duplicate reports.
+    - cron: '0 8 * * *'
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit-interface:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository read-only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run only at 09:00 Europe/London for scheduled events
+        id: london_time
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          london_time="$(TZ=Europe/London date +'%H:%M')"
+          minute_number="${london_time#*:}"
+          minute_number="${minute_number#0}"
+          if [ -z "$minute_number" ]; then minute_number=0; fi
+          if [ "${london_time%:*}" = "09" ] && [ "$minute_number" -lt 20 ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Inspect interface and publish UX report
+        if: github.event_name == 'workflow_dispatch' || steps.london_time.outputs.should_run == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require("fs");
+            const source = fs.readFileSync("index.html", "utf8");
+            const checks = [
+              ["Viewport meta tag for mobile", /<meta\b[^>]*name=["']viewport["']/i.test(source)],
+              ["Responsive breakpoints", /@media\s*\([^)]*(?:max-width|min-width)/i.test(source)],
+              ["Single-column mobile layout", /@media\s*\(max-width:\s*920px\)[\s\S]{0,500}?\.container\s*\{\s*grid-template-columns:\s*1fr/i.test(source)],
+              ["Visible keyboard focus styles", /:focus-visible/i.test(source)],
+              ["Semantic main landmark", /<main\b/i.test(source)],
+              ["Consistent design tokens", /:root\s*\{[\s\S]{0,700}--(?:navy|blue|ink|line)\s*:/i.test(source)],
+              ["Form labels associated with controls", /<label\b[^>]*\bfor=/i.test(source)],
+              ["Reduced-motion preference", /prefers-reduced-motion/i.test(source)],
+              ["Minimum touch-target sizing signal", /min-height:\s*(?:44|48)px/i.test(source)]
+            ];
+            const gaps = checks.filter(([, present]) => !present).map(([label]) => label);
+            const findings = [
+              `Responsive/layout signals: ${checks.filter(([, present]) => present).map(([label]) => label).join(", ") || "none detected"}.`,
+              gaps.length
+                ? `Static review gaps to verify: ${gaps.join(", ")}.`
+                : "All checked structural signals were found; their rendered behavior still needs manual verification.",
+              "GOV.UK Design System guidance should be treated as a benchmark, not a claim of GOV.UK compliance. Check typography, spacing rhythm, contrast, error recovery, page hierarchy and task completion in a rendered browser.",
+              "SaaS flow review should verify that the primary report action, optional self-help path, status feedback and council workflow remain clear on narrow screens."
+            ];
+            const parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date());
+            const part = (name) => parts.find((item) => item.type === name).value;
+            const reportDate = `${part("year")}-${part("month")}-${part("day")}`;
+            const copilotCommand = [
+              "Review index.html against GOV.UK Design System guidance and modern SaaS UX conventions.",
+              "Identify concrete problems in mobile behavior, visual hierarchy, spacing/layout, and the tenant-to-council user flow; cite the relevant selectors/elements.",
+              "Propose the smallest accessible improvement and implement only the agreed UX fixes in index.html. Preserve existing features, the two-column desktop layout, responsive single-column mobile behavior, tenant report submission, priority sorting, and council queue rendering.",
+              "Do not claim GOV.UK compliance without verification, do not add dependencies or frameworks, and validate the rendered desktop/mobile experience."
+            ].join(" ");
+            const body = [
+              `**Rapor tarihi (Europe/London): ${reportDate}**`,
+              `**İncelenen dosya:** \`index.html\` · **Commit:** \`${context.sha.slice(0, 7)}\``,
+              "",
+              "> Bu ajan kaynak dosyada statik işaretleri kontrol eder; ekran görüntüsü, gerçek cihaz testi, kontrast ölçümü veya GOV.UK uygunluk sertifikası üretmez. Bulguları tarayıcıda doğrulayın.",
+              "",
+              "## Tespitler",
+              ...findings.map((finding) => `- ${finding}`),
+              "",
+              "## Öncelikli inceleme başlıkları",
+              "1. Mobilde form, risk alanı, case timeline ve kuyruk kartlarının sırası/taşması.",
+              "2. Ana eylemlerin görsel hiyerarşisi ve hata/başarı durumlarının anlaşılır olması.",
+              "3. GOV.UK spacing/typography yaklaşımı, kontrast, odak görünürlüğü ve form hata kurtarma.",
+              "4. Kiracı bildiriminden council iş akışına kadar adımların ve demo sınırlarının açıklığı.",
+              "",
+              "## Copilot'a verilecek hazır komut",
+              "```text",
+              copilotCommand,
+              "```",
+              "",
+              "Bu otomatik rapor öneri niteliğindedir; değişiklik yapmaz."
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[UX & Tasarım Ajanı] Arayüz İyileştirme Raporu — ${reportDate}`,
+              body
+            });
+            core.info(`UX raporu oluşturuldu: ${issue.data.html_url}`);
