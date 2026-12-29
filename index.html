@@ -144,11 +144,21 @@
         .sla-status-chip.unverified { background: #eef2f6; color: #52677d; }
         .report-confirmation { margin-top: 14px; padding: 15px; border: 1px solid #b8ddca; border-left: 4px solid var(--green); border-radius: 8px; background: #eff9f3; color: #234a39; }
         .report-confirmation h2 { margin: 0; color: #176444; font-size: 1rem; }
-        .report-confirmation-message { margin: 5px 0 11px; font-size: .84rem; }
         .report-confirmation dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
         .report-confirmation dl div { min-width: 0; }
         .report-confirmation dt { color: #52677d; font-size: .72rem; font-weight: 700; }
         .report-confirmation dd { margin: 2px 0 0; color: var(--navy); font-size: .85rem; font-weight: 750; overflow-wrap: anywhere; }
+        .active-repair-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 14px 0 0; padding: 0; list-style: none; }
+        .active-repair-step { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 6px; color: #52677d; font-size: .72rem; font-weight: 650; text-align: center; }
+        .active-repair-step:not(:last-child)::after { position: absolute; z-index: 0; top: 10px; left: calc(50% + 12px); width: calc(100% - 24px); height: 2px; background: #d2dbe4; content: ""; }
+        .active-repair-step.complete:not(:last-child)::after { background: #238567; }
+        .active-repair-marker { position: relative; z-index: 1; display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid #aab8c6; border-radius: 50%; background: #fff; color: #52677d; font-size: .7rem; }
+        .active-repair-step.complete .active-repair-marker { border-color: #238567; background: #238567; color: #fff; }
+        .active-repair-step.current .active-repair-marker { border-color: #1769aa; color: #1769aa; box-shadow: 0 0 0 3px #dcecf7; }
+        #tenantView #riskPreview,
+        #tenantView #highRiskLabel,
+        #tenantView #riskScoreHint,
+        #tenantView #riskStatutoryTimeline { display: none !important; }
         .dispatch-badge { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid #b8ddca; border-radius: 6px; background: #eff9f3; color: #176444; font-size: .74rem; }
         .integration-preview { margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
         .integration-preview summary { color: var(--navy); cursor: pointer; font-size: .82rem; font-weight: 750; }
@@ -533,7 +543,7 @@
                 <label class="field-label" for="photo" data-i18n="photoLabel">Photo evidence (optional)</label>
                 <input class="field-control file-control" id="photo" type="file" accept="image/*">
                 <p class="field-hint" data-i18n="photoHint">Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.</p>
-                <img id="photoPreview" class="photo-preview" alt="Selected photo preview" hidden />
+                <img id="photoPreview" class="photo-preview" alt="Selected photo preview" style="display: none;" hidden />
                 <div class="risk-preview" id="riskPreview" aria-live="polite" hidden>
                     <strong data-i18n="riskScore">Indicative Risk Score</strong>
                     <span class="risk-value"><span class="risk-number" id="riskScore">12</span><span>/ 25</span></span>
@@ -541,38 +551,20 @@
                 <div class="high-risk-label" id="highRiskLabel" role="status" data-i18n="highRiskLabel" hidden>HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED</div>
                 <p class="field-hint" id="riskScoreHint" data-i18n="riskScoreHint" hidden>Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.</p>
                 <div id="riskStatutoryTimeline" hidden></div>
-                <button class="primary-button" type="submit" data-i18n="submitReport">Submit demo report</button>
+                <button class="primary-button" type="submit" data-i18n="submitReport">Submit Repair Report</button>
             </form>
             <section class="report-confirmation" id="reportConfirmation" role="status" aria-live="polite" aria-atomic="true" hidden>
-                <h2 data-i18n="reportConfirmationTitle">Report received</h2>
-                <p class="report-confirmation-message" id="reportConfirmationMessage"></p>
+                <h2 data-i18n="reportConfirmationTitle">My Active Repair Status</h2>
                 <dl>
                     <div><dt data-i18n="reportConfirmationReference">Reference</dt><dd id="reportConfirmationReference"></dd></div>
                     <div><dt data-i18n="reportConfirmationCategory">Category</dt><dd id="reportConfirmationCategory"></dd></div>
                 </dl>
+                <ol class="active-repair-steps" id="activeRepairSteps" data-i18n-aria-label="activeRepairStepsLabel" aria-label="Repair status">
+                    <li class="active-repair-step" data-repair-step="received"><span class="active-repair-marker" aria-hidden="true"></span><span data-i18n="repairStepReceived">Report received</span></li>
+                    <li class="active-repair-step" data-repair-step="assigned"><span class="active-repair-marker" aria-hidden="true"></span><span data-i18n="repairStepAssigned">Team assigned</span></li>
+                    <li class="active-repair-step" data-repair-step="repair"><span class="active-repair-marker" aria-hidden="true"></span><span data-i18n="repairStepUnderway">Repair underway</span></li>
+                </ol>
             </section>
-        </article>
-
-        <article class="card" id="tenantQueueCard" hidden>
-            <div class="heading-row">
-                <div>
-                    <h2 class="card-title" data-i18n="tenantQueueHeading">My Demo Reports</h2>
-                    <p class="card-subtitle" data-i18n="tenantQueueIntro">Fictional local records for this demonstration.</p>
-                </div>
-            </div>
-            <div class="queue-list" id="tenantTickets"></div>
-        </article>
-
-        <article class="card tenant-timeline-card" id="tenantTimelineCard" hidden>
-            <div class="heading-row">
-                <div>
-                    <h2 class="card-title" data-i18n="caseTimelineHeading">Case Timeline &amp; Communication History</h2>
-                    <p class="card-subtitle" data-i18n="caseTimelineIntro">Updates from the existing local demo case data.</p>
-                </div>
-            </div>
-            <label class="field-label" for="tenantTimelineCase" data-i18n="selectCaseLabel">Select case</label>
-            <select class="field-control" id="tenantTimelineCase"></select>
-            <div id="tenantTimelineContent" role="status" aria-live="polite" aria-atomic="true"></div>
         </article>
     </section>
 
@@ -677,10 +669,10 @@
                     <label class="field-label" for="filterTeam" data-i18n="filterTeamLabel">Assigned team</label>
                     <select class="field-control compact" id="filterTeam">
                         <option value="all" data-i18n="filterAll">All</option>
-                        <option value="teamDamp" data-i18n="teamDamp">Damp &amp; Mould Team</option>
-                        <option value="teamPlumbing" data-i18n="teamPlumbing">Plumbing Repairs Team</option>
-                        <option value="teamHeating" data-i18n="teamHeating">Heating &amp; Hot Water Team</option>
-                        <option value="teamElectrical" data-i18n="teamElectrical">Electrical Repairs Team</option>
+                        <option value="teamDamp" data-i18n="teamDamp">CBH Damp &amp; Mould Specialist Team</option>
+                        <option value="teamHeating" data-i18n="teamHeating">Gas &amp; Heating Contractor - External Partner</option>
+                        <option value="teamPlumbing" data-i18n="teamPlumbing">CBH In-House Plumbing Team</option>
+                        <option value="teamElectrical" data-i18n="teamElectrical">CBH In-House Electrical Team</option>
                         <option value="teamCarpentry" data-i18n="teamCarpentry">CBH In-House Carpentry &amp; Joinery Team</option>
                         <option value="teamStructural" data-i18n="teamStructural">Building &amp; Structural Team</option>
                         <option value="teamExternal" data-i18n="teamExternal">CBH External &amp; Estates Team</option>
@@ -792,7 +784,7 @@
             alertNote: "High-risk cases · demo timer activated", ombudsmanScore: "Ombudsman Shield Score",
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
             compensationNote: "Estimated exposure avoided · simulation", reportHeading: "Report a housing issue",
-            reportIntro: "Create a local demo case and follow its progress.", categoryLabel: "Category",
+            reportIntro: "Submit a repair report and follow its status.", categoryLabel: "Category",
             quickGuideTitle: "Optional Boiler Checks", quickGuideIntro: "Look at the pressure gauge only. This is not repair advice; follow your boiler manual and report concerns to CBH.",
             guideAvailabilityNote: "An optional visual and audio guide opens for Heating, Boiler & Hot Water. Other issue types can be reported directly.",
             guideDialogTitle: "Optional boiler checks",
@@ -818,7 +810,7 @@
             addressNotRecorded: "Address not recorded", sampleAddress: "Fictional demo property",
             samplePostcode: "DEMO", addressRequiredError: "Enter the property address.",
             postcodeRequiredError: "Enter a valid UK postcode.",
-            contactDetailsHint: "Name is optional. Use fictional details for this demo; information stays in this browser.",
+            contactDetailsHint: "Name is optional. Use fictional details; information stays in this browser.",
             catDamp: "Damp, Mould & Condensation",
             catHeating: "Heating, Boiler & Hot Water",
             catLeak: "Plumbing, Leaks & Drainage",
@@ -834,7 +826,7 @@
             guideLanguageHint: "Choose your language first. Guide text, narration, and voice reports use this setting. English uses en-GB where your browser has that voice.",
             voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
-            simulateVoiceButton: "▶ Simulate Voice Demo",
+            simulateVoiceButton: "▶ Fill Sample Voice Report",
             originalTranscript: "Original Transcript (Tenant's Language)",
             voiceTranslatedDescription: "Translated English Summary (for Council and Field Teams)",
             voiceTranslationHint: "Review the English summary before submitting. The original transcript is preserved; MyMemory is optional.",
@@ -842,11 +834,11 @@
             translationApiConsent: "Optional: If checked, the full speech transcript may be sent to MyMemory, an external translation service. Avoid saying personal details; unchecked uses only a local technical summary.",
             voiceConsentRequired: "Please confirm browser speech-processing consent before using the microphone.",
             voiceListening: "Listening… speak now, then pause to finish.",
-            voiceUnsupported: "Speech recognition is unavailable in this browser. Use the demo input button instead.",
-            voiceDenied: "Microphone access was denied. Allow microphone access or use the demo input button.",
+            voiceUnsupported: "Speech recognition is unavailable in this browser. Use the sample input button instead.",
+            voiceDenied: "Microphone access was denied. Allow microphone access or use the sample input button.",
             voiceCaptured: "Transcript captured. Review the English summary before submitting.",
-            voiceSimulated: "Demo voice report filled in the selected language with an English translation.",
-            voiceError: "Voice input could not start. Check microphone permission or use the demo input button.",
+            voiceSimulated: "A sample voice report in the selected language and its English translation have been filled in.",
+            voiceError: "Voice input could not start. Check microphone permission or use the sample input button.",
             voiceTranslating: "Translating the transcript to English…",
             voiceTranslationApiSuccess: "English translation is ready. Review it before submitting.",
             voiceTranslationFallback: "MyMemory could not be reached; a local technical English summary is shown. Review the original.",
@@ -860,10 +852,10 @@
             originalArchiveLabel: "Original transcript archive",
             voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
             descriptionPlaceholder: "Write what happened, where it is, and when it started...", photoLabel: "Photo evidence (optional)",
-            photoHint: "Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.",
+            photoHint: "Images are compressed in your browser and remain on this device. Avoid faces or personal documents.",
             riskScore: "Indicative Risk Score", riskScoreHint: "Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.",
             highRiskLabel: "HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED",
-            submitReport: "Submit demo report", tenantQueueHeading: "My Demo Reports",
+            submitReport: "Submit Repair Report", tenantQueueHeading: "My Demo Reports",
             tenantQueueIntro: "Fictional local records for this demonstration.", dashboardHeading: "Housing compliance overview",
             dashboardIntro: "Prioritised fictional cases, risk timers and audit trail tools.", export: "Export demo register",
             caseRegister: "Case register", registerIntro: "Open high-risk reports are prioritised. Filter by work type, area, team or status; routing and updates are demo-only.",
@@ -955,10 +947,14 @@
             communicationHeading: "Communication history",
             noCommunication: "No communication history is available.",
             notRecorded: "Not recorded",
-            reportConfirmationTitle: "Report received",
+            reportConfirmationTitle: "My Active Repair Status",
             reportConfirmationMessage: "Your report has been logged and routed to the relevant maintenance team.",
             reportConfirmationReference: "Reference",
             reportConfirmationCategory: "Category",
+            activeRepairStepsLabel: "Repair status",
+            repairStepReceived: "Report received",
+            repairStepAssigned: "Team assigned",
+            repairStepUnderway: "Repair underway",
             autoRoutedTo: "Auto-Routed to",
             jobCodeLabel: "Job Code",
             integrationPreviewTitle: "Integration Readiness: HACT / REST API JSON Payload Preview (Demo)",
@@ -976,7 +972,7 @@
             alertNote: "Yüksek riskli kayıtlar · demo sayacı etkin", ombudsmanScore: "Ombudsman Koruma Skoru",
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
             compensationNote: "Tahmini önlenen maruziyet · simülasyon", reportHeading: "Konut sorununu bildir",
-            reportIntro: "Yerel bir demo bildirimi oluşturun ve durumunu takip edin.", categoryLabel: "Kategori",
+            reportIntro: "Arıza bildiriminizi gönderin ve durumunu takip edin.", categoryLabel: "Kategori",
             quickGuideTitle: "İsteğe Bağlı Kombi Kontrolleri", quickGuideIntro: "Yalnızca basınç göstergesine bakın. Bu bir onarım önerisi değildir; kombi kılavuzunu izleyin ve endişenizi CBH'ye bildirin.",
             guideAvailabilityNote: "İsteğe bağlı görsel ve sesli rehber Kombi, Isıtma ve Sıcak Su seçeneğinde açılır. Diğer sorun türlerini doğrudan bildirebilirsiniz.",
             guideDialogTitle: "İsteğe bağlı kombi kontrolleri",
@@ -1002,7 +998,7 @@
             addressNotRecorded: "Adres kaydedilmemiş", sampleAddress: "Kurgusal demo konutu",
             samplePostcode: "DEMO", addressRequiredError: "Konut adresini girin.",
             postcodeRequiredError: "Geçerli bir Birleşik Krallık posta kodu girin.",
-            contactDetailsHint: "İsim isteğe bağlıdır. Demo için kurgusal bilgi kullanın; bilgiler bu tarayıcıda kalır.",
+            contactDetailsHint: "İsim isteğe bağlıdır. Kurgusal bilgi kullanın; bilgiler bu tarayıcıda kalır.",
             catDamp: "Rutubet, Küf ve Yoğuşma",
             catHeating: "Kombi, Isıtma ve Sıcak Su",
             catLeak: "Su Kaçağı, Tesisat ve Giderler",
@@ -1018,7 +1014,7 @@
             guideLanguageHint: "Önce dilinizi seçin. Rehber metni, seslendirme ve sesli bildirimler bu dili kullanır. Tarayıcınız destekliyorsa İngilizce en-GB sesini kullanır.",
             voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
-            simulateVoiceButton: "▶ Simulate Voice Demo",
+            simulateVoiceButton: "▶ Örnek Sesli Bildirim Doldur",
             originalTranscript: "Özgün Transkript (Kiracının Dili)",
             voiceTranslatedDescription: "İngilizce Çeviri Özeti (Belediye ve Saha Ekipleri İçin)",
             voiceTranslationHint: "Göndermeden önce İngilizce özeti kontrol edin. Özgün transkript saklanır; MyMemory kullanımı isteğe bağlıdır.",
@@ -1029,7 +1025,7 @@
             voiceUnsupported: "Bu tarayıcıda ses tanıma kullanılamıyor. Örnek giriş düğmesini kullanın.",
             voiceDenied: "Mikrofon izni verilmedi. Mikrofon izni verin veya örnek giriş düğmesini kullanın.",
             voiceCaptured: "Konuşma metne dönüştürüldü. Göndermeden önce İngilizce özeti kontrol edin.",
-            voiceSimulated: "Seçilen dilde örnek ses kaydı ve İngilizce çevirisi forma dolduruldu.",
+            voiceSimulated: "Seçilen dilde örnek sesli bildirim ve İngilizce çevirisi forma dolduruldu.",
             voiceError: "Ses girişi başlatılamadı. Mikrofon iznini kontrol edin veya örnek giriş düğmesini kullanın.",
             voiceTranslating: "Transkript İngilizceye çevriliyor…",
             voiceTranslationApiSuccess: "İngilizce çeviri hazır. Göndermeden önce kontrol edin.",
@@ -1044,10 +1040,10 @@
             originalArchiveLabel: "Özgün transkript arşivi",
             voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
             descriptionPlaceholder: "Sorunu, nerede olduğunu ve ne zaman başladığını yazın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
-            photoHint: "Görseller tarayıcınızda sıkıştırılır ve yalnızca bu demoda kalır. Yüz veya kişisel belge eklemeyin.",
+            photoHint: "Görseller tarayıcınızda sıkıştırılır ve bu cihazda kalır. Yüz veya kişisel belge eklemeyin.",
             riskScore: "Örnek Risk Puanı", riskScoreHint: "Sorun kategorisi ve hane hassasiyetine göre hesaplanan demo tahminidir. Kayıtların önceliklendirilmesini göstermek içindir; resmi değerlendirme değildir. 15 ve üzeri puan demo yüksek risk etiketini ve sayaçları etkinleştirir.",
             highRiskLabel: "YÜKSEK RİSK - AWAAB'S LAW 24 SAAT/7 GÜN SAYACI ETKİN",
-            submitReport: "Demo bildirimi gönder", tenantQueueHeading: "Demo Bildirimlerim",
+            submitReport: "Arıza Bildirimi Gönder", tenantQueueHeading: "Demo Bildirimlerim",
             tenantQueueIntro: "Bu gösterim için oluşturulmuş yerel örnek kayıtlar.", dashboardHeading: "Konut uyumluluğu özeti",
             dashboardIntro: "Önceliklendirilmiş örnek kayıtlar, risk sayaçları ve denetim araçları.", export: "Demo kayıtlarını dışa aktar",
             caseRegister: "Kayıt listesi", registerIntro: "Açık ve yüksek riskli kayıtlar önceliklidir. İş türü, bölge, ekip veya duruma göre filtreleyin; yönlendirme ve güncellemeler demo amaçlıdır.",
@@ -1140,10 +1136,14 @@
             communicationHeading: "İletişim geçmişi",
             noCommunication: "İletişim geçmişi bulunmuyor.",
             notRecorded: "Kaydedilmemiş",
-            reportConfirmationTitle: "Bildiriminiz alındı",
+            reportConfirmationTitle: "Aktif Arıza Durumum",
             reportConfirmationMessage: "Bildiriminiz kaydedildi ve ilgili bakım ekibine yönlendirildi.",
             reportConfirmationReference: "Referans numarası",
             reportConfirmationCategory: "Kategori",
+            activeRepairStepsLabel: "Arıza durumu",
+            repairStepReceived: "Bildirim alındı",
+            repairStepAssigned: "Ekip atandı",
+            repairStepUnderway: "Onarım sürüyor",
             autoRoutedTo: "Otomatik yönlendirildi",
             jobCodeLabel: "İş Kodu",
             integrationPreviewTitle: "Entegrasyona Hazırlık: HACT / REST API JSON Veri Paketi Önizlemesi (Demo)",
@@ -1341,10 +1341,25 @@
             card.hidden = true;
             return;
         }
-        const category = categoryNames[lastSubmittedReport.category];
-        document.getElementById("reportConfirmationMessage").textContent = t("reportConfirmationMessage");
-        document.getElementById("reportConfirmationReference").textContent = lastSubmittedReport.id;
-        document.getElementById("reportConfirmationCategory").textContent = category ? category[language] : lastSubmittedReport.category;
+        const report = reports.find(item => item.id === lastSubmittedReport.id);
+        if (!report) {
+            card.hidden = true;
+            return;
+        }
+        const category = categoryNames[report.category];
+        document.getElementById("reportConfirmationReference").textContent = report.id;
+        document.getElementById("reportConfirmationCategory").textContent = category ? category[language] : report.category;
+        const status = getWorkflowStatus(report);
+        const currentStep = status === "new" ? 0 : (status === "assigned" ? 1 : (status === "resolved" ? -1 : 2));
+        card.querySelectorAll("[data-repair-step]").forEach((step, index) => {
+            const complete = status === "resolved" || index < currentStep;
+            const current = index === currentStep;
+            step.classList.toggle("complete", complete);
+            step.classList.toggle("current", current);
+            if (current) step.setAttribute("aria-current", "step");
+            else step.removeAttribute("aria-current");
+            step.querySelector(".active-repair-marker").textContent = complete ? "✓" : String(index + 1);
+        });
         card.hidden = false;
     }
     function showNotice(message, type = "error") {
@@ -1453,7 +1468,6 @@
         updateRiskPreview();
         renderSubmissionConfirmation();
         renderReports();
-        renderTenantCaseTimeline();
         updateRoleFlow();
     }
     function setView(view) {
@@ -2309,74 +2323,6 @@
             ? report.activityLog[report.activityLog.length - 1]
             : null;
     }
-    const tenantTimelineCopies = {
-        "en-GB": { received:"Notification received", risk:"Risk scored", team:"Team assigned", inspection:"Inspection planned", pending:"Not yet recorded", communication:"Communication history", empty:"No communication history is available.", notRecorded:"Not recorded" },
-        "tr-TR": { received:"Bildirim alındı", risk:"Risk puanlandı", team:"Ekip atandı", inspection:"İnceleme planlandı", pending:"Henüz kaydedilmedi", communication:"İletişim geçmişi", empty:"İletişim geçmişi bulunmuyor.", notRecorded:"Kaydedilmemiş" },
-        "pl-PL": { received:"Zgłoszenie przyjęte", risk:"Oceniono ryzyko", team:"Przydzielono zespół", inspection:"Zaplanowano przegląd", pending:"Jeszcze nie zapisano", communication:"Historia komunikacji", empty:"Brak historii komunikacji.", notRecorded:"Nie zapisano" },
-        "uk-UA": { received:"Повідомлення отримано", risk:"Ризик оцінено", team:"Команду призначено", inspection:"Огляд заплановано", pending:"Ще не записано", communication:"Історія спілкування", empty:"Історія спілкування відсутня.", notRecorded:"Не записано" },
-        "ru-RU": { received:"Уведомление получено", risk:"Риск оценён", team:"Назначена команда", inspection:"Осмотр запланирован", pending:"Ещё не записано", communication:"История общения", empty:"История общения отсутствует.", notRecorded:"Не записано" },
-        "ro-RO": { received:"Notificarea a fost primită", risk:"Riscul a fost evaluat", team:"Echipa a fost desemnată", inspection:"Inspecția este planificată", pending:"Nu este încă înregistrat", communication:"Istoric comunicare", empty:"Nu există istoric de comunicare.", notRecorded:"Neînregistrat" },
-        "pt-PT": { received:"Notificação recebida", risk:"Risco avaliado", team:"Equipa atribuída", inspection:"Inspeção planeada", pending:"Ainda não registado", communication:"Histórico de comunicação", empty:"Não existe histórico de comunicação.", notRecorded:"Não registado" },
-        "hi-IN": { received:"सूचना प्राप्त हुई", risk:"जोखिम का आकलन हुआ", team:"टीम नियुक्त की गई", inspection:"निरीक्षण योजना बनाई गई", pending:"अभी दर्ज नहीं हुआ", communication:"संपर्क इतिहास", empty:"कोई संपर्क इतिहास उपलब्ध नहीं है.", notRecorded:"दर्ज नहीं" },
-        "ar-SA": { received:"تم استلام الإبلاغ", risk:"تم تقييم المخاطر", team:"تم تعيين الفريق", inspection:"تمت جدولة المعاينة", pending:"لم يُسجل بعد", communication:"سجل التواصل", empty:"لا يوجد سجل تواصل.", notRecorded:"غير مسجل" }
-    };
-    function getTenantTimelineCopy() {
-        if (language === "tr") return tenantTimelineCopies["tr-TR"];
-        const voiceLanguage = document.getElementById("voiceLanguage").value;
-        return tenantTimelineCopies[voiceLanguage] || tenantTimelineCopies["en-GB"];
-    }
-    function renderTenantCaseTimeline() {
-        const card = document.getElementById("tenantTimelineCard");
-        const select = document.getElementById("tenantTimelineCase");
-        const content = document.getElementById("tenantTimelineContent");
-        const tenantReports = reports.filter(report => !report.sampleRecord);
-        card.hidden = tenantReports.length === 0;
-        document.getElementById("tenantQueueCard").hidden = tenantReports.length === 0;
-        if (!tenantReports.length) {
-            select.innerHTML = "";
-            content.innerHTML = "";
-            return;
-        }
-        const previousId = select.value;
-        select.innerHTML = tenantReports.map(report =>
-            `<option value="${escapeHtml(report.id)}">${escapeHtml(report.id)} — ${escapeHtml(report.area)}</option>`
-        ).join("");
-        select.value = tenantReports.some(report => report.id === previousId)
-            ? previousId
-            : tenantReports[0].id;
-        const report = tenantReports.find(item => item.id === select.value) || tenantReports[0];
-        const copy = getTenantTimelineCopy();
-        const locale = language === "tr" ? "tr-TR" : (document.getElementById("voiceLanguage").value || "en-GB");
-        const activities = Array.isArray(report.activityLog) ? report.activityLog : [];
-        const firstActivity = activities.length ? activities[0] : null;
-        const planningActivity = activities.find(activity =>
-            ["in_progress", "waiting", "resolved"].includes(activity.status)) || null;
-        const teamActivity = activities.find(activity => activity.status === "assigned" || activity.assignedTeam) || firstActivity;
-        const formatTime = timestamp => timestamp
-            ? new Date(timestamp).toLocaleString(locale, { dateStyle:"medium", timeStyle:"short" })
-            : copy.notRecorded;
-        const stepMarkup = [
-            { label:copy.received, at:report.createdAt, complete:true },
-            { label:copy.risk, at:report.createdAt, complete:true },
-            { label:copy.team, at:teamActivity ? teamActivity.at : report.createdAt, complete:Boolean(teamActivity) },
-            { label:copy.inspection, at:planningActivity ? planningActivity.at : null, complete:Boolean(planningActivity) }
-        ].map(step => step.complete
-            ? `<li class="timeline-step complete" tabindex="0"><strong>${escapeHtml(step.label)}</strong><time datetime="${escapeHtml(new Date(step.at).toISOString())}">${escapeHtml(formatTime(step.at))}</time></li>`
-            : `<li class="timeline-step pending" tabindex="0"><strong>${escapeHtml(step.label)}</strong><span class="pending-text">${escapeHtml(copy.pending)}</span></li>`
-        ).join("");
-        const historyMarkup = activities.length
-            ? activities.slice().reverse().map(activity => {
-                const activityStatus = t(workflowStatusLabels[workflowStatuses.includes(activity.status) ? activity.status : "assigned"]);
-                return `<li><strong>${escapeHtml(formatTime(activity.at))}</strong> — ${escapeHtml(activityStatus)}</li>`;
-            }).join("")
-            : `<li>${escapeHtml(copy.empty)}</li>`;
-        content.innerHTML = `
-            <ol class="timeline-step-list" aria-label="${escapeHtml(copy.communication)}">${stepMarkup}</ol>
-            <section class="communication-history">
-                <h3>${escapeHtml(copy.communication)}</h3>
-                <ul class="communication-list">${historyMarkup}</ul>
-            </section>`;
-    }
     function caseMarkup(report, showVoiceOriginal = false, viewKey = "tenant") {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
@@ -2525,7 +2471,6 @@
     }
     function renderReports(save = true) {
         reports.sort((a, b) => Number(Boolean(a.resolved)) - Number(Boolean(b.resolved)) || b.riskScore - a.riskScore || b.createdAt - a.createdAt);
-        const tenantReports = reports.filter(report => !report.sampleRecord);
         const categoryFilter = document.getElementById("filterCategory").value;
         const areaFilter = document.getElementById("filterArea").value;
         const priorityFilter = document.getElementById("filterPriority").value;
@@ -2541,19 +2486,15 @@
                 (statusFilter === "all" || getWorkflowStatus(report) === statusFilter) &&
                 (teamFilter === "all" || team === teamFilter);
         });
-        ["tenantTickets", "dashboardTickets"].forEach(id => {
-            const list = document.getElementById(id);
-            const visibleReports = id === "dashboardTickets" ? filteredReports : tenantReports;
-            const emptyMessage = id === "dashboardTickets" && reports.length ? t("noFilteredCases") : t("noCases");
-            list.innerHTML = visibleReports.length
-                ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets", "dashboard")).join("")
-                : `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
-        });
+        const dashboardList = document.getElementById("dashboardTickets");
+        dashboardList.innerHTML = filteredReports.length
+            ? filteredReports.map(report => caseMarkup(report, true, "dashboard")).join("")
+            : `<div class="empty-state">${escapeHtml(reports.length ? t("noFilteredCases") : t("noCases"))}</div>`;
         renderFieldCases();
         renderIntegrationPayloadPreview();
         renderCouncilDashboardCharts();
-        renderTenantCaseTimeline();
         updateKpis();
+        renderSubmissionConfirmation();
         if (save) saveState();
     }
     function renderIntegrationPayloadPreview() {
@@ -2782,6 +2723,7 @@
         clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
+        document.getElementById("photoPreview").style.display = "none";
         document.getElementById("photoPreview").hidden = true;
         setView("tenant");
         applyLanguage();
@@ -2886,7 +2828,6 @@
     document.getElementById("voiceLanguage").addEventListener("change", () => {
         updateSpeechPackNotice("", false);
         updateQuickFixGuide();
-        renderTenantCaseTimeline();
     });
     document.getElementById("translationApiConsent").addEventListener("change", event => {
         const originalField = document.getElementById("originalTranscript");
@@ -2896,7 +2837,6 @@
         if (!event.currentTarget.checked) voiceTranslationRequest += 1;
         translateRecognizedTranscript(transcript, voiceLanguage);
     });
-    document.getElementById("tenantTimelineCase").addEventListener("change", renderTenantCaseTimeline);
     document.getElementById("guideDialog").addEventListener("cancel", stopGuideSpeech);
     document.getElementById("guideDialog").addEventListener("keydown", event => {
         if (event.key === "Escape") {
@@ -2930,6 +2870,7 @@
         if (!file) {
             preview.removeAttribute("src");
             preview.classList.remove("visible");
+            preview.style.display = "none";
             preview.hidden = true;
             return;
         }
@@ -2937,11 +2878,13 @@
             const compressed = await compressImage(file);
             preview.src = compressed;
             preview.classList.add("visible");
+            preview.style.display = "block";
             preview.hidden = false;
         } catch (error) {
             event.target.value = "";
             preview.removeAttribute("src");
             preview.classList.remove("visible");
+            preview.style.display = "none";
             preview.hidden = true;
             showNotice(error.message || t("imageError"));
         }
@@ -3002,12 +2945,12 @@
         clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
+        document.getElementById("photoPreview").style.display = "none";
         document.getElementById("photoPreview").hidden = true;
         updateRiskPreview();
         renderSubmissionConfirmation();
         showNotice(t("addSuccess"), "success");
     });
-    document.getElementById("tenantTickets").addEventListener("click", handleQueueClick);
     document.getElementById("dashboardTickets").addEventListener("click", handleQueueClick);
     document.getElementById("fieldTickets").addEventListener("click", handleQueueClick);
     document.getElementById("exportButton").addEventListener("click", exportRegister);
