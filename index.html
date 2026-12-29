@@ -537,13 +537,13 @@
                     <div>
                         <label class="field-label" for="category" data-i18n="categoryLabel">Category</label>
                         <select class="field-control" id="category" required>
-                            <option value="damp" data-i18n="catDamp">Damp, mould and condensation</option>
-                            <option value="heating" data-i18n="catHeating">Heating, boiler and hot water</option>
-                            <option value="leak" data-i18n="catLeak">Plumbing, leaks and drainage</option>
-                            <option value="electrical" data-i18n="catElectrical">Electrical, lighting and alarms</option>
-                            <option value="carpentry" data-i18n="catCarpentry">Doors, windows, locks and carpentry</option>
-                            <option value="structural" data-i18n="catStructural">Plastering, roof and brickwork</option>
-                            <option value="communal" data-i18n="catCommunal">Communal areas, fencing and external</option>
+                            <option value="damp" data-i18n="catDamp" data-report-category="damp">Damp, mould and condensation</option>
+                            <option value="heating" data-i18n="catHeating" data-report-category="heating">Heating, boiler and hot water</option>
+                            <option value="leak" data-i18n="catLeak" data-report-category="plumbing">Plumbing, leaks and drainage</option>
+                            <option value="electrical" data-i18n="catElectrical" data-report-category="electrical">Electrical, lighting and alarms</option>
+                            <option value="carpentry" data-i18n="catCarpentry" data-report-category="carpentry">Doors, windows, locks and carpentry</option>
+                            <option value="structural" data-i18n="catStructural" data-report-category="structural">Plastering, roof and brickwork</option>
+                            <option value="communal" data-i18n="catCommunal" data-report-category="external">Communal areas, fencing and external</option>
                         </select>
                     </div>
                     <div>
@@ -559,9 +559,9 @@
                 </div>
                 <span class="field-label" data-i18n="vulnerabilityLabel">Household vulnerability indicators</span>
                 <div class="sensitivity-list">
-                    <label class="check-label"><input type="checkbox" name="vulnerability" value="child"><span data-i18n="childUnder5">Child under 5</span></label>
-                    <label class="check-label"><input type="checkbox" name="vulnerability" value="respiratory"><span data-i18n="respiratory">Respiratory condition</span></label>
-                    <label class="check-label"><input type="checkbox" name="vulnerability" value="elderly"><span data-i18n="elderly">Elderly or vulnerable</span></label>
+                    <label class="check-label"><input type="checkbox" name="vulnerability" value="child"><span data-i18n="childUnder5" data-report-vulnerability="child">Child under 5</span></label>
+                    <label class="check-label"><input type="checkbox" name="vulnerability" value="respiratory"><span data-i18n="respiratory" data-report-vulnerability="respiratory">Respiratory condition</span></label>
+                    <label class="check-label"><input type="checkbox" name="vulnerability" value="elderly"><span data-i18n="elderly" data-report-vulnerability="elderly">Elderly or vulnerable</span></label>
                 </div>
                 <div class="voice-controls">
                     <button class="small-button voice-button" id="voiceButton" type="button" data-i18n="voiceButton">🎙️ Record voice report</button>
@@ -672,11 +672,11 @@
                     <label class="field-label" for="filterCategory" data-i18n="filterCategoryLabel">Work type</label>
                     <select class="field-control compact" id="filterCategory">
                         <option value="all" data-i18n="filterAll">All</option>
-                        <option value="damp" data-i18n="catDamp">Damp, mould and condensation</option>
-                        <option value="heating" data-i18n="catHeating">Heating, boiler and hot water</option>
-                        <option value="leak" data-i18n="catLeak">Plumbing, leaks and drainage</option>
-                        <option value="electrical" data-i18n="catElectrical">Electrical, lighting and alarms</option>
-                        <option value="carpentry" data-i18n="catCarpentry">Doors, windows, locks and carpentry</option>
+                        <option value="damp" data-i18n="catDamp" data-report-category="damp">Damp, mould and condensation</option>
+                        <option value="heating" data-i18n="catHeating" data-report-category="heating">Heating, boiler and hot water</option>
+                        <option value="leak" data-i18n="catLeak" data-report-category="plumbing">Plumbing, leaks and drainage</option>
+                        <option value="electrical" data-i18n="catElectrical" data-report-category="electrical">Electrical, lighting and alarms</option>
+                        <option value="carpentry" data-i18n="catCarpentry" data-report-category="carpentry">Doors, windows, locks and carpentry</option>
                         <option value="structural" data-i18n="catStructural">Plastering, roof and brickwork</option>
                         <option value="communal" data-i18n="catCommunal">Communal areas, fencing and external</option>
                     </select>
@@ -808,7 +808,6 @@
             <p><strong data-i18n="hactLabel">HACT data standard</strong><br><span data-i18n="hactValue">Alignment and interoperability: [To be independently verified]</span></p>
         </div>
         <p data-i18n="dataResidencyNote">Proposed production data-residency statement (subject to hosting and supplier verification): “Data processed in the UK in accordance with UK GDPR and the Data Protection Act 2018.” This browser demo stores reports locally; optional speech, translation and externally hosted font resources may process data outside this page. Do not enter real resident information.</p>
-        <p><a href="/public/email-signatures.html" data-i18n="signatureFooterLink">Role-based email signatures</a></p>
     </footer>
 </main>
 
@@ -867,7 +866,7 @@
         en: {
             brandSuffix: "Housing Compliance", tagline: "Protecting Tenants. Shielding Councils.",
             secondaryValue: "Awaab’s Law compliance and disrepair risk prevention for UK social housing.",
-            signatureFooterLink: "Role-based email signatures", corporateFooterHeading: "Corporate and regulatory information",
+            corporateFooterHeading: "Corporate and regulatory information",
             corporateTab: "Corporate",
             corporateAboutHeading: "About CivicGuard",
             corporateAboutCopy: "CivicGuard is a browser-based demonstration of a potential housing repairs workflow for UK councils and housing associations. It is not a live service and is not connected to CBH.",
@@ -1078,7 +1077,7 @@
         tr: {
             brandSuffix: "Konut Uyumluluğu", tagline: "Kiracıları Korur. Belediyelere Kalkan Olur.",
             secondaryValue: "Birleşik Krallık sosyal konutları için Awaab Yasası uyumu ve onarım ihtilafı riskinin önlenmesi.",
-            signatureFooterLink: "Kurumsal e-posta imzaları", corporateFooterHeading: "Kurumsal ve mevzuat bilgileri",
+            corporateFooterHeading: "Kurumsal ve mevzuat bilgileri",
             corporateTab: "Kurumsal",
             corporateAboutHeading: "CivicGuard hakkında",
             corporateAboutCopy: "CivicGuard, Birleşik Krallık belediyeleri ve konut kuruluşları için olası bir konut onarım iş akışının tarayıcı tabanlı gösterimidir. Canlı bir hizmet değildir ve CBH'ye bağlı değildir.",
@@ -1288,6 +1287,62 @@
             payloadPreviewLabel: "Demo entegrasyon veri paketi"
         }
     };
+    const reportTranslations = {
+        "en-GB": {
+            dir: "ltr",
+            categories: { damp: "Damp, mould and condensation", heating: "Heating, boiler and hot water", plumbing: "Plumbing, leaks and drainage", electrical: "Electrical, lighting and alarms", carpentry: "Doors, windows, locks and carpentry", structural: "Plastering, roof and brickwork", external: "Communal areas, fencing and external" },
+            vulnerabilities: { child: "Child under 5", respiratory: "Respiratory condition", elderly: "Elderly or vulnerable" },
+            boilerGuide: { title: "Optional boiler checks", text: "Look at the pressure gauge only. If the needle is below 1 bar, the pressure is low. Do not remove the boiler casing. Follow your boiler manual and report concerns to the council.", listenBtn: "Listen to Guide", stopBtn: "Stop Audio", noVoiceAlert: "Audio playback is not supported for this language on your browser. Please read the guide above." }
+        },
+        "tr-TR": {
+            dir: "ltr",
+            categories: { damp: "Rutubet, küf ve yoğuşma", heating: "Isıtma, kombi ve sıcak su", plumbing: "Su tesisatı, sızıntılar ve giderler", electrical: "Elektrik, aydınlatma ve alarmlar", carpentry: "Kapılar, pencereler, kilitler ve marangozluk", structural: "Sıva, çatı ve duvar işleri", external: "Ortak alanlar, çitler ve dış mekan" },
+            vulnerabilities: { child: "5 yaş altı çocuk", respiratory: "Solunum rahatsızlığı", elderly: "Yaşlı veya bakıma muhtaç birey" },
+            boilerGuide: { title: "İsteğe bağlı kombi kontrolleri", text: "Sadece basınç göstergesine bakın. İbre 1 barın altındaysa basınç düşüktür. Kombi kapağını kesinlikle açmayın. Kullanım kılavuzuna uyun ve sorunu belediyeye bildirin.", listenBtn: "Rehberi Dinle", stopBtn: "Sesi Durdur", noVoiceAlert: "Tarayıcınız bu dilde sesli okumayı desteklemiyor. Lütfen yukarıdaki yazılı rehberi okuyun." }
+        },
+        "pl-PL": {
+            dir: "ltr",
+            categories: { damp: "Wilgoć, pleśń i kondensacja", heating: "Ogrzewanie, bojler i ciepła woda", plumbing: "Hydraulika, wycieki i kanalizacja", electrical: "Elektryka, oświetlenie i alarmy", carpentry: "Drzwi, okna, zamki i stolarka", structural: "Tynki, dach i mury", external: "Części wspólne, ogrodzenia i teren zewnętrzny" },
+            vulnerabilities: { child: "Dziecko poniżej 5 lat", respiratory: "Choroba układu oddechowego", elderly: "Osoba starsza lub wymagająca opieki" },
+            boilerGuide: { title: "Opcjonalna kontrola kotła", text: "Spójrz tylko na manometr. Jeśli wskazówka jest poniżej 1 bara, ciśnienie jest niskie. Nie zdejmuj obudowy kotła. Postępuj zgodnie z instrukcją i zgłoś problem.", listenBtn: "Posłuchaj instrukcji", stopBtn: "Zatrzymaj dźwięk", noVoiceAlert: "Twoja przeglądarka nie obsługuje głosu w tym języku. Przeczytaj powyższy tekst." }
+        },
+        "uk-UA": {
+            dir: "ltr",
+            categories: { damp: "Вологість, пліснява та конденсат", heating: "Опалення, котел та гаряча вода", plumbing: "Сантехніка, протікання та каналізація", electrical: "Електрика, освітлення та сигналізація", carpentry: "Двері, вікна, замки та столярні вироби", structural: "Штукатурка, дах та цегляна кладка", external: "Місця загального користування та територія" },
+            vulnerabilities: { child: "Дитина до 5 років", respiratory: "Захворювання дихальних шляхів", elderly: "Літня або вразлива особа" },
+            boilerGuide: { title: "Додаткова перевірка котла", text: "Подивіться лише на манометр. Якщо стрілка нижче 1 бар, тиск низький. Не знімайте корпус котла. Дотримуйтесь інструкції та повідомте про проблему.", listenBtn: "Прослухати інструкцію", stopBtn: "Зупинити звук", noVoiceAlert: "Ваш браузер не підтримує озвучення цією мовою. Будь ласка, прочитайте текст вище." }
+        },
+        "ru-RU": {
+            dir: "ltr",
+            categories: { damp: "Сырость, плесень и конденсат", heating: "Отопление, котел и горячая вода", plumbing: "Сантехника, протечки и канализация", electrical: "Электрика, освещение и сигнализация", carpentry: "Двери, окна, замки и столярные работы", structural: "Штукатурка, крыша и кирпичная кладка", external: "Общие зоны, ограждения и внешняя территория" },
+            vulnerabilities: { child: "Ребенок до 5 лет", respiratory: "Заболевание дыхательных путей", elderly: "Пожилой или уязвимый человек" },
+            boilerGuide: { title: "Дополнительная проверка котла", text: "Посмотрите только на манометр. Если стрелка ниже 1 бар, давление низкое. Не снимайте корпус котла. Следуйте инструкции и сообщите о проблеме.", listenBtn: "Прослушать инструкцию", stopBtn: "Остановить звук", noVoiceAlert: "Ваш браузер не поддерживает озвучку на этом языке. Пожалуйста, прочитайте текст выше." }
+        },
+        "ro-RO": {
+            dir: "ltr",
+            categories: { damp: "Umezeală, mucegai și condens", heating: "Încălzire, centrală termică și apă caldă", plumbing: "Instalații sanitare, scurgeri și canalizare", electrical: "Instalații electrice, iluminat și alarme", carpentry: "Uși, ferestre, încuietori și tâmplărie", structural: "Tencuială, acoperiș și zidărie", external: "Zone comune, garduri și exterior" },
+            vulnerabilities: { child: "Copil sub 5 ani", respiratory: "Afecțiune respiratorie", elderly: "Persoană în vârstă sau vulnerabilă" },
+            boilerGuide: { title: "Verificări opționale ale centralei", text: "Priviți doar manometrul. Dacă acul este sub 1 bar, presiunea este scăzută. Nu scoateți carcasa centralei. Urmați manualul și raportați problema.", listenBtn: "Ascultă ghidul", stopBtn: "Oprește sunetul", noVoiceAlert: "Browserul dvs. nu acceptă redarea audio pentru această limbă. Vă rugăm să citiți ghidul de mai sus." }
+        },
+        "pt-PT": {
+            dir: "ltr",
+            categories: { damp: "Humidade, bolor e condensação", heating: "Aquecimento, caldeira e água quente", plumbing: "Canalização, fugas e esgotos", electrical: "Eletricidade, iluminação e alarmes", carpentry: "Portas, janelas, fechaduras e carpintaria", structural: "Estuque, telhado e alvenaria", external: "Áreas comuns, vedações e exterior" },
+            vulnerabilities: { child: "Criança com menos de 5 anos", respiratory: "Doença respiratória", elderly: "Idoso ou pessoa vulnerável" },
+            boilerGuide: { title: "Verificações opcionais da caldeira", text: "Olhe apenas para o manómetro. Se o ponteiro estiver abaixo de 1 bar, a pressão está baixa. Não remova a tampa da caldeira. Siga o manual e reporte o problema.", listenBtn: "Ouvir guia", stopBtn: "Parar áudio", noVoiceAlert: "O seu navegador não suporta áudio neste idioma. Por favor, leia o guia acima." }
+        },
+        "hi-IN": {
+            dir: "ltr",
+            categories: { damp: "सीलीन, फफूंदी और संघनन", heating: "हीटिंग, बॉयलर और गर्म पानी", plumbing: "प्लंबिंग, रिसाव और जल निकासी", electrical: "बिजली, प्रकाश व्यवस्था और अलार्म", carpentry: "दरवाजे, खिड़कियां, ताले और बढ़ईगीरी", structural: "प्लास्टर, छत और ईंट का काम", external: "सामान्य क्षेत्र, बाड़ और बाहरी हिस्सा" },
+            vulnerabilities: { child: "5 वर्ष से कम उम्र का बच्चा", respiratory: "श्वसन संबंधी बीमारी", elderly: "बुजुर्ग या कमजोर व्यक्ति" },
+            boilerGuide: { title: "वैकल्पिक बॉयलर जांच", text: "केवल प्रेशर गेज को देखें। यदि सुई 1 बार से नीचे है, तो दबाव कम है। बॉयलर का आवरण न हटाएं। अपने मैनुअल का पालन करें और समस्या की रिपोर्ट करें।", listenBtn: "गाइड सुनें", stopBtn: "ऑडियो रोकें", noVoiceAlert: "आपका ब्राउज़र इस भाषा के लिए ऑडियो का समर्थन नहीं करता है। कृपया ऊपर दी गई गाइड पढ़ें।" }
+        },
+        "ar-SA": {
+            dir: "rtl",
+            categories: { damp: "الرطوبة والعفن والتكثف", heating: "التدفئة والغلاية والمياه الساخنة", plumbing: "السباكة والتسريبات والصرف الصحي", electrical: "الكهرباء والإضاءة وأجهزة الإنذار", carpentry: "الأبواب والنوافذ والأقفال والنجارة", structural: "اللياسة والسقف وأعمال البناء", external: "المناطق المشتركة والأسوار والأماكن الخارجية" },
+            vulnerabilities: { child: "طفل دون سن 5 سنوات", respiratory: "حالة تنفسية", elderly: "كبار السن أو الفئات الضعيفة" },
+            boilerGuide: { title: "فحوصات الغلاية الاختيارية", text: "انظر إلى مقياس الضغط فقط. إذا كان المؤشر أقل من 1 بار، فإن الضغط منخفض. لا تقم بإزالة غطاء الغلاية. اتبع الدليل وأبلغ المجلس عن المشكلة.", listenBtn: "الاستماع إلى الدليل", stopBtn: "إيقاف الصوت", noVoiceAlert: "متصفحك لا يدعم التشغيل الصوتي لهذه اللغة. يرجى قراءة الدليل أعلاه." }
+        }
+    };
     const supplementaryText = {
         en: {
             flowTitle: "Tenant report to council review",
@@ -1465,6 +1520,29 @@
     }
     function t(key) { return translations[language][key] || translations.en[key] || key; }
     function uiText(key) { return supplementaryText[language][key] || supplementaryText.en[key] || key; }
+    function getReportTranslation() {
+        const voiceLanguage = document.getElementById("voiceLanguage")
+            ? document.getElementById("voiceLanguage").value
+            : "en-GB";
+        return reportTranslations[voiceLanguage] || reportTranslations["en-GB"];
+    }
+    function syncReportLanguageTexts() {
+        const reportText = getReportTranslation();
+        document.querySelectorAll("[data-report-category]").forEach(element => {
+            const category = element.dataset.reportCategory;
+            if (reportText.categories[category]) element.textContent = reportText.categories[category];
+        });
+        document.querySelectorAll("[data-report-vulnerability]").forEach(element => {
+            const vulnerability = element.dataset.reportVulnerability;
+            if (reportText.vulnerabilities[vulnerability]) element.textContent = reportText.vulnerabilities[vulnerability];
+        });
+        document.getElementById("quickGuideTitle").textContent = reportText.boilerGuide.title;
+        document.getElementById("quickGuideIntro").textContent = reportText.boilerGuide.text;
+        document.getElementById("guideDialog").dir = reportText.dir;
+        document.getElementById("quickFixGuide").dir = reportText.dir;
+        document.getElementById("listenGuideButton").textContent =
+            guideSpeechActive ? reportText.boilerGuide.stopBtn : reportText.boilerGuide.listenBtn;
+    }
     function escapeHtml(value) {
         return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
@@ -1600,6 +1678,7 @@
         document.getElementById("languageToggle").setAttribute("aria-label", language === "en" ? "Switch language to Turkish" : "Dili İngilizceye değiştir");
         document.getElementById("photoPreview").alt = language === "en" ? "Selected photo preview" : "Seçilen fotoğraf önizlemesi";
         syncVoiceLabels();
+        syncReportLanguageTexts();
         updateRiskPreview();
         renderSubmissionConfirmation();
         renderReports();
@@ -1915,9 +1994,7 @@
             notice.textContent = "";
             return;
         }
-        notice.textContent = language === "tr"
-            ? `${getVoiceLanguageName(voiceLanguage)} dili için tarayıcı ses paketi yüklü değil; rehberi metin olarak görüntüleyebilirsiniz.`
-            : `Browser voice pack not installed for ${getVoiceLanguageName(voiceLanguage)} – showing text guide.`;
+        notice.textContent = (reportTranslations[voiceLanguage] || reportTranslations["en-GB"]).boilerGuide.noVoiceAlert;
         notice.hidden = false;
     }
     function stopGuideSpeech() {
@@ -1925,7 +2002,9 @@
         guideSpeechActive = false;
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         const button = document.getElementById("listenGuideButton");
-        if (button) button.textContent = t("listenGuide");
+        if (button) {
+            button.textContent = getReportTranslation().boilerGuide.listenBtn;
+        }
     }
     function closeQuickGuide() {
         stopGuideSpeech();
@@ -1997,7 +2076,7 @@
         const requestId = ++guideSpeechRequest;
         guideSpeechActive = true;
         const button = document.getElementById("listenGuideButton");
-        button.textContent = t("stopGuide");
+        button.textContent = getReportTranslation().boilerGuide.stopBtn;
         updateSpeechPackNotice(voiceLanguage, false);
         const steps = guide.steps[voiceLanguage];
         try {
@@ -2005,7 +2084,7 @@
             if (requestId !== guideSpeechRequest) return;
             if (!matchingVoice) {
                 guideSpeechActive = false;
-                button.textContent = t("listenGuide");
+                button.textContent = getReportTranslation().boilerGuide.listenBtn;
                 updateSpeechPackNotice(voiceLanguage, true);
                 return;
             }
@@ -2019,7 +2098,7 @@
                     if (requestId !== guideSpeechRequest) return;
                     if (event.error !== "canceled" && event.error !== "interrupted") {
                         guideSpeechActive = false;
-                        button.textContent = t("listenGuide");
+                        button.textContent = getReportTranslation().boilerGuide.listenBtn;
                         showNotice(t("speechPlaybackError"));
                     }
                 };
@@ -3163,6 +3242,11 @@
     document.getElementById("printAudit").addEventListener("click", () => window.print());
     document.getElementById("auditBackdrop").addEventListener("click", event => {
         if (event.target.id === "auditBackdrop") closeAudit();
+    });
+    document.getElementById("voiceLanguage").addEventListener("change", () => {
+        stopGuideSpeech();
+        syncReportLanguageTexts();
+        updateQuickFixGuide();
     });
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && document.getElementById("auditBackdrop").classList.contains("open")) closeAudit();
