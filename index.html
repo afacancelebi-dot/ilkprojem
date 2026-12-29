@@ -833,7 +833,7 @@
             voiceConsent: "I agree to browser speech recognition; audio may be processed by my browser/provider.",
             translationApiConsent: "Optional: If checked, the full speech transcript may be sent to MyMemory, an external translation service. Avoid saying personal details; unchecked uses only a local technical summary.",
             voiceConsentRequired: "Please confirm browser speech-processing consent before using the microphone.",
-            voiceListening: "Listening… speak now, then pause to finish.",
+            voiceListening: "Listening… continue speaking after pauses.",
             voiceUnsupported: "Speech recognition is unavailable in this browser. Use the sample input button instead.",
             voiceDenied: "Microphone access was denied. Allow microphone access or use the sample input button.",
             voiceCaptured: "Transcript captured. Review the English summary before submitting.",
@@ -1021,7 +1021,7 @@
             voiceConsent: "Tarayıcıdaki ses tanımayı kabul ediyorum; ses tarayıcım/sağlayıcım tarafından işlenebilir.",
             translationApiConsent: "İsteğe bağlı: İşaretlerseniz konuşma transkriptinin tamamı harici çeviri hizmeti MyMemory'ye gönderilebilir. Kişisel bilgileri söylemeyin; işaretlemezseniz yalnızca yerel teknik özet kullanılır.",
             voiceConsentRequired: "Mikrofonu kullanmadan önce tarayıcıda ses işleme onayını verin.",
-            voiceListening: "Dinleniyor… şimdi konuşun, bitirmek için kısa bir ara verin.",
+            voiceListening: "Dinleniyor… duraksadıktan sonra konuşmaya devam edin.",
             voiceUnsupported: "Bu tarayıcıda ses tanıma kullanılamıyor. Örnek giriş düğmesini kullanın.",
             voiceDenied: "Mikrofon izni verilmedi. Mikrofon izni verin veya örnek giriş düğmesini kullanın.",
             voiceCaptured: "Konuşma metne dönüştürüldü. Göndermeden önce İngilizce özeti kontrol edin.",
@@ -2111,6 +2111,8 @@
     }
     function startVoiceReport() {
         if (voiceRecognition) {
+            if (voiceRecognition.manualStop) return;
+            voiceRecognition.manualStop = true;
             voiceRecognition.stop();
             return;
         }
@@ -2127,23 +2129,44 @@
         const voiceLanguage = document.getElementById("voiceLanguage").value;
         const recognition = new SpeechRecognition();
         let recognitionFailed = false;
+        let committedTranscript = document.getElementById("originalTranscript").value.trim();
+        recognition.manualStop = false;
         voiceRecognition = recognition;
         recognition.lang = voiceLanguage;
-        recognition.continuous = false;
+        recognition.continuous = true;
         recognition.interimResults = true;
         recognition.onstart = () => {
             document.getElementById("voiceButton").textContent = t("voiceStopButton");
             document.getElementById("voiceStatus").textContent = t("voiceListening");
         };
         recognition.onresult = event => {
-            let transcript = "";
-            for (let index = 0; index < event.results.length; index += 1) {
-                transcript += event.results[index][0].transcript + " ";
+            let interimTranscript = "";
+            for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                const resultText = event.results[index][0].transcript.trim();
+                if (!resultText) continue;
+                if (event.results[index].isFinal) {
+                    committedTranscript = committedTranscript
+                        ? `${committedTranscript} ${resultText}`
+                        : resultText;
+                } else {
+                    interimTranscript += `${resultText} `;
+                }
             }
-            setVoiceTranscript(transcript, voiceLanguage, "voiceListening");
+            const liveTranscript = `${committedTranscript}${interimTranscript ? ` ${interimTranscript.trim()}` : ""}`.trim();
+            if (!liveTranscript) return;
+            const originalField = document.getElementById("originalTranscript");
+            originalField.value = liveTranscript;
+            originalField.dataset.language = voiceLanguage;
+            document.getElementById("voiceTranscriptPanel").classList.add("visible");
+            document.getElementById("description").value = translateVoiceTranscript(liveTranscript, voiceLanguage);
+            document.getElementById("voiceStatus").textContent = t("voiceListening");
+            syncVoiceLabels();
         };
         recognition.onerror = event => {
-            recognitionFailed = true;
+            const fatalErrors = ["not-allowed", "service-not-allowed", "network"];
+            recognitionFailed = fatalErrors.includes(event.error);
+            if (!recognitionFailed) return;
+            recognition.manualStop = true;
             document.getElementById("voiceButton").textContent = t("voiceButton");
             document.getElementById("voiceStatus").textContent =
                 event.error === "not-allowed" || event.error === "service-not-allowed"
@@ -2151,7 +2174,23 @@
                     : t("voiceError");
         };
         recognition.onend = () => {
-            if (voiceRecognition === recognition) voiceRecognition = null;
+            if (voiceRecognition !== recognition) return;
+            if (!recognition.manualStop && !recognitionFailed) {
+                window.setTimeout(() => {
+                    if (voiceRecognition !== recognition || recognition.manualStop || recognitionFailed) return;
+                    try {
+                        recognition.start();
+                    } catch (error) {
+                        voiceRecognition = null;
+                        recognition.manualStop = false;
+                        document.getElementById("voiceButton").textContent = t("voiceButton");
+                        document.getElementById("voiceStatus").textContent = t("voiceError");
+                    }
+                }, 150);
+                return;
+            }
+            voiceRecognition = null;
+            recognition.manualStop = false;
             document.getElementById("voiceButton").textContent = t("voiceButton");
             const transcript = document.getElementById("originalTranscript").value.trim();
             if (!recognitionFailed && transcript) {
