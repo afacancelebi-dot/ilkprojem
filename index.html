@@ -28,6 +28,12 @@
         body { margin: 0; color: var(--ink); background: var(--canvas); font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.5; }
         button, input, select, textarea { font: inherit; }
         button { cursor: pointer; }
+        button, select, .field-control, summary, [role="button"], [role="tab"] { min-height: 44px; }
+        :where(button, a, select, input, textarea, summary, [tabindex]):focus-visible {
+            outline: 3px solid #ffbf47;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 1px var(--navy);
+        }
         .shell { max-width: 1440px; margin: auto; padding: 22px 28px 40px; }
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 4px 0 20px; }
         .brand { display: flex; align-items: center; gap: 13px; min-width: 230px; }
@@ -67,7 +73,6 @@
         .heading-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
         .field-label { display: block; margin: 13px 0 6px; color: #29415b; font-size: .84rem; font-weight: 700; }
         .field-control { width: 100%; padding: 10px 11px; border: 1px solid #cbd6e0; border-radius: 7px; background: #fff; color: var(--ink); }
-        .field-control:focus, button:focus-visible { outline: 3px solid rgba(23,105,170,.25); outline-offset: 2px; border-color: var(--blue); }
         textarea.field-control { min-height: 98px; resize: vertical; }
         .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .language-choice { max-width: 440px; margin-bottom: 12px; }
@@ -90,6 +95,7 @@
         .field-hint, .disclaimer { color: var(--muted); font-size: .78rem; }
         .sensitivity-list { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; }
         .check-label { display: flex; align-items: flex-start; gap: 9px; margin: 0; color: #354c64; font-size: .84rem; font-weight: 550; }
+        .check-label { min-height: 44px; align-items: center; }
         .check-label input { width: 16px; height: 16px; flex: 0 0 16px; margin: 2px 0 0; accent-color: var(--blue); }
         .risk-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; padding: 13px; border: 1px solid #d5e5f1; border-radius: 8px; background: #f1f7fb; }
         .risk-preview strong { color: var(--navy); }
@@ -107,6 +113,7 @@
         .small-button:hover { background: #f3f7fa; }
         .queue-list { display: grid; gap: 11px; }
         .ticket { padding: 15px; border: 1px solid var(--line); border-left: 4px solid #8da1b4; border-radius: 8px; background: #fff; }
+        .ticket { min-height: 44px; }
         .ticket.high { border-left-color: var(--red); }
         .ticket.medium { border-left-color: #bd7a1c; }
         .ticket.low { border-left-color: #238567; }
@@ -118,6 +125,9 @@
         .score-badge.medium { background: #fff4df; color: #8a5007; }
         .ticket-category { margin: 9px 0 4px; color: #263f58; font-size: .86rem; font-weight: 750; }
         .ticket-desc { margin: 0; color: #52677d; font-size: .82rem; overflow-wrap: anywhere; }
+        .vulnerability-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+        .vulnerability-flags strong { color: #594117; font-size: .71rem; }
+        .vulnerability-chip { padding: 4px 7px; border-radius: 5px; background: #fff4df; color: #744b0d; font-size: .7rem; font-weight: 700; }
         .ticket-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .meta-chip { padding: 4px 7px; border-radius: 5px; background: #f0f4f7; color: #52677d; font-size: .71rem; font-weight: 650; }
         .meta-chip.timer { background: #fff4df; color: #8a5007; }
@@ -198,6 +208,25 @@
         .communication-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
         .communication-list li { padding: 8px 10px; border-left: 3px solid #aab8c6; border-radius: 6px; background: #f7f9fb; color: #52677d; font-size: .75rem; }
         .communication-list strong { color: var(--navy); }
+        .role-transition { margin: 0 0 16px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+        .role-transition ol { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .role-transition-step { display: flex; min-height: 44px; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); font-size: .82rem; }
+        .role-transition-step[aria-current="step"] { border-color: #b7d1e4; background: var(--blue-light); color: var(--navy); font-weight: 750; }
+        .role-transition-number { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 50%; background: #e9eef3; font-weight: 800; }
+        .role-transition-step[aria-current="step"] .role-transition-number { background: var(--blue); color: #fff; }
+        .role-transition-arrow { color: var(--muted); font-size: 1.2rem; }
+        .role-transition-note { margin: 7px 0 0; color: var(--muted); font-size: .73rem; }
+        .dashboard-charts { margin: 0 0 16px; }
+        .dashboard-charts-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+        .dashboard-charts-heading h2 { margin: 0; color: var(--navy); font-size: .98rem; }
+        .simulated-data-badge { flex: 0 0 auto; padding: 4px 8px; border: 1px solid #d8b66a; border-radius: 999px; background: #fff7df; color: #805711; font-size: .68rem; font-weight: 800; }
+        .dashboard-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .dashboard-chart { min-width: 0; margin: 0; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 3px 12px rgba(16,35,63,.035); }
+        .dashboard-chart figcaption { margin-bottom: 7px; color: var(--navy); font-size: .87rem; font-weight: 750; }
+        .dashboard-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .dashboard-chart-note { margin: 5px 0 0; color: var(--muted); font-size: .7rem; }
+        .notice.success { background: var(--green); }
+        .notice.error { background: #8c2828; }
         .notice { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: none; max-width: 370px; padding: 13px 16px; border-radius: 8px; background: #8c2828; color: #fff; box-shadow: var(--shadow); font-size: .86rem; }
         .notice.visible { display: block; }
         .modal-backdrop { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(11,26,44,.63); }
@@ -237,6 +266,8 @@
             .kpi-value { font-size: 1.4rem; }
             .field-grid, .voice-controls { grid-template-columns: 1fr; gap: 0; }
             .voice-controls { gap: 8px; }
+            .statutory-timeline-header { flex-direction: column; }
+            .policy-badge { flex: 0 1 auto; max-width: 100%; }
             .statutory-grid, .timeline-step-list { grid-template-columns: 1fr; }
             .workflow-toolbar, .workflow-fields { grid-template-columns: 1fr; }
             .workflow-fields .note-field { grid-column: auto; }
@@ -245,6 +276,10 @@
             .dashboard-savings .kpi-label { font-size: .66rem; }
             .dashboard-savings .kpi-value { font-size: 1.25rem; }
             .guide-actions { flex-direction: column; align-items: stretch; }
+            .role-transition { padding: 8px; }
+            .role-transition-step { gap: 5px; padding: 6px; font-size: .7rem; }
+            .dashboard-charts-heading { align-items: flex-start; flex-direction: column; }
+            .dashboard-chart-grid { grid-template-columns: 1fr; }
             .card { padding: 16px; }
             .ticket-actions { align-items: flex-start; flex-direction: column; }
             .certificate-fields { grid-template-columns: 1fr; gap: 7px; }
@@ -253,14 +288,59 @@
             .guide-dialog { width: calc(100% - 16px); max-height: 94vh; padding: 8px; }
             .quick-guide { padding: 13px; }
         }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+        .audit-document::before, .audit-document::after { display: none; }
+        @page { size: A4 portrait; margin: 9mm; }
         @media print {
-            body { background: #fff; }
+            html, body { width: 100%; min-height: 0; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body * { visibility: hidden !important; }
             #auditBackdrop, #auditBackdrop * { visibility: visible !important; }
-            #auditBackdrop { position: absolute; inset: 0; display: block !important; padding: 0; background: #fff; }
-            .audit-modal { width: 100%; max-height: none; overflow: visible; padding: 0; box-shadow: none; }
+            #auditBackdrop { position: absolute; inset: 0; display: block !important; padding: 0; background: #fff !important; }
+            .audit-modal { width: 100%; max-height: none; overflow: visible; padding: 0; background: #fff; box-shadow: none; }
             .modal-actions, .modal-close { display: none !important; }
-            .audit-document { border: 0; }
+            .audit-document {
+                position: relative;
+                overflow: visible;
+                padding: 7mm 4mm;
+                border: 0;
+                font-size: 8.5pt;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .audit-document::before, .audit-document::after {
+                position: fixed;
+                z-index: 2;
+                left: 0;
+                right: 0;
+                display: block;
+                color: #805711;
+                background: #fff;
+                font-size: 8pt;
+                font-weight: 800;
+                text-align: center;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .audit-document::before { top: 0; content: "Simulation Record – CBH Policy Configurable"; }
+            .audit-document::after { bottom: 0; content: "Simulation Record – CBH Policy Configurable"; }
+            .certificate-header { padding-bottom: 3mm; }
+            .certificate-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; margin: 3mm 0; }
+            .certificate-field { padding: 2mm; break-inside: avoid; }
+            .certificate-field span, .certificate-field strong { font-size: 7.5pt; }
+            .certificate-compliance { padding: 3mm; font-size: 8pt; }
+            .statutory-timeline { margin-top: 3mm; padding: 3mm; break-inside: avoid; }
+            .statutory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; margin-top: 2mm; }
+            .statutory-hazard { padding: 2mm; break-inside: avoid; }
+            .statutory-hazard strong, .statutory-hazard span, .statutory-note { font-size: 7pt; }
+            .certificate-photo { max-height: 38mm; break-inside: avoid; }
+            .certificate-note { margin-top: 2mm; font-size: 7pt; }
         }
     </style>
 </head>
@@ -291,6 +371,20 @@
         <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" data-view="tenant" data-i18n="tenantTab">Tenant View (Kiracı Ekranı)</button>
         <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
     </nav>
+
+    <section class="role-transition" aria-labelledby="roleTransitionHeading">
+        <h2 class="visually-hidden" id="roleTransitionHeading"></h2>
+        <ol id="roleTransitionSteps" aria-label="Tenant-to-council service flow">
+            <li class="role-transition-step" id="tenantRoleStep" aria-current="step">
+                <span class="role-transition-number" aria-hidden="true">1</span><strong id="tenantRoleLabel">Tenant report</strong>
+            </li>
+            <li class="role-transition-arrow" aria-hidden="true">→</li>
+            <li class="role-transition-step" id="councilRoleStep">
+                <span class="role-transition-number" aria-hidden="true">2</span><strong id="councilRoleLabel">Council review &amp; action</strong>
+            </li>
+        </ol>
+        <p class="role-transition-note" id="roleTransitionNote" role="status" aria-live="polite">Tenant reports appear in the local council case queue. Demo data only.</p>
+    </section>
 
     <section class="kpi-bar" aria-label="Dashboard summary" hidden>
         <article class="kpi-card">
@@ -366,7 +460,7 @@
                     <div>
                         <label class="field-label" for="area" data-i18n="areaLabel">Area / Neighbourhood</label>
                         <select class="field-control" id="area" required>
-                            <option>Greenstead</option><option>Monkwick</option><option>Shrub End</option><option>Highwoods</option><option>Town Centre</option>
+                            <option>Greenstead</option><option>Monkwick</option><option>Berechurch</option><option>Mile End</option><option>Shrub End</option><option>Highwoods</option>
                         </select>
                     </div>
                 </div>
@@ -442,6 +536,23 @@
             </div>
             <button class="small-button" id="exportButton" type="button" data-i18n="export">Export demo register</button>
         </div>
+        <section class="dashboard-charts" id="dashboardCharts" aria-labelledby="dashboardChartsHeading">
+            <div class="dashboard-charts-heading">
+                <h2 id="dashboardChartsHeading">Simulated case overview</h2>
+                <span class="simulated-data-badge" id="simulatedDataBadge">Simulated Council Data (Demo)</span>
+            </div>
+            <div class="dashboard-chart-grid">
+                <figure class="dashboard-chart">
+                    <figcaption id="riskChartCaption">Risk &amp; Priority Distribution</figcaption>
+                    <div id="riskDistributionChart"></div>
+                </figure>
+                <figure class="dashboard-chart">
+                    <figcaption id="categoryChartCaption">Case Categories Breakdown</figcaption>
+                    <div id="categoryBreakdownChart"></div>
+                </figure>
+            </div>
+            <p class="dashboard-chart-note" id="dashboardChartNote">All values are simulated and do not represent statutory hazard classifications.</p>
+        </section>
         <section class="dashboard-savings" aria-label="Self-help demo savings" data-i18n-aria-label="savingsCaption">
             <article class="kpi-card compliance">
                 <span class="kpi-label" data-i18n="preventedCallouts">Resident-reported resolutions (demo)</span>
@@ -489,7 +600,7 @@
                     <label class="field-label" for="filterArea" data-i18n="filterAreaLabel">Area</label>
                     <select class="field-control compact" id="filterArea">
                         <option value="all" data-i18n="filterAll">All</option>
-                        <option>Greenstead</option><option>Monkwick</option><option>Shrub End</option><option>Highwoods</option><option>Town Centre</option>
+                        <option>Greenstead</option><option>Monkwick</option><option>Berechurch</option><option>Mile End</option><option>Shrub End</option><option>Highwoods</option>
                     </select>
                 </div>
                 <div>
@@ -683,7 +794,7 @@
             score: "Risk score", status: "Case status", timerCompliance: "Statutory timer compliance confirmation",
             evidence: "Photo evidence", noPhoto: "No photo evidence attached to this demo case.",
             certificateDisclaimer: "Simulation record only. This certificate is not an official Ombudsman or CBH document and does not establish legal compliance.",
-            noCases: "No demo reports yet. Submit a report to create a case.", confirmReset: "Reset the demo and restore the three fictional Colchester sample cases?",
+            noCases: "No demo reports yet. Submit a report to create a case.", confirmReset: "Reset the demo and restore the six fictional Colchester sample cases?",
             imageTypeError: "Choose an image file to attach.", imageSizeError: "Image must be 10 MB or smaller.",
             imageError: "The image could not be processed. Please choose another image.",
             storageError: "Browser storage is unavailable or full. This change may not persist after refresh.",
@@ -813,7 +924,7 @@
             score: "Risk puanı", status: "Kayıt durumu", timerCompliance: "Yasal süre uyumluluk onayı",
             evidence: "Fotoğraf kanıtı", noPhoto: "Bu demo kaydına fotoğraf kanıtı eklenmemiş.",
             certificateDisclaimer: "Yalnızca simülasyon kaydıdır. Bu belge resmi Ombudsman veya CBH belgesi değildir ve yasal uyumluluğu kanıtlamaz.",
-            noCases: "Henüz demo bildirimi yok. Kayıt oluşturmak için bildirim gönderin.", confirmReset: "Demoyu sıfırlayıp Colchester'dan üç kurgusal örnek kaydı geri yükleyeyim mi?",
+            noCases: "Henüz demo bildirimi yok. Kayıt oluşturmak için bildirim gönderin.", confirmReset: "Demoyu sıfırlayıp Colchester'dan altı kurgusal örnek kaydı geri yükleyeyim mi?",
             imageTypeError: "Lütfen fotoğraf için bir görsel dosyası seçin.", imageSizeError: "Görsel en fazla 10 MB olmalıdır.",
             imageError: "Görsel işlenemedi. Lütfen başka bir görsel seçin.",
             storageError: "Tarayıcı depolaması kullanılamıyor veya dolu. Değişiklik yenilemeden sonra saklanmayabilir.",
@@ -843,6 +954,60 @@
             notRecorded: "Kaydedilmemiş"
         }
     };
+    const supplementaryText = {
+        en: {
+            flowTitle: "Tenant report to council review",
+            flowTenant: "Tenant report",
+            flowCouncil: "Council review & action",
+            flowTenantNote: "Tenant reports appear in the local council case queue. Demo data only.",
+            flowCouncilNote: "Council review uses the same local demo cases; no live service is connected.",
+            chartsHeading: "Simulated case overview",
+            simulatedData: "Simulated Council Data (Demo)",
+            riskDistribution: "Risk & Priority Distribution",
+            categoryBreakdown: "Case Categories Breakdown",
+            chartNote: "All values are simulated. Risk-score bands are not statutory hazard classifications.",
+            urgentBand: "Urgent (demo)",
+            significantBand: "Important (demo)",
+            routineBand: "Routine",
+            dampCategory: "Damp & Mould",
+            heatingCategory: "Heating",
+            plumbingCategory: "Plumbing",
+            electricalCategory: "Electrical",
+            otherCategory: "Other / Structural",
+            vulnerabilityFlag: "Vulnerability / Accessibility Flag",
+            childFlag: "Child under 5",
+            respiratoryFlag: "Respiratory condition",
+            olderMobilityFlag: "Older resident / reduced mobility",
+            statusSuccess: "Success",
+            statusError: "Error"
+        },
+        tr: {
+            flowTitle: "Kiracı bildiriminden belediye incelemesine",
+            flowTenant: "Kiracı bildirimi",
+            flowCouncil: "Belediye inceleme ve işlem",
+            flowTenantNote: "Kiracı bildirimleri yerel belediye vaka kuyruğunda görünür. Yalnızca demo verisi.",
+            flowCouncilNote: "Belediye incelemesi aynı yerel demo vakalarını kullanır; canlı hizmet bağlantısı yoktur.",
+            chartsHeading: "Simüle vaka özeti",
+            simulatedData: "Simüle Belediye Verisi (Demo)",
+            riskDistribution: "Risk ve Öncelik Dağılımı",
+            categoryBreakdown: "Vaka Kategorileri Dağılımı",
+            chartNote: "Tüm değerler simülasyondur. Risk puanı grupları yasal tehlike sınıflandırması değildir.",
+            urgentBand: "Acil (demo)",
+            significantBand: "Önemli (demo)",
+            routineBand: "Rutin",
+            dampCategory: "Rutubet ve Küf",
+            heatingCategory: "Isıtma",
+            plumbingCategory: "Sıhhi Tesisat",
+            electricalCategory: "Elektrik",
+            otherCategory: "Diğer / Yapısal",
+            vulnerabilityFlag: "Hassasiyet / Erişilebilirlik İşareti",
+            childFlag: "5 yaş altı çocuk",
+            respiratoryFlag: "Solunum rahatsızlığı",
+            olderMobilityFlag: "Yaşlı birey / hareket kısıtlılığı",
+            statusSuccess: "Başarılı",
+            statusError: "Hata"
+        }
+    };
     const categoryNames = {
         damp: { en: "Damp & Mould", tr: "Rutubet ve Küf" },
         leak: { en: "Water Leak", tr: "Su Kaçağı" },
@@ -852,7 +1017,7 @@
     };
     const categoryBase = { damp: 12, leak: 9, heating: 9, electrical: 12, structural: 8 };
     const vulnerabilityPoints = { child: 5, respiratory: 4, elderly: 3 };
-    const areas = ["Greenstead", "Monkwick", "Shrub End", "Highwoods", "Town Centre"];
+    const areas = ["Greenstead", "Monkwick", "Berechurch", "Mile End", "Shrub End", "Highwoods"];
     const teamForCategory = {
         damp: "teamDamp", leak: "teamPlumbing", heating: "teamHeating",
         electrical: "teamElectrical", structural: "teamStructural"
@@ -879,9 +1044,12 @@
         };
     }
     const seedCases = [
-        makeSample("CBH-2401", "damp", "Greenstead", "Black mould spreading across the bedroom wall; heating is not keeping the room warm.", ["child", "respiratory"], .2),
-        makeSample("CBH-2402", "leak", "Monkwick", "Water leaking below the bathroom pipework and marking the kitchen ceiling.", [], 0),
-        makeSample("CBH-2403", "heating", "Shrub End", "Heating and hot water have stopped working; an older resident lives at the property.", ["elderly"], 0)
+        makeSample("CBH-2401", "damp", "Greenstead", "Black mould is spreading across a bedroom wall; a child with asthma lives at the property.", ["child", "respiratory"], .2),
+        makeSample("CBH-2402", "leak", "Monkwick", "Water is leaking below the bathroom pipework and marking the kitchen ceiling; an older resident has reduced mobility.", ["elderly"], 1),
+        makeSample("CBH-2403", "heating", "Berechurch", "Heating and hot water have stopped working; a child under five lives at the property.", ["child"], 2),
+        makeSample("CBH-2404", "leak", "Mile End", "A slow drip is visible below the kitchen sink; no immediate safety concern has been reported.", [], 3),
+        makeSample("CBH-2405", "electrical", "Shrub End", "A socket has intermittently sparked in a room used by a young child; the resident has reported it for urgent review.", ["child"], 4),
+        makeSample("CBH-2406", "structural", "Highwoods", "A small hairline crack has appeared in hallway plaster; no change or immediate risk has been reported.", [], 5)
     ];
     let reports = [];
     let language = "en";
@@ -907,14 +1075,20 @@
         return id;
     }
     function t(key) { return translations[language][key] || translations.en[key] || key; }
+    function uiText(key) { return supplementaryText[language][key] || supplementaryText.en[key] || key; }
     function escapeHtml(value) {
         return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
         })[character]);
     }
-    function showNotice(message) {
+    function showNotice(message, type = "error") {
         const notice = document.getElementById("notice");
         notice.textContent = message;
+        notice.classList.toggle("success", type === "success");
+        notice.classList.toggle("error", type !== "success");
+        notice.setAttribute("role", type === "success" ? "status" : "alert");
+        notice.setAttribute("aria-live", type === "success" ? "polite" : "assertive");
+        notice.setAttribute("aria-label", uiText(type === "success" ? "statusSuccess" : "statusError"));
         notice.classList.add("visible");
         clearTimeout(noticeTimeout);
         noticeTimeout = setTimeout(() => notice.classList.remove("visible"), 5000);
@@ -925,9 +1099,10 @@
             if (!stored) return { reports: cloneSeedReports(), language: "en", preventedCallouts: 0 };
             const state = JSON.parse(stored);
             if (!state || !Array.isArray(state.reports)) throw new Error("Stored case data is invalid.");
+            const seedById = new Map(cloneSeedReports().map(report => [report.id, report]));
             const migratedReports = state.reports.map(report => {
                 const migrated = { ...report };
-                if (migrated.sampleRecord === undefined) migrated.sampleRecord = /^CBH-240[1-3]$/.test(migrated.id);
+                if (migrated.sampleRecord === undefined) migrated.sampleRecord = /^CBH-240[1-6]$/.test(migrated.id);
                 if (!Object.values(teamForCategory).includes(migrated.assignedTeam)) {
                     migrated.assignedTeam = teamForCategory[migrated.category] || "teamStructural";
                 }
@@ -942,8 +1117,30 @@
                         at: migrated.createdAt
                     }];
                 }
+                const seed = migrated.sampleRecord ? seedById.get(migrated.id) : null;
+                if (seed) {
+                    migrated.category = seed.category;
+                    migrated.area = seed.area;
+                    migrated.description = seed.description;
+                    migrated.vulnerabilities = [...seed.vulnerabilities];
+                    migrated.riskScore = seed.riskScore;
+                    migrated.assignedTeam = seed.assignedTeam;
+                    migrated.activityLog = migrated.activityLog.map(activity =>
+                        activity.actor === "system" && activity.noteKey === "routedNote"
+                            ? { ...activity, assignedTeam: seed.assignedTeam }
+                            : activity
+                    );
+                }
                 return migrated;
             });
+            const originalSeedIds = ["CBH-2401", "CBH-2402", "CBH-2403"];
+            const hasOriginalSeedSet = originalSeedIds.every(id =>
+                migratedReports.some(report => report.id === id && report.sampleRecord)
+            );
+            if (hasOriginalSeedSet) {
+                const existingIds = new Set(migratedReports.map(report => report.id));
+                migratedReports.push(...cloneSeedReports().filter(report => !existingIds.has(report.id)));
+            }
             const count = Number(state.preventedCallouts);
             return {
                 reports: migratedReports,
@@ -985,6 +1182,7 @@
         updateRiskPreview();
         renderReports();
         renderTenantCaseTimeline();
+        updateRoleFlow();
     }
     function setView(view) {
         const tenantView = view === "tenant";
@@ -995,6 +1193,25 @@
         document.querySelector(".kpi-bar").classList.toggle("dashboard-mode", !tenantView);
         document.getElementById("tenantTab").setAttribute("aria-selected", String(tenantView));
         document.getElementById("dashboardTab").setAttribute("aria-selected", String(!tenantView));
+        updateRoleFlow();
+    }
+    function updateRoleFlow() {
+        const tenantStep = document.getElementById("tenantRoleStep");
+        const councilStep = document.getElementById("councilRoleStep");
+        const councilActive = !document.getElementById("dashboardView").hidden;
+        if (councilActive) {
+            tenantStep.removeAttribute("aria-current");
+            councilStep.setAttribute("aria-current", "step");
+        } else {
+            tenantStep.setAttribute("aria-current", "step");
+            councilStep.removeAttribute("aria-current");
+        }
+        document.getElementById("roleTransitionHeading").textContent = uiText("flowTitle");
+        document.getElementById("roleTransitionSteps").setAttribute("aria-label", uiText("flowTitle"));
+        document.getElementById("tenantRoleLabel").textContent = uiText("flowTenant");
+        document.getElementById("councilRoleLabel").textContent = uiText("flowCouncil");
+        document.getElementById("roleTransitionNote").textContent =
+            uiText(councilActive ? "flowCouncilNote" : "flowTenantNote");
     }
     function selectedVulnerabilities() {
         return [...document.querySelectorAll('input[name="vulnerability"]:checked')].map(input => input.value);
@@ -1318,7 +1535,7 @@
         }
         closeQuickGuide();
         renderReports(false);
-        showNotice(t("selfHelpThanks"));
+        showNotice(t("selfHelpThanks"), "success");
     }
     function continueReportingAfterGuide() {
         closeQuickGuide();
@@ -1627,6 +1844,19 @@
                 <p class="original-transcript-text" hidden><strong>${escapeHtml(getVoiceLanguageName(report.voiceLanguage))} (${escapeHtml(report.voiceLanguage)})</strong><br>${escapeHtml(report.originalTranscript)}</p>
             </div>`
             : "";
+        const vulnerabilityLabels = {
+            child: uiText("childFlag"),
+            respiratory: uiText("respiratoryFlag"),
+            elderly: uiText("olderMobilityFlag")
+        };
+        const vulnerabilityBadges = Array.isArray(report.vulnerabilities)
+            ? report.vulnerabilities.filter(flag => vulnerabilityLabels[flag]).map(flag =>
+                `<span class="vulnerability-chip">${escapeHtml(vulnerabilityLabels[flag])}</span>`
+            ).join("")
+            : "";
+        const vulnerabilityMarkup = vulnerabilityBadges
+            ? `<div class="vulnerability-flags"><strong>${escapeHtml(uiText("vulnerabilityFlag"))}:</strong>${vulnerabilityBadges}</div>`
+            : "";
         const urgentChip = score >= 15
             ? `<span class="meta-chip timer high">${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)} · 7d ${escapeHtml(t("timerLabel").toLowerCase())}</span>`
             : "";
@@ -1673,6 +1903,7 @@
             </div>
             <div class="ticket-category">${escapeHtml(category)}</div>
             <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
+            ${vulnerabilityMarkup}
             ${voiceBadge}
             ${originalTranscript}
             <div class="ticket-meta">
@@ -1716,6 +1947,7 @@
                 ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets")).join("")
                 : `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
         });
+        renderCouncilDashboardCharts();
         renderTenantCaseTimeline();
         updateKpis();
         if (save) saveState();
@@ -1732,6 +1964,61 @@
         document.getElementById("savedBudgetValue").textContent = new Intl.NumberFormat("en-GB", {
             style: "currency", currency: "GBP", maximumFractionDigits: 0
         }).format(preventedCallouts * PREVENTED_CALLOUT_VALUE);
+    }
+    function buildDashboardBarChart(chartId, chartTitle, chartDescription, groups) {
+        const total = groups.reduce((sum, group) => sum + group.count, 0);
+        const width = 600;
+        const barStart = 185;
+        const barWidth = 300;
+        const rowHeight = 38;
+        const height = groups.length * rowHeight + 10;
+        const rows = groups.map((group, index) => {
+            const y = index * rowHeight + 7;
+            const ratio = total ? group.count / total : 0;
+            const filledWidth = Math.round(barWidth * ratio);
+            const percentage = Math.round(ratio * 100);
+            return `
+                <text x="8" y="${y + 17}" fill="#29415b" font-size="13">${escapeHtml(group.label)}</text>
+                <rect x="${barStart}" y="${y}" width="${barWidth}" height="21" rx="5" fill="#edf1f5"/>
+                <rect x="${barStart}" y="${y}" width="${filledWidth}" height="21" rx="5" fill="${group.color}"/>
+                <text x="${barStart + barWidth + 12}" y="${y + 16}" fill="#172b43" font-size="12" font-weight="700">${group.count} (${percentage}%)</text>`;
+        }).join("");
+        const description = groups.map(group => {
+            const percentage = total ? Math.round(group.count / total * 100) : 0;
+            return `${group.label}: ${group.count} (${percentage}%)`;
+        }).join(". ");
+        return `
+            <svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="${chartId}-title ${chartId}-description">
+                <title id="${chartId}-title">${escapeHtml(chartTitle)}</title>
+                <desc id="${chartId}-description">${escapeHtml(chartDescription)} ${escapeHtml(description)}</desc>
+                ${rows}
+            </svg>`;
+    }
+    function renderCouncilDashboardCharts() {
+        document.getElementById("dashboardChartsHeading").textContent = uiText("chartsHeading");
+        document.getElementById("simulatedDataBadge").textContent = uiText("simulatedData");
+        document.getElementById("riskChartCaption").textContent = uiText("riskDistribution");
+        document.getElementById("categoryChartCaption").textContent = uiText("categoryBreakdown");
+        document.getElementById("dashboardChartNote").textContent = uiText("chartNote");
+        const scoreFor = report => Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
+        const risks = [
+            { label:uiText("urgentBand"), color:"#bd3434", count:reports.filter(report => scoreFor(report) >= 15).length },
+            { label:uiText("significantBand"), color:"#bd7a1c", count:reports.filter(report => scoreFor(report) >= 10 && scoreFor(report) < 15).length },
+            { label:uiText("routineBand"), color:"#238567", count:reports.filter(report => scoreFor(report) < 10).length }
+        ];
+        const categories = [
+            { label:uiText("dampCategory"), color:"#1769aa", count:reports.filter(report => report.category === "damp").length },
+            { label:uiText("heatingCategory"), color:"#0f766e", count:reports.filter(report => report.category === "heating").length },
+            { label:uiText("plumbingCategory"), color:"#577da5", count:reports.filter(report => report.category === "leak").length },
+            { label:uiText("electricalCategory"), color:"#be7a1c", count:reports.filter(report => report.category === "electrical").length },
+            { label:uiText("otherCategory"), color:"#66788c", count:reports.filter(report => !["damp", "heating", "leak", "electrical"].includes(report.category)).length }
+        ];
+        document.getElementById("riskDistributionChart").innerHTML = buildDashboardBarChart(
+            "riskDistributionSvg", uiText("riskDistribution"), uiText("chartNote"), risks
+        );
+        document.getElementById("categoryBreakdownChart").innerHTML = buildDashboardBarChart(
+            "categoryBreakdownSvg", uiText("categoryBreakdown"), uiText("chartNote"), categories
+        );
     }
     function openAudit(reportId) {
         const report = reports.find(item => item.id === reportId);
@@ -1903,7 +2190,7 @@
             if (!Array.isArray(report.activityLog)) report.activityLog = [];
             report.activityLog.push({ status, assignedTeam: team, actor, note, at: Date.now() });
             renderReports();
-            showNotice(t("workflowUpdated"));
+            showNotice(t("workflowUpdated"), "success");
         }
     }
 
@@ -2032,7 +2319,7 @@
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
         updateRiskPreview();
-        showNotice(t("addSuccess"));
+        showNotice(t("addSuccess"), "success");
     });
     document.getElementById("tenantTickets").addEventListener("click", handleQueueClick);
     document.getElementById("dashboardTickets").addEventListener("click", handleQueueClick);
