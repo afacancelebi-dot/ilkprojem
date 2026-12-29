@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicGuard role-based email signatures</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #0B1F3A; background: #F8FAFC; }
+    * { box-sizing: border-box; }
+    body { max-width: 900px; margin: 0 auto; padding: 28px 18px 48px; }
+    h1, h2 { color: #0B1F3A; }
+    h1 { font-size: 1.7rem; }
+    h2 { margin-top: 32px; font-size: 1.15rem; }
+    .intro, .legal { color: #46576b; line-height: 1.55; }
+    .signature { width: 100%; max-width: 680px; padding: 18px; border: 1px solid #dce5ed; border-left: 5px solid #0E7C54; background: #fff; }
+    .signature table { border-collapse: collapse; width: 100%; }
+    .signature td { vertical-align: middle; }
+    .photo { width: 72px; height: 72px; border: 1px dashed #0E7C54; background: #ECFDF5; color: #0B1F3A; text-align: center; vertical-align: middle !important; font-size: 12px; }
+    .details { padding-left: 16px; }
+    .name { color: #0B1F3A; font-size: 17px; font-weight: 700; }
+    .title { margin-top: 4px; color: #16325C; font-size: 13px; font-weight: 700; }
+    .contact { margin-top: 9px; color: #46576b; font-size: 12px; line-height: 1.65; }
+    a { color: #0E7C54; text-decoration: none; }
+    .logo { display: block; width: 205px; max-width: 100%; height: auto; margin: 15px 0 0; }
+    .legal { max-width: 680px; margin-top: 9px; font-size: 11px; }
+    .editable { outline: 1px dashed #9aa8b6; outline-offset: 3px; }
+    @media (max-width: 520px) { body { padding: 18px 12px 32px; } .signature { padding: 12px; } .details { padding-left: 11px; } .photo { width: 64px; height: 64px; font-size: 10px; } }
+    @media print { body { max-width: none; padding: 0; background: #fff; } h1, .intro { display: none; } h2 { break-after: avoid; } .signature { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <h1>CivicGuard email signatures</h1>
+  <p class="intro">Copy a signature into your email client, then replace the editable name and photo placeholders only with authorised details. The legal entity and registration details must be confirmed before external use.</p>
+
+  <h2>Managing Director / Executive Lead</h2>
+  <div class="signature" aria-label="Managing Director email signature">
+    <table role="presentation">
+      <tr>
+        <td class="photo editable" contenteditable="true" aria-label="Editable photo placeholder">[Photo Placeholder — 72x72px]</td>
+        <td class="details">
+          <div class="name editable" contenteditable="true">[Managing Director Name]</div>
+          <div class="title">Managing Director | CivicGuard Housing Compliance</div>
+          <div class="contact"><a href="mailto:director@civicguard.co.uk">director@civicguard.co.uk</a><br><a href="https://civicguard.co.uk">civicguard.co.uk</a><br>Colchester, Essex, United Kingdom</div>
+        </td>
+      </tr>
+    </table>
+    <img class="logo" src="/public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
+  </div>
+  <p class="legal">Confidentiality: This email and any attachments are intended for the named recipient and may contain confidential information. If received in error, please notify the sender and delete it. Do not copy or disclose it. CivicGuard is a brand; insert the correct contracting entity’s full registered name, registered office and company number here before use, as applicable under the Companies Act 2006. Personal data must be handled in accordance with applicable data-protection law.</p>
+
+  <h2>Head of Sales &amp; Council Partnerships</h2>
+  <div class="signature" aria-label="Head of Sales and Partnerships email signature">
+    <table role="presentation">
+      <tr>
+        <td class="photo editable" contenteditable="true" aria-label="Editable photo placeholder">[Photo Placeholder — 72x72px]</td>
+        <td class="details">
+          <div class="name editable" contenteditable="true">[Sales &amp; Partnerships Lead Name]</div>
+          <div class="title">Head of Sales &amp; Council Partnerships | CivicGuard Housing Compliance</div>
+          <div class="contact"><a href="mailto:partnerships@civicguard.co.uk">partnerships@civicguard.co.uk</a><br><a href="https://civicguard.co.uk">civicguard.co.uk</a><br>Colchester, Essex, United Kingdom</div>
+        </td>
+      </tr>
+    </table>
+    <img class="logo" src="/public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
+  </div>
+  <p class="legal">Confidentiality: This email and any attachments are intended for the named recipient and may contain confidential information. If received in error, please notify the sender and delete it. Do not copy or disclose it. CivicGuard is a brand; insert the correct contracting entity’s full registered name, registered office and company number here before use, as applicable under the Companies Act 2006. Personal data must be handled in accordance with applicable data-protection law.</p>
+</body>
+</html>

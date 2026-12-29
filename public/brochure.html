@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Executive overview of the CivicGuard browser-only housing compliance demonstration.">
+  <meta name="theme-color" content="#0B1F3A">
+  <link rel="icon" type="image/svg+xml" href="/public/civicguard-icon.svg">
+  <title>CivicGuard Executive Brochure | Housing Compliance</title>
+  <style>
+    :root { color-scheme: light; --navy: #0B1F3A; --navy2: #16325C; --green: #0E7C54; --mint: #ECFDF5; --slate: #F8FAFC; --line: #dce5ed; --ink: #1c3048; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9eef3; color: var(--ink); line-height: 1.5; }
+    .toolbar { display: flex; justify-content: center; gap: 12px; padding: 14px; }
+    .toolbar a, .toolbar button { display: inline-block; padding: 10px 15px; border: 1px solid var(--navy); border-radius: 6px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .toolbar a { background: #fff; color: var(--navy); }
+    .page { width: 210mm; min-height: 297mm; margin: 0 auto 24px; padding: 17mm; background: #fff; box-shadow: 0 12px 35px rgba(11,31,58,.15); }
+    .hero { display: grid; grid-template-columns: 1fr 140px; gap: 20px; align-items: center; padding: 0 0 18px; border-bottom: 4px solid var(--green); }
+    .logo { display: block; width: 280px; max-width: 100%; height: auto; }
+    .eyebrow { margin: 19px 0 4px; color: var(--green); font-size: 10pt; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    h1, h2, h3 { font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif; color: var(--navy); }
+    h1 { margin: 0; font-size: 27pt; line-height: 1.12; }
+    .tagline { margin: 9px 0 0; color: var(--green); font-size: 15pt; font-weight: 800; }
+    .value { margin: 8px 0 0; color: #43566b; font-size: 10pt; }
+    .shield { width: 115px; height: auto; justify-self: end; }
+    .demo-banner { margin: 16px 0; padding: 10px 12px; border: 1px solid #b6d8c8; border-radius: 6px; background: var(--mint); color: #124e38; font-size: 9pt; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0 18px; }
+    .metric { padding: 12px; border: 1px solid var(--line); border-top: 3px solid var(--green); border-radius: 6px; background: var(--slate); }
+    .metric strong { display: block; color: var(--navy); font-size: 21pt; }
+    .metric span { display: block; color: #53677d; font-size: 8pt; }
+    h2 { margin: 17px 0 8px; font-size: 14pt; }
+    .workflow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .step { padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+    .step-number { display: inline-grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; }
+    .step h3 { margin: 7px 0 4px; font-size: 10pt; }
+    .step p { margin: 0; color: #52677d; font-size: 8pt; }
+    .areas { margin: 8px 0 0; padding: 9px 12px; border-left: 3px solid var(--green); background: var(--slate); font-size: 8.5pt; }
+    .badges { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .badge { padding: 10px; border: 1px solid #b6d8c8; border-radius: 6px; background: var(--mint); font-size: 8pt; }
+    .badge strong { display: block; color: var(--navy); }
+    .leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .leader { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; padding: 11px; border: 1px solid var(--line); border-radius: 6px; }
+    .photo { display: grid; width: 62px; height: 62px; place-items: center; border: 1px dashed var(--green); background: var(--mint); color: var(--navy); font-size: 7pt; text-align: center; }
+    .leader h3 { margin: 0; font-size: 9pt; }
+    .leader p { margin: 3px 0; color: #52677d; font-size: 7pt; overflow-wrap: anywhere; }
+    .footer { margin-top: 15px; padding-top: 9px; border-top: 1px solid var(--line); color: #52677d; font-size: 7pt; }
+    .footer strong { color: var(--navy); }
+    @media (max-width: 760px) {
+      .page { width: calc(100% - 20px); min-height: auto; padding: 24px; }
+      .hero { grid-template-columns: 1fr 75px; }
+      .shield { width: 65px; }
+      h1 { font-size: 22pt; }
+    }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .toolbar { display: none; }
+      .page { width: 210mm; min-height: 297mm; margin: 0; padding: 15mm; box-shadow: none; }
+      .metric, .step, .badge, .leader { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="toolbar" aria-label="Brochure actions">
+    <a href="/">Back to CivicGuard demo</a>
+    <button type="button" onclick="window.print()">Download Executive PDF Brochure</button>
+  </nav>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <img class="logo" src="/public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
+        <p class="eyebrow">Executive overview · UK social housing</p>
+        <h1>Protecting Tenants.<br>Shielding Councils.</h1>
+        <p class="value">Awaab’s Law Compliance &amp; Disrepair Risk Prevention for UK Social Housing.</p>
+      </div>
+      <img class="shield" src="/public/civicguard-icon.svg" alt="">
+    </header>
+    <p class="demo-banner">Browser-only prototype. Not connected to CBH or any council. Sample reports, timers and workflows are fictional illustrations, not legal advice or compliance determinations.</p>
+
+    <section aria-labelledby="demoMetricsTitle">
+      <h2 id="demoMetricsTitle">Demonstration scope</h2>
+      <div class="metrics">
+        <div class="metric"><strong>6</strong><span>Fictional Colchester area labels in the demo</span></div>
+        <div class="metric"><strong>9</strong><span>Selectable reporting languages in the interface</span></div>
+        <div class="metric"><strong>3</strong><span>Tenant, council and field demo views</span></div>
+      </div>
+      <p class="areas"><strong>Illustrative area labels:</strong> Greenstead · Monkwick · Berechurch · Mile End · Shrub End · Highwoods</p>
+    </section>
+
+    <section aria-labelledby="workflowTitle">
+      <h2 id="workflowTitle">A simple three-step workflow</h2>
+      <div class="workflow">
+        <article class="step"><span class="step-number">1</span><h3>Tenant report</h3><p>Explore a fictional repair report form and optional browser voice input.</p></article>
+        <article class="step"><span class="step-number">2</span><h3>Council review</h3><p>Review illustrative priority, case history and configurable timer scenarios.</p></article>
+        <article class="step"><span class="step-number">3</span><h3>Field update</h3><p>View a sample assignment and record a demo-only progress update.</p></article>
+      </div>
+    </section>
+
+    <section aria-labelledby="assuranceTitle">
+      <h2 id="assuranceTitle">Governance and integration checkpoints</h2>
+      <div class="badges">
+        <div class="badge"><strong>UK GDPR / Data Protection Act 2018</strong>Production hosting, controller/processor roles, lawful basis, retention and supplier arrangements require confirmation before live use.</div>
+        <div class="badge"><strong>HACT / JSON</strong>Local JSON preview only. No live HACT connection or independently verified conformance.</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="leadershipTitle">
+      <h2 id="leadershipTitle">Leadership &amp; contact</h2>
+      <div class="leaders">
+        <article class="leader">
+          <div class="photo">[Photo<br>Placeholder]</div>
+          <div><h3>[Managing Director Name]</h3><p>Managing Director / Executive Lead</p><p><a href="mailto:director@civicguard.co.uk">director@civicguard.co.uk</a></p></div>
+        </article>
+        <article class="leader">
+          <div class="photo">[Photo<br>Placeholder]</div>
+          <div><h3>[Sales &amp; Partnerships Lead Name]</h3><p>Head of Sales &amp; Council Partnerships</p><p><a href="mailto:partnerships@civicguard.co.uk">partnerships@civicguard.co.uk</a></p></div>
+        </article>
+      </div>
+    </section>
+    <footer class="footer">
+      <strong>CivicGuard Housing Compliance</strong> · <a href="https://civicguard.co.uk">civicguard.co.uk</a> · Colchester, Essex, United Kingdom<br>
+      Contracting legal entity / company number: [Confirm before publication] · ICO registration: [Confirm status] · Cyber Essentials: [Status to verify] · HACT alignment: [Not verified]<br>
+      Demo only; not connected to CBH, and not a statutory compliance assessment. Do not enter real resident information. The proposed UK data-residency statement must not be used until hosting and suppliers are verified.
+    </footer>
+  </main>
+</body>
+</html>

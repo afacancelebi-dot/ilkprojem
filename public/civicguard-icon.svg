@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="iconTitle">
+  <title id="iconTitle">CivicGuard protective housing shield</title>
+  <defs>
+    <clipPath id="shieldClip">
+      <path d="M64 7 115 25v38c0 29-19 48-51 59C32 111 13 92 13 63V25L64 7Z"/>
+    </clipPath>
+  </defs>
+  <path d="M64 7 115 25v38c0 29-19 48-51 59C32 111 13 92 13 63V25L64 7Z" fill="#0B1F3A"/>
+  <path d="M64 7h1l50 18v38c0 29-19 48-51 59V7Z" fill="#0E7C54" clip-path="url(#shieldClip)"/>
+  <path d="m29 59 35-27 35 27v34H29V59Z" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M52 93V70h25v23" fill="#0B1F3A"/>
+  <path d="M39 63h13v12H39zM66 63h13v12H66zM39 79h13v12H39zM66 79h13v12H66z" fill="#0E7C54"/>
+  <path d="m81 88 9 9 20-24" fill="none" stroke="#ECFDF5" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+</svg>

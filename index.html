@@ -3,30 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Awaab's Law & Housing Compliance | CBH Pilot Demo</title>
-    <meta name="description" content="A browser-only pilot demonstration of housing repair risk triage and Awaab's Law timer visibility for Colchester Borough Homes.">
-    <meta name="theme-color" content="#10233f">
+    <title>CivicGuard Housing Compliance | Protecting Tenants. Shielding Councils.</title>
+    <meta name="description" content="A browser-only CivicGuard housing compliance demonstration for UK social housing teams. Illustrative only; not connected to Colchester Borough Homes.">
+    <meta name="theme-color" content="#0B1F3A">
+    <link rel="canonical" href="https://civicguard.co.uk/">
+    <link rel="icon" type="image/svg+xml" href="/public/civicguard-icon.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CivicGuard Housing Compliance">
+    <meta property="og:title" content="CivicGuard | Protecting Tenants. Shielding Councils.">
+    <meta property="og:description" content="A browser-only housing compliance demonstration for UK social housing teams.">
+    <meta property="og:url" content="https://civicguard.co.uk/">
+    <meta property="og:image" content="https://civicguard.co.uk/public/civicguard-logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             font-size: 18px;
             color-scheme: light;
-            --navy: #10233f;
-            --navy-soft: #1d3658;
-            --blue: #1769aa;
-            --blue-light: #eaf3fb;
+            --navy: #0B1F3A;
+            --navy-soft: #16325C;
+            --secondary-navy: #16325C;
+            --blue: #0E7C54;
+            --blue-light: #ECFDF5;
             --ink: #172b43;
             --muted: #66788c;
             --line: #dce5ed;
-            --surface: #fff;
-            --canvas: #f3f6f9;
-            --green: #147d58;
+            --surface: #FFFFFF;
+            --canvas: #F8FAFC;
+            --green: #0E7C54;
+            --mint: #ECFDF5;
             --red: #bd3434;
             --amber: #a45b08;
             --shadow: 0 8px 26px rgba(16, 35, 63, .07);
         }
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        body { margin: 0; color: var(--ink); background: var(--canvas); font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.5; }
+        body { margin: 0; color: var(--ink); background: var(--canvas); font-family: "Inter", "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.5; }
+        h1, h2, h3, .brand-name { font-family: "Plus Jakarta Sans", "Inter", "Segoe UI", sans-serif; }
         button, input, select, textarea { font: inherit; }
         button { cursor: pointer; }
         button, select, .field-control, summary, [role="button"], [role="tab"] { min-height: 44px; }
@@ -38,17 +52,19 @@
         .shell { max-width: 1440px; margin: auto; padding: 22px 28px 40px; }
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 4px 0 20px; }
         .brand { display: flex; align-items: center; gap: 13px; min-width: 230px; }
-        .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: var(--navy); font-size: 21px; }
+        .brand-logo { display: block; width: min(230px, 30vw); height: auto; }
         .brand-name { font-size: 1.14rem; font-weight: 750; letter-spacing: -.02em; }
         .brand-subtitle { color: var(--muted); font-size: .79rem; }
+        .brand-tagline { margin: 2px 0 0; color: var(--navy-soft); font-size: .75rem; font-weight: 700; }
+        .brand-value-line { max-width: 430px; margin: 4px 0 0; color: var(--muted); font-size: .67rem; line-height: 1.35; }
         .top-actions { display: flex; align-items: center; gap: 9px; }
         .utility-button { width: auto; margin: 0; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 8px; padding: 9px 13px; font-size: .85rem; font-weight: 700; }
         .utility-button:hover { background: #f5f8fb; }
         .language-button { display: flex; align-items: center; gap: 8px; }
         .language-current { border-radius: 4px; background: var(--blue-light); color: var(--blue); padding: 2px 6px; font-size: .7rem; }
         .reset-button { border-color: #e6caca; color: #963333; }
-        .pilot-banner { display: flex; align-items: center; gap: 11px; margin: 0 0 18px; padding: 13px 16px; border: 1px solid #cfe0ee; border-radius: 9px; background: #edf5fb; color: #244764; font-size: .91rem; }
-        .pilot-banner .dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #238567; box-shadow: 0 0 0 4px #d8eee5; }
+        .pilot-banner { display: flex; align-items: center; gap: 11px; margin: 0 0 18px; padding: 13px 16px; border: 1px solid #b6d8c8; border-radius: 9px; background: #ECFDF5; color: #164c38; font-size: .91rem; }
+        .pilot-banner .dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #0E7C54; box-shadow: 0 0 0 4px #d1fae5; }
         .pilot-banner strong { color: var(--navy); }
         .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
         .tab-button { width: auto; margin: 0 0 -1px; padding: 11px 17px; color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; font-size: .91rem; font-weight: 700; }
@@ -80,20 +96,20 @@
         .language-choice .field-label { margin-top: 0; }
         .voice-controls { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 8px; margin-top: 13px; }
         .voice-controls .field-label { margin-top: 0; }
-        .voice-button { background: #0f766e; color: #fff; border-color: #0f766e; }
-        .voice-button:hover { background: #115e59; }
-        .voice-demo-button { background: #eff6fb; color: #174e78; border-color: #cbdcea; }
+        .voice-button { background: #0E7C54; color: #fff; border-color: #0E7C54; }
+        .voice-button:hover { background: #0B6041; }
+        .voice-demo-button { background: #ECFDF5; color: #16325C; border-color: #b6d8c8; }
         .voice-status { min-height: 1.25em; margin: 8px 0 0; color: var(--muted); font-size: .78rem; }
         .voice-transcript-panel { display: none; margin-top: 9px; padding: 11px; border: 1px solid #d5e5f1; border-radius: 8px; background: #f7fafc; }
         .voice-transcript-panel.visible { display: block; }
         .voice-transcript-panel .field-label { margin-top: 0; }
         .voice-transcript-panel textarea { min-height: 66px; margin-bottom: 10px; font-size: .84rem; }
-        .voice-badge { display: inline-flex; align-items: center; margin: 6px 6px 0 0; padding: 4px 8px; border-radius: 999px; background: #e8f2f8; color: #174e78; font-size: .72rem; font-weight: 750; }
+        .voice-badge { display: inline-flex; align-items: center; margin: 6px 6px 0 0; padding: 4px 8px; border-radius: 999px; background: #ECFDF5; color: #16325C; font-size: .72rem; font-weight: 750; }
         .case-speech-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
-        .listen-english-button { border-color: #b7d1e4; background: #edf5fb; color: #174e78; }
+        .listen-english-button { border-color: #b6d8c8; background: #ECFDF5; color: #16325C; }
         .case-speech-status { min-height: 1.2em; color: var(--muted); font-size: .72rem; }
         .original-transcript { margin-top: 8px; color: #52677d; font-size: .78rem; }
-        .original-transcript .original-toggle { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #1769aa; font-size: .78rem; text-decoration: underline; }
+        .original-transcript .original-toggle { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #0E7C54; font-size: .78rem; text-decoration: underline; }
         .original-transcript .original-toggle:hover { background: transparent; color: #0f4e82; }
         .original-transcript p { margin: 6px 0 0; padding: 8px; border-radius: 6px; background: #f2f6f9; overflow-wrap: anywhere; }
         .field-hint, .disclaimer { color: var(--muted); font-size: .78rem; }
@@ -120,7 +136,7 @@
         .ticket { min-height: 44px; }
         .ticket.high { border-left-color: var(--red); }
         .ticket.medium { border-left-color: #bd7a1c; }
-        .ticket.low { border-left-color: #238567; }
+        .ticket.low { border-left-color: #0E7C54; }
         .ticket-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .ticket-ref { color: var(--navy); font-size: .93rem; font-weight: 800; }
         .ticket-location { margin-top: 2px; color: var(--muted); font-size: .76rem; }
@@ -128,7 +144,7 @@
         .score-badge.high { background: #ffebeb; color: #a12525; }
         .score-badge.medium { background: #fff4df; color: #8a5007; }
         .ticket-category { margin: 9px 0 4px; color: #263f58; font-size: .86rem; font-weight: 750; }
-        .work-code-badge { display: inline-block; margin-right: 6px; padding: 2px 6px; border-radius: 5px; background: #eaf3fb; color: #174e78; font-size: .72rem; font-weight: 800; letter-spacing: .02em; vertical-align: 1px; }
+        .work-code-badge { display: inline-block; margin-right: 6px; padding: 2px 6px; border-radius: 5px; background: #ECFDF5; color: #16325C; font-size: .72rem; font-weight: 800; letter-spacing: .02em; vertical-align: 1px; }
         .job-instruction { margin-top: 10px; padding: 9px 11px; border-left: 3px solid var(--blue); border-radius: 5px; background: #f2f7fb; color: #29415b; font-size: .78rem; }
         .job-instruction strong { display: block; margin-bottom: 3px; color: var(--navy); }
         .job-instruction p { margin: 0; }
@@ -151,10 +167,10 @@
         .active-repair-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 14px 0 0; padding: 0; list-style: none; }
         .active-repair-step { position: relative; display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 6px; color: #52677d; font-size: .72rem; font-weight: 650; text-align: center; }
         .active-repair-step:not(:last-child)::after { position: absolute; z-index: 0; top: 10px; left: calc(50% + 12px); width: calc(100% - 24px); height: 2px; background: #d2dbe4; content: ""; }
-        .active-repair-step.complete:not(:last-child)::after { background: #238567; }
+        .active-repair-step.complete:not(:last-child)::after { background: #0E7C54; }
         .active-repair-marker { position: relative; z-index: 1; display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid #aab8c6; border-radius: 50%; background: #fff; color: #52677d; font-size: .7rem; }
-        .active-repair-step.complete .active-repair-marker { border-color: #238567; background: #238567; color: #fff; }
-        .active-repair-step.current .active-repair-marker { border-color: #1769aa; color: #1769aa; box-shadow: 0 0 0 3px #dcecf7; }
+        .active-repair-step.complete .active-repair-marker { border-color: #0E7C54; background: #0E7C54; color: #fff; }
+        .active-repair-step.current .active-repair-marker { border-color: #0E7C54; color: #0E7C54; box-shadow: 0 0 0 3px #d1fae5; }
         #tenantView #riskPreview,
         #tenantView #highRiskLabel,
         #tenantView #riskScoreHint,
@@ -163,7 +179,7 @@
         .integration-preview { margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
         .integration-preview summary { color: var(--navy); cursor: pointer; font-size: .82rem; font-weight: 750; }
         .integration-preview p { margin: 8px 0; color: var(--muted); font-size: .75rem; }
-        .integration-preview pre { max-height: 360px; overflow: auto; margin: 0; padding: 12px; border-radius: 6px; background: #10233f; color: #edf5fb; font: .72rem/1.5 Consolas, "Courier New", monospace; white-space: pre; }
+        .integration-preview pre { max-height: 360px; overflow: auto; margin: 0; padding: 12px; border-radius: 6px; background: #0B1F3A; color: #edf5fb; font: .72rem/1.5 Consolas, "Courier New", monospace; white-space: pre; }
         .ticket-desc { margin: 0; color: #52677d; font-size: .82rem; overflow-wrap: anywhere; }
         .vulnerability-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
         .vulnerability-flags strong { color: #594117; font-size: .71rem; }
@@ -174,7 +190,7 @@
         .meta-chip.timer.high { background: #ffebeb; color: #a12525; }
         .ticket-photo { display: block; width: 100%; max-height: 210px; margin-top: 11px; border-radius: 7px; background: #f3f6f9; object-fit: contain; }
         .ticket-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
-        .ticket-actions .audit-button { border-color: #cbdcea; background: #eff6fb; color: #174e78; }
+        .ticket-actions .audit-button { border-color: #b6d8c8; background: #ECFDF5; color: #16325C; }
         .status-chip { color: var(--green); font-size: .73rem; font-weight: 750; }
         .workflow-toolbar, .dashboard-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 13px; }
         .workflow-toolbar { grid-template-columns: minmax(220px, 1fr) 2fr; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
@@ -192,7 +208,7 @@
         .demo-disclaimer { margin: 0; color: #72591e; font-size: .73rem; line-height: 1.4; }
         .guide-launch { margin: 12px 0; }
         .guide-launch[hidden] { display: none; }
-        .guide-launch-button { border-color: #b7d1e4; background: #edf5fb; color: #174e78; }
+        .guide-launch-button { border-color: #b6d8c8; background: #ECFDF5; color: #16325C; }
         .guide-dialog { width: min(820px, calc(100% - 24px)); max-width: 820px; max-height: 92vh; overflow: auto; padding: 14px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.25); }
         .guide-dialog::backdrop { background: rgba(11,26,44,.68); }
         .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -225,6 +241,13 @@
         .dashboard-intro h2 { margin: 0; color: var(--navy); font-size: 1.18rem; }
         .dashboard-intro p { margin: 4px 0 0; color: var(--muted); font-size: .82rem; }
         .disclaimer { margin: 18px 0 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; line-height: 1.5; }
+        .corporate-footer { margin-top: 16px; padding: 20px; border: 1px solid #d5dee8; border-radius: 10px; background: #fff; font-size: .76rem; }
+        .corporate-footer h2 { margin: 0 0 10px; color: var(--navy); font-size: 1rem; }
+        .corporate-footer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; }
+        .corporate-footer-grid p { margin: 0 0 8px; }
+        .corporate-footer p { color: #52677d; }
+        .corporate-footer a { color: var(--blue); font-weight: 700; }
+        .corporate-footer strong { color: var(--navy); }
         .statutory-timeline { margin-top: 15px; padding: 14px; border: 1px solid #d6dfe8; border-radius: 9px; background: #f8fafc; }
         .statutory-timeline-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .statutory-timeline h3 { margin: 0; color: var(--navy); font-size: .9rem; }
@@ -251,7 +274,7 @@
         .role-transition { margin: 0 0 16px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
         .role-transition ol { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
         .role-transition-step { display: flex; min-height: 44px; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); font-size: .82rem; }
-        .role-transition-step[aria-current="step"] { border-color: #b7d1e4; background: var(--blue-light); color: var(--navy); font-weight: 750; }
+        .role-transition-step[aria-current="step"] { border-color: #b6d8c8; background: var(--blue-light); color: var(--navy); font-weight: 750; }
         .role-transition-number { display: grid; width: 28px; height: 28px; flex: 0 0 28px; place-items: center; border-radius: 50%; background: #e9eef3; font-weight: 800; }
         .role-transition-step[aria-current="step"] .role-transition-number { background: var(--blue); color: #fff; }
         .role-transition-arrow { color: var(--muted); font-size: 1.2rem; }
@@ -295,10 +318,11 @@
             .shell { padding: 14px 13px 28px; }
             .tab-button { flex: 1 1 100%; text-align: left; }
             .topbar { align-items: flex-start; gap: 10px; }
-            .brand { gap: 9px; min-width: 0; }
+            .brand { flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
             .brand-name { font-size: .97rem; }
             .brand-subtitle { font-size: .7rem; }
-            .brand-mark { width: 37px; height: 37px; flex: 0 0 37px; }
+            .brand-logo { width: min(190px, 54vw); }
+            .brand-value-line { max-width: 100%; }
             .top-actions { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
             .utility-button { padding: 8px; font-size: .73rem; }
             .kpi-bar { gap: 8px; }
@@ -326,6 +350,7 @@
             .card { padding: 16px; }
             .ticket-actions { align-items: flex-start; flex-direction: column; }
             .certificate-fields { grid-template-columns: 1fr; gap: 7px; }
+            .corporate-footer-grid { grid-template-columns: 1fr; }
             .audit-modal { padding: 13px; }
             .audit-document { padding: 15px; }
             .guide-dialog { width: calc(100% - 16px); max-height: 94vh; padding: 8px; }
@@ -391,13 +416,15 @@
 <main class="shell">
     <header class="topbar">
         <div class="brand">
-            <div class="brand-mark" aria-hidden="true">⌂</div>
+            <img class="brand-logo" src="/public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
             <div>
-                <div class="brand-name">CivicGuard <span data-i18n="brandSuffix">Housing Compliance</span></div>
-                <div class="brand-subtitle">Colchester Borough Homes · Pilot demonstration</div>
+                <div class="brand-subtitle">Colchester pilot demonstration · not a CBH service</div>
+                <p class="brand-tagline" data-i18n="tagline">Protecting Tenants. Shielding Councils.</p>
+                <p class="brand-value-line" data-i18n="secondaryValue">Awaab’s Law Compliance &amp; Disrepair Risk Prevention for UK Social Housing.</p>
             </div>
         </div>
         <div class="top-actions">
+            <a class="utility-button" href="/public/brochure.html" data-i18n="brochureLink">Download Executive PDF Brochure</a>
             <button class="utility-button language-button" id="languageToggle" type="button" aria-label="Switch language">
                 EN / TR <span class="language-current" id="languageCurrent">EN</span>
             </button>
@@ -411,9 +438,9 @@
     </div>
 
     <nav class="tab-bar" role="tablist" aria-label="Demo views">
-        <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" tabindex="0" data-view="tenant" data-i18n="tenantTab">Tenant View (Kiracı Ekranı)</button>
-        <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" tabindex="-1" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
-        <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" tabindex="-1" data-view="field" data-i18n="fieldTab">Field Operative View (Saha Ekibi Ekranı)</button>
+        <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" tabindex="0" data-view="tenant" data-i18n="tenantTab">Tenant View</button>
+        <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" tabindex="-1" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard</button>
+        <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" tabindex="-1" data-view="field" data-i18n="fieldTab">Field Operative View</button>
     </nav>
 
     <section class="role-transition" id="roleTransition" aria-labelledby="roleTransitionHeading" hidden>
@@ -516,8 +543,8 @@
                 </div>
                 <span class="field-label" data-i18n="vulnerabilityLabel">Household vulnerability indicators</span>
                 <div class="sensitivity-list">
-                    <label class="check-label"><input type="checkbox" name="vulnerability" value="child"><span data-i18n="childUnder5">Child under 5 / 5 yaş altı çocuk</span></label>
-                    <label class="check-label"><input type="checkbox" name="vulnerability" value="respiratory"><span data-i18n="respiratory">Respiratory condition / Astım veya solunum rahatsızlığı</span></label>
+                    <label class="check-label"><input type="checkbox" name="vulnerability" value="child"><span data-i18n="childUnder5">Child under 5</span></label>
+                    <label class="check-label"><input type="checkbox" name="vulnerability" value="respiratory"><span data-i18n="respiratory">Respiratory condition</span></label>
                     <label class="check-label"><input type="checkbox" name="vulnerability" value="elderly"><span data-i18n="elderly">Elderly or vulnerable / Yaşlı veya hassas birey</span></label>
                 </div>
                 <div class="voice-controls">
@@ -720,7 +747,18 @@
         <div class="queue-list" id="fieldTickets"></div>
     </section>
 
-    <p class="disclaimer" data-i18n="disclaimer">Simulation only: this prototype is not connected to CBH and is not legal advice. Sample cases, risk scores, timer deadlines, compliance status and compensation estimates are illustrative, not a determination of statutory compliance. Reports and photos stay in this browser's local storage.</p>
+    <p class="disclaimer" data-i18n="disclaimer">Simulation only: this prototype is not connected to CBH and is not legal advice. Sample cases, risk scores, timer deadlines, compliance status, team routing, demo identities and compensation estimates are illustrative, not real dispatch or a determination of statutory compliance. Reports and photos stay in this browser's local storage.</p>
+    <footer class="corporate-footer" aria-labelledby="corporateFooterHeading">
+        <h2 id="corporateFooterHeading" data-i18n="corporateFooterHeading">Corporate &amp; Regulatory Information</h2>
+        <div class="corporate-footer-grid">
+            <p><strong data-i18n="companyNumberLabel">Company registration number</strong><br><span data-i18n="companyNumberValue">[Confirm contracting legal entity and registration number before publication]</span></p>
+            <p><strong data-i18n="icoLabel">ICO data protection registration</strong><br><span data-i18n="icoValue">[Registration number / status to be confirmed]</span></p>
+            <p><strong data-i18n="cyberLabel">Cyber Essentials</strong><br><span data-i18n="cyberValue">Readiness or certification status: [To be verified]</span></p>
+            <p><strong data-i18n="hactLabel">HACT data standard</strong><br><span data-i18n="hactValue">Alignment and interoperability: [To be independently verified]</span></p>
+        </div>
+        <p data-i18n="dataResidencyNote">Proposed production data-residency statement (subject to hosting and supplier verification): “Data processed in the UK in accordance with UK GDPR and the Data Protection Act 2018.” This browser demo stores reports locally; optional speech, translation and externally hosted font resources may process data outside this page. Do not enter real resident information.</p>
+        <p><a href="/public/brochure.html" data-i18n="brochureFooterLink">Download Executive PDF Brochure</a> · <a href="/public/email-signatures.html" data-i18n="signatureFooterLink">Role-based email signatures</a></p>
+    </footer>
 </main>
 
 <div class="notice" id="notice" role="alert" aria-live="assertive"></div>
@@ -747,7 +785,7 @@
         <div class="guide-visual" id="guideVisual"></div>
         <ol class="guide-steps" id="guideSteps"></ol>
         <div class="guide-actions">
-            <button class="small-button" id="listenGuideButton" type="button" data-i18n="listenGuide">🔊 Listen to Guide (Sesli Dinle)</button>
+            <button class="small-button" id="listenGuideButton" type="button" data-i18n="listenGuide">🔊 Listen to Guide</button>
             <span class="speech-pack-notice" id="speechPackNotice" role="status" aria-live="polite" hidden></span>
             <button class="small-button guide-solved-button" id="problemSolvedButton" type="button" data-i18n="problemSolved">I think it helped (demo)</button>
             <button class="small-button" id="stillNeedHelpButton" type="button" data-i18n="stillNeedHelpButton">Still need help — continue report</button>
@@ -776,10 +814,20 @@
     const PREVENTED_CALLOUT_VALUE = 120;
     const translations = {
         en: {
-            brandSuffix: "Housing Compliance", reset: "Reset Demo", pilotTitle: "Pilot Demonstration Environment",
-            pilotReady: "Ready for CBH Integration", tenantTab: "Tenant View (Kiracı Ekranı)",
-            dashboardTab: "Council Officer Dashboard (Belediye Yönetim Paneli)",
-            fieldTab: "Field Operative View (Saha Ekibi Ekranı)", activeRepairs: "Active Repairs",
+            brandSuffix: "Housing Compliance", tagline: "Protecting Tenants. Shielding Councils.",
+            secondaryValue: "Awaab’s Law Compliance & Disrepair Risk Prevention for UK Social Housing.",
+            brochureLink: "Download Executive PDF Brochure", brochureFooterLink: "Download Executive PDF Brochure",
+            signatureFooterLink: "Role-based email signatures", corporateFooterHeading: "Corporate & Regulatory Information",
+            companyNumberLabel: "Company registration number",
+            companyNumberValue: "[Confirm contracting legal entity and registration number before publication]",
+            icoLabel: "ICO data protection registration", icoValue: "[Registration number / status to be confirmed]",
+            cyberLabel: "Cyber Essentials", cyberValue: "Readiness or certification status: [To be verified]",
+            hactLabel: "HACT data standard", hactValue: "Alignment and interoperability: [To be independently verified]",
+            dataResidencyNote: "Proposed production data-residency statement (subject to hosting and supplier verification): “Data processed in the UK in accordance with UK GDPR and the Data Protection Act 2018.” This browser demo stores reports locally; optional speech, translation and externally hosted font resources may process data outside this page. Do not enter real resident information.",
+            reset: "Reset Demo", pilotTitle: "Pilot Demonstration Environment",
+            pilotReady: "Illustrative prototype · not connected to CBH", tenantTab: "Tenant View",
+            dashboardTab: "Council Officer Dashboard",
+            fieldTab: "Field Operative View", activeRepairs: "Active Repairs",
             activeNote: "Open reports in this demo", awaabAlerts: "Awaab's Law Alerts",
             alertNote: "High-risk cases · demo timer activated", ombudsmanScore: "Ombudsman Shield Score",
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
@@ -794,7 +842,7 @@
             guideConsentRequired: "Choose to view the optional guide before recording feedback.",
             continueGuide: "Continue to guide",
             openGuide: "Open Visual & Audio Guide",
-            listenGuide: "🔊 Listen to Guide (Sesli Dinle)", stopGuide: "⏹ Stop Guide",
+            listenGuide: "🔊 Listen to Guide", stopGuide: "⏹ Stop Guide",
             problemSolved: "I think the guide helped (demo)",
             stillNeedHelpButton: "Still need help — continue report",
             calloutDemoNote: "Prototype only; CBH approval is needed before live use. Your feedback is unverified and does not change any repair appointment.",
@@ -819,9 +867,9 @@
             catStructural: "Plastering, Roof & Brickwork",
             catCommunal: "Communal Areas, Fencing & External",
             areaLabel: "Area / Neighbourhood",
-            vulnerabilityLabel: "Household vulnerability indicators", childUnder5: "Child under 5 / 5 yaş altı çocuk",
-            respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
-            elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Written issue report",
+            vulnerabilityLabel: "Household vulnerability indicators", childUnder5: "Child under 5",
+            respiratory: "Respiratory condition",
+            elderly: "Elderly or vulnerable", descriptionLabel: "Written issue report",
             guideLanguageLabel: "Your language (guide & voice report)",
             guideLanguageHint: "Choose your language first. Guide text, narration, and voice reports use this setting. English uses en-GB where your browser has that voice.",
             voiceButton: "🎙️ Record Voice Report",
@@ -964,10 +1012,20 @@
             payloadPreviewLabel: "Demo integration payload"
         },
         tr: {
-            brandSuffix: "Konut Uyumluluğu", reset: "Demoyu Sıfırla", pilotTitle: "Pilot Gösterim Ortamı",
-            pilotReady: "CBH Entegrasyonuna Hazır", tenantTab: "Tenant View (Kiracı Ekranı)",
-            dashboardTab: "Council Officer Dashboard (Belediye Yönetim Paneli)",
-            fieldTab: "Field Operative View (Saha Ekibi Ekranı)", activeRepairs: "Aktif Arızalar",
+            brandSuffix: "Konut Uyumluluğu", tagline: "Kiracıları Korur. Belediyelere Kalkan Olur.",
+            secondaryValue: "Birleşik Krallık sosyal konutları için Awaab Yasası Uyumu ve Onarım İhtilafı Riskinin Önlenmesi.",
+            brochureLink: "Yönetici Broşürünü PDF Olarak İndir", brochureFooterLink: "Yönetici Broşürünü PDF Olarak İndir",
+            signatureFooterLink: "Kurumsal e-posta imzaları", corporateFooterHeading: "Kurumsal ve Mevzuat Bilgileri",
+            companyNumberLabel: "Şirket kayıt numarası",
+            companyNumberValue: "[Yayınlamadan önce sözleşme tarafı tüzel kişiliği ve numarasını doğrulayın]",
+            icoLabel: "ICO veri koruma kaydı", icoValue: "[Kayıt numarası / durumu doğrulanmalı]",
+            cyberLabel: "Cyber Essentials", cyberValue: "Hazırlık veya sertifika durumu: [Doğrulanmalı]",
+            hactLabel: "HACT veri standardı", hactValue: "Uyum ve birlikte çalışabilirlik: [Bağımsız doğrulama gerekli]",
+            dataResidencyNote: "Önerilen üretim veri yerleşimi beyanı (barındırma ve tedarikçi doğrulamasına tabidir): “Veriler, UK GDPR ve Data Protection Act 2018 uyarınca Birleşik Krallık'ta işlenir.” Bu tarayıcı demosu bildirimleri yerel olarak saklar; isteğe bağlı konuşma, çeviri ve harici font kaynakları verileri bu sayfanın dışında işleyebilir. Gerçek kiracı bilgisi girmeyin.",
+            reset: "Demoyu Sıfırla", pilotTitle: "Pilot Gösterim Ortamı",
+            pilotReady: "Örnek prototip · CBH'ye bağlı değildir", tenantTab: "Kiracı Ekranı",
+            dashboardTab: "Belediye Yönetim Paneli",
+            fieldTab: "Saha Ekibi Ekranı", activeRepairs: "Aktif Arızalar",
             activeNote: "Bu demodaki açık bildirimler", awaabAlerts: "Awaab's Law Uyarıları",
             alertNote: "Yüksek riskli kayıtlar · demo sayacı etkin", ombudsmanScore: "Ombudsman Koruma Skoru",
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
@@ -1007,9 +1065,9 @@
             catStructural: "Sıva, Çatı, Duvar ve Genel Yapı",
             catCommunal: "Ortak Alanlar, Bahçe Çiti ve Dış Mekan",
             areaLabel: "Konum / Bölge",
-            vulnerabilityLabel: "Hane hassasiyeti göstergeleri", childUnder5: "Child under 5 / 5 yaş altı çocuk",
-            respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
-            elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Yazılı bildirim (sorun açıklaması)",
+            vulnerabilityLabel: "Hane hassasiyeti göstergeleri", childUnder5: "5 yaş altı çocuk",
+            respiratory: "Solunum rahatsızlığı",
+            elderly: "Yaşlı veya hassas birey", descriptionLabel: "Yazılı bildirim (sorun açıklaması)",
             guideLanguageLabel: "Diliniz (rehber ve sesli bildirim)",
             guideLanguageHint: "Önce dilinizi seçin. Rehber metni, seslendirme ve sesli bildirimler bu dili kullanır. Tarayıcınız destekliyorsa İngilizce en-GB sesini kullanır.",
             voiceButton: "🎙️ Record Voice Report",
@@ -2647,11 +2705,11 @@
         const risks = [
             { label:uiText("urgentBand"), color:"#bd3434", count:reports.filter(report => scoreFor(report) >= 15).length },
             { label:uiText("significantBand"), color:"#bd7a1c", count:reports.filter(report => scoreFor(report) >= 10 && scoreFor(report) < 15).length },
-            { label:uiText("routineBand"), color:"#238567", count:reports.filter(report => scoreFor(report) < 10).length }
+            { label:uiText("routineBand"), color:"#0E7C54", count:reports.filter(report => scoreFor(report) < 10).length }
         ];
         const categories = [
-            { label:uiText("dampCategory"), color:"#1769aa", count:reports.filter(report => report.category === "damp").length },
-            { label:uiText("heatingCategory"), color:"#0f766e", count:reports.filter(report => report.category === "heating").length },
+            { label:uiText("dampCategory"), color:"#0B1F3A", count:reports.filter(report => report.category === "damp").length },
+            { label:uiText("heatingCategory"), color:"#0E7C54", count:reports.filter(report => report.category === "heating").length },
             { label:uiText("plumbingCategory"), color:"#577da5", count:reports.filter(report => report.category === "leak").length },
             { label:uiText("electricalCategory"), color:"#be7a1c", count:reports.filter(report => report.category === "electrical").length },
             { label:uiText("carpentryCategory"), color:"#835c9b", count:reports.filter(report => report.category === "carpentry").length },

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 132" role="img" aria-labelledby="logoTitle logoDescription">
+  <title id="logoTitle">CivicGuard Housing Compliance</title>
+  <desc id="logoDescription">A navy and emerald protective shield containing a house, four-pane window and checkmark.</desc>
+  <defs>
+    <clipPath id="shieldClip">
+      <path d="M66 8 119 27v37c0 31-20 51-53 63C33 115 13 95 13 64V27L66 8Z"/>
+    </clipPath>
+  </defs>
+  <path d="M66 8 119 27v37c0 31-20 51-53 63C33 115 13 95 13 64V27L66 8Z" fill="#0B1F3A"/>
+  <path d="M66 8h1l52 19v37c0 31-20 51-53 63V8Z" fill="#0E7C54" clip-path="url(#shieldClip)"/>
+  <path d="m31 59 35-27 35 27v33H31V59Z" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M54 92V70h24v22" fill="#0B1F3A"/>
+  <path d="M41 63h13v12H41zM67 63h13v12H67zM41 79h13v12H41zM67 79h13v12H67z" fill="#0E7C54"/>
+  <path d="m83 88 9 9 19-23" fill="none" stroke="#ECFDF5" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+  <text x="145" y="67" fill="#0B1F3A" font-family="Inter, Arial, sans-serif" font-size="41" font-weight="800" letter-spacing="-1.7">CivicGuard</text>
+  <text x="148" y="98" fill="#16325C" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="3.1">HOUSING COMPLIANCE</text>
+</svg>
