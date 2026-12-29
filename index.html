@@ -17,6 +17,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/landingPortal.css">
+    <script src="/LandingPortal.js" defer></script>
     <style>
         :root {
             font-size: 18px;
@@ -447,6 +449,86 @@
         </div>
     </header>
 
+    <section class="cg-landing-wrapper" id="landingPortal" aria-labelledby="landingSlide1Title" hidden>
+        <section class="cg-hero-slider" aria-label="CivicGuard overview">
+            <div class="cg-slides">
+                <article class="cg-slide active" role="group" aria-roledescription="slide" aria-label="1 of 3">
+                    <span class="cg-badge" data-i18n="landingBadge">CIVICGUARD HOUSING COMPLIANCE</span>
+                    <h1 class="cg-slide-title" id="landingSlide1Title" data-i18n="landingSlide1Title">Protecting Tenants. Shielding Councils.</h1>
+                    <p class="cg-slide-desc" data-i18n="landingSlide1Desc">Explore a browser-based demonstration of a housing repairs reporting workflow. Demo only; no council service is connected.</p>
+                    <a class="cg-hero-cta" href="#tenant" data-i18n="landingSlide1Cta">Start a tenant report</a>
+                </article>
+                <article class="cg-slide" role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+                    <span class="cg-badge" data-i18n="landingBadge">CIVICGUARD HOUSING COMPLIANCE</span>
+                    <h2 class="cg-slide-title" id="landingSlide2Title" data-i18n="landingSlide2Title">One demo. Four ways to explore.</h2>
+                    <p class="cg-slide-desc" data-i18n="landingSlide2Desc">Choose a tenant, council officer, field operative or corporate view. All cases and activity are illustrative.</p>
+                    <a class="cg-hero-cta" href="#officer" data-i18n="landingSlide2Cta">Explore the council view</a>
+                </article>
+                <article class="cg-slide" role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
+                    <span class="cg-badge" data-i18n="landingBadge">CIVICGUARD HOUSING COMPLIANCE</span>
+                    <h2 class="cg-slide-title" id="landingSlide3Title" data-i18n="landingSlide3Title">A browser-only demonstration</h2>
+                    <p class="cg-slide-desc" data-i18n="landingSlide3Desc">Reports stay in this browser. CivicGuard is not connected to CBH and this prototype is not a live housing service.</p>
+                    <a class="cg-hero-cta" href="#corporate" data-i18n="landingSlide3Cta">About the demonstration</a>
+                </article>
+            </div>
+            <div class="cg-slider-controls">
+                <button class="cg-nav-arrow" type="button" data-slide-prev aria-label="Previous slide" data-i18n-aria-label="landingPreviousSlide">‹</button>
+                <div class="cg-dots" role="group" aria-label="Choose a slide">
+                    <button class="cg-dot active" type="button" data-slide-index="0" aria-label="Slide 1" aria-pressed="true"></button>
+                    <button class="cg-dot" type="button" data-slide-index="1" aria-label="Slide 2" aria-pressed="false"></button>
+                    <button class="cg-dot" type="button" data-slide-index="2" aria-label="Slide 3" aria-pressed="false"></button>
+                </div>
+                <button class="cg-nav-arrow" type="button" data-slide-next aria-label="Next slide" data-i18n-aria-label="landingNextSlide">›</button>
+            </div>
+        </section>
+        <section class="cg-portals-section" aria-labelledby="landingPortalsHeading">
+            <header class="cg-section-header">
+                <h2 id="landingPortalsHeading" data-i18n="landingPortalsHeading">Choose a portal</h2>
+                <p data-i18n="landingPortalsIntro">Select a role to explore its demonstration view.</p>
+            </header>
+            <div class="cg-portals-grid">
+                <a class="cg-portal-card" href="#tenant">
+                    <span class="cg-card-tag" data-i18n="portalTenantTag">FOR RESIDENTS</span>
+                    <h3 class="cg-card-title" data-i18n="tenantTab">Tenant view</h3>
+                    <span class="cg-card-subtitle" data-i18n="portalTenantSubtitle">Report a housing issue</span>
+                    <p class="cg-card-desc" data-i18n="portalTenantDesc">Create a sample repair report and explore the tenant reporting flow.</p>
+                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
+                </a>
+                <a class="cg-portal-card" href="#officer">
+                    <span class="cg-card-tag" data-i18n="portalOfficerTag">FOR COUNCIL OFFICERS</span>
+                    <h3 class="cg-card-title" data-i18n="dashboardTab">Council officer dashboard</h3>
+                    <span class="cg-card-subtitle" data-i18n="portalOfficerSubtitle">Review the demo queue</span>
+                    <p class="cg-card-desc" data-i18n="portalOfficerDesc">Review illustrative reports, priorities and simulated case activity.</p>
+                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
+                </a>
+                <a class="cg-portal-card" href="#operative">
+                    <span class="cg-card-tag" data-i18n="portalOperativeTag">FOR FIELD OPERATIVES</span>
+                    <h3 class="cg-card-title" data-i18n="fieldTab">Field operative view</h3>
+                    <span class="cg-card-subtitle" data-i18n="portalOperativeSubtitle">View assigned demo work</span>
+                    <p class="cg-card-desc" data-i18n="portalOperativeDesc">Explore a field view of sample assignments and repair updates.</p>
+                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
+                </a>
+                <a class="cg-portal-card" href="#corporate">
+                    <span class="cg-card-tag" data-i18n="portalCorporateTag">CORPORATE INFORMATION</span>
+                    <h3 class="cg-card-title" data-i18n="corporateTab">Corporate</h3>
+                    <span class="cg-card-subtitle" data-i18n="portalCorporateSubtitle">About CivicGuard</span>
+                    <p class="cg-card-desc" data-i18n="portalCorporateDesc">Read about the demonstration, its team and illustrative materials.</p>
+                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
+                </a>
+            </div>
+        </section>
+    </section>
+
+    <nav class="cg-portal-navbar" id="portalNavbar" aria-label="Portal navigation" hidden>
+        <a href="#" id="portalBackLink" data-i18n="backMainPortal">← Back to Main Portal</a>
+        <div class="cg-portal-navbar-links">
+            <a href="#tenant" data-i18n="tenantTab">Tenant view</a>
+            <a href="#officer" data-i18n="dashboardTab">Council officer dashboard</a>
+            <a href="#operative" data-i18n="fieldTab">Field operative view</a>
+            <a href="#corporate" data-i18n="corporateTab">Corporate</a>
+        </div>
+    </nav>
+
     <div class="pilot-banner" role="note">
         <span class="dot" aria-hidden="true"></span>
         <div><strong data-i18n="pilotTitle">Pilot demonstration environment</strong> — <span data-i18n="pilotReady">Illustrative prototype · not connected to CBH</span></div>
@@ -866,6 +948,28 @@
         en: {
             brandSuffix: "Housing Compliance", tagline: "Protecting Tenants. Shielding Councils.",
             secondaryValue: "Awaab’s Law compliance and disrepair risk prevention for UK social housing.",
+            landingBadge: "CIVICGUARD HOUSING COMPLIANCE",
+            landingSlide1Title: "Protecting Tenants. Shielding Councils.",
+            landingSlide1Desc: "Explore a browser-based demonstration of a housing repairs reporting workflow. Demo only; no council service is connected.",
+            landingSlide1Cta: "Start a tenant report",
+            landingSlide2Title: "One demo. Four ways to explore.",
+            landingSlide2Desc: "Choose a tenant, council officer, field operative or corporate view. All cases and activity are illustrative.",
+            landingSlide2Cta: "Explore the council view",
+            landingSlide3Title: "A browser-only demonstration",
+            landingSlide3Desc: "Reports stay in this browser. CivicGuard is not connected to CBH and this prototype is not a live housing service.",
+            landingSlide3Cta: "About the demonstration",
+            landingPreviousSlide: "Previous slide", landingNextSlide: "Next slide",
+            landingPortalsHeading: "Choose a portal",
+            landingPortalsIntro: "Select a role to explore its demonstration view.",
+            portalTenantTag: "FOR RESIDENTS", portalTenantSubtitle: "Report a housing issue",
+            portalTenantDesc: "Create a sample repair report and explore the tenant reporting flow.",
+            portalOfficerTag: "FOR COUNCIL OFFICERS", portalOfficerSubtitle: "Review the demo queue",
+            portalOfficerDesc: "Review illustrative reports, priorities and simulated case activity.",
+            portalOperativeTag: "FOR FIELD OPERATIVES", portalOperativeSubtitle: "View assigned demo work",
+            portalOperativeDesc: "Explore a field view of sample assignments and repair updates.",
+            portalCorporateTag: "CORPORATE INFORMATION", portalCorporateSubtitle: "About CivicGuard",
+            portalCorporateDesc: "Read about the demonstration, its team and illustrative materials.",
+            portalOpen: "Open portal →", backMainPortal: "← Back to Main Portal",
             corporateFooterHeading: "Corporate and regulatory information",
             corporateTab: "Corporate",
             corporateAboutHeading: "About CivicGuard",
@@ -1077,6 +1181,28 @@
         tr: {
             brandSuffix: "Konut Uyumluluğu", tagline: "Kiracıları Korur. Belediyelere Kalkan Olur.",
             secondaryValue: "Birleşik Krallık sosyal konutları için Awaab Yasası uyumu ve onarım ihtilafı riskinin önlenmesi.",
+            landingBadge: "CIVICGUARD KONUT UYUMLULUĞU",
+            landingSlide1Title: "Kiracıları Korur. Belediyelere Kalkan Olur.",
+            landingSlide1Desc: "Konut onarım bildirim iş akışının tarayıcı tabanlı demosunu keşfedin. Yalnızca demo; belediye hizmetine bağlı değildir.",
+            landingSlide1Cta: "Kiracı bildirimi oluştur",
+            landingSlide2Title: "Tek demo. Keşfetmenin dört yolu.",
+            landingSlide2Desc: "Kiracı, belediye görevlisi, saha görevlisi veya kurumsal görünümü seçin. Tüm kayıtlar ve etkinlikler örnektir.",
+            landingSlide2Cta: "Belediye görünümünü keşfet",
+            landingSlide3Title: "Yalnızca tarayıcıda çalışan demo",
+            landingSlide3Desc: "Bildirimler bu tarayıcıda kalır. CivicGuard CBH'ye bağlı değildir; bu prototip canlı bir konut hizmeti değildir.",
+            landingSlide3Cta: "Demo hakkında",
+            landingPreviousSlide: "Önceki slayt", landingNextSlide: "Sonraki slayt",
+            landingPortalsHeading: "Bir portal seçin",
+            landingPortalsIntro: "Demo görünümünü keşfetmek için bir rol seçin.",
+            portalTenantTag: "KİRACILAR İÇİN", portalTenantSubtitle: "Konut sorununu bildirin",
+            portalTenantDesc: "Örnek bir onarım bildirimi oluşturun ve kiracı bildirim akışını keşfedin.",
+            portalOfficerTag: "BELEDİYE GÖREVLİLERİ İÇİN", portalOfficerSubtitle: "Demo kuyruğunu inceleyin",
+            portalOfficerDesc: "Örnek bildirimleri, öncelikleri ve simüle vaka etkinliğini inceleyin.",
+            portalOperativeTag: "SAHA GÖREVLİLERİ İÇİN", portalOperativeSubtitle: "Atanmış demo işlerini görüntüleyin",
+            portalOperativeDesc: "Örnek atamaları ve onarım güncellemelerini saha görünümünde keşfedin.",
+            portalCorporateTag: "KURUMSAL BİLGİLER", portalCorporateSubtitle: "CivicGuard hakkında",
+            portalCorporateDesc: "Demo, ekibi ve örnek materyaller hakkında bilgi alın.",
+            portalOpen: "Portalı aç →", backMainPortal: "← Ana Portala Dön",
             corporateFooterHeading: "Kurumsal ve mevzuat bilgileri",
             corporateTab: "Kurumsal",
             corporateAboutHeading: "CivicGuard hakkında",
@@ -1684,11 +1810,30 @@
         renderReports();
         updateRoleFlow();
     }
-    function setView(view) {
+    function setView(view, updateUrl = true) {
+        if (view === "officer") view = "dashboard";
+        if (view === "operative") view = "field";
+        if (!["tenant", "dashboard", "field", "corporate"].includes(view)) view = null;
         const isTenantView = view === "tenant";
         const isCouncilView = view === "dashboard";
         const isFieldView = view === "field";
         const isCorporateView = view === "corporate";
+        const hasPanelView = Boolean(view);
+        const hashByView = { tenant: "tenant", dashboard: "officer", field: "operative", corporate: "corporate" };
+        document.querySelector(".shell").classList.toggle("portal-landing", !hasPanelView);
+        document.getElementById("landingPortal").hidden = hasPanelView;
+        document.getElementById("portalNavbar").hidden = !hasPanelView;
+        document.body.classList.toggle("has-portal-navbar", hasPanelView);
+        if (updateUrl) {
+            const nextHash = hasPanelView ? `#${hashByView[view]}` : "";
+            if (window.location.hash !== nextHash) {
+                if (nextHash) {
+                    window.location.hash = nextHash;
+                } else {
+                    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+                }
+            }
+        }
         document.querySelector(".kpi-bar").hidden = !isCouncilView;
         const panels = [
             { element: document.getElementById("tenantView"), active: isTenantView },
@@ -1713,6 +1858,16 @@
         document.getElementById("corporateTab").tabIndex = isCorporateView ? 0 : -1;
         updateRoleFlow();
     }
+    const portalViewsByHash = { tenant: "tenant", officer: "dashboard", operative: "field", corporate: "corporate" };
+    function syncViewToHash() {
+        const hash = window.location.hash.slice(1);
+        if (hash && !portalViewsByHash[hash]) {
+            window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+        }
+        setView(portalViewsByHash[hash] || null, false);
+    }
+    window.addEventListener("hashchange", syncViewToHash);
+    window.addEventListener("civicguard:portalhome", () => setView(null));
     function updateRoleFlow() {
         const tenantStep = document.getElementById("tenantRoleStep");
         const councilStep = document.getElementById("councilRoleStep");
@@ -3260,7 +3415,7 @@
         }
     }
     applyLanguage();
-    setView("tenant");
+    syncViewToHash();
     window.setInterval(() => renderReports(false), 60 * 1000);
 </script>
 </body>

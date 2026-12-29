@@ -1,0 +1,318 @@
+.cg-landing-wrapper {
+  font-family: "GDS Transport", Arial, sans-serif;
+  background-color: #f3f2f1;
+  color: #0b0c0c;
+}
+
+/* Üst Yarı: Hero Slider */
+.cg-hero-slider {
+  background: linear-gradient(135deg, #0b0c0c 0%, #102a43 60%, #1d70b8 100%);
+  color: #ffffff;
+  padding: 64px 24px 40px;
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cg-slide {
+  display: none;
+  max-width: 960px;
+  margin: 0 auto;
+  animation: cgFadeIn 0.45s ease-in-out;
+}
+
+.cg-slide.active {
+  display: block;
+}
+
+@keyframes cgFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cg-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 3px;
+  margin-bottom: 18px;
+}
+
+.cg-slide-title {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+
+.cg-slide-desc {
+  font-size: 18px;
+  line-height: 1.55;
+  color: #e2e8f0;
+  max-width: 760px;
+  margin: 0 0 28px;
+}
+
+.cg-hero-cta {
+  display: inline-block;
+  background-color: #00703c;
+  color: #ffffff;
+  border: none;
+  border-bottom: 3px solid #002d18;
+  padding: 14px 24px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.2s;
+  text-decoration: none;
+}
+
+.cg-hero-cta:hover {
+  background-color: #005a30;
+}
+
+/* Slayt Kontrolleri */
+.cg-slider-controls {
+  max-width: 960px;
+  width: 100%;
+  margin: 32px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cg-nav-arrow {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  width: 38px;
+  height: 38px;
+  font-size: 22px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.cg-nav-arrow:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.cg-dots {
+  display: flex;
+  gap: 10px;
+}
+
+.cg-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.cg-dot.active {
+  background: #ffffff;
+  transform: scale(1.2);
+}
+
+/* Alt Yarı: 4 Portal Kartı */
+.cg-portals-section {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+}
+
+.cg-section-header {
+  margin-bottom: 32px;
+}
+
+.cg-section-header h2 {
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+
+.cg-section-header p {
+  color: #505a5f;
+  margin: 0;
+  font-size: 16px;
+}
+
+.cg-portals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+}
+
+.cg-portal-card {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cg-portal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+}
+
+.cg-card-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #505a5f;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.cg-card-title {
+  font-size: 21px;
+  margin: 0 0 6px;
+  color: #0b0c0c;
+}
+
+.cg-card-subtitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d70b8;
+  margin-bottom: 12px;
+}
+
+.cg-card-desc {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #383f43;
+  margin: 0 0 20px;
+  flex-grow: 1;
+}
+
+.cg-card-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1d70b8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.shell.portal-landing > :not(.topbar):not(#landingPortal) {
+  display: none !important;
+}
+
+.cg-landing-wrapper {
+  margin-inline: -28px;
+}
+
+.cg-portal-navbar {
+  position: fixed;
+  z-index: 1000;
+  inset: 0 0 auto;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px max(20px, calc((100vw - 1384px) / 2));
+  background: #0b1f3a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.cg-portal-navbar[hidden] {
+  display: none;
+}
+
+.cg-portal-navbar a {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cg-portal-navbar a:hover,
+.cg-portal-navbar a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cg-portal-navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+body.has-portal-navbar {
+  padding-top: 58px;
+}
+
+@media (max-width: 700px) {
+  .shell.portal-landing > .topbar {
+    padding-inline: 14px;
+  }
+
+  .cg-landing-wrapper {
+    margin-inline: -14px;
+  }
+
+  .cg-hero-slider {
+    min-height: 370px;
+    padding: 42px 20px 28px;
+  }
+
+  .cg-portals-section {
+    padding: 36px 18px 48px;
+  }
+
+  .cg-portal-navbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 14px;
+  }
+
+  .cg-portal-navbar-links {
+    width: 100%;
+    gap: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .cg-portal-navbar-links a {
+    font-size: 0.82rem;
+  }
+
+  body.has-portal-navbar {
+    padding-top: 94px;
+  }
+}
+
+@media (max-width: 600px) {
+  .cg-landing-wrapper {
+    margin-inline: -13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-slide {
+    animation: none;
+  }
+
+  .cg-portal-card {
+    transition: none;
+  }
+}
