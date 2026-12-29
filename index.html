@@ -51,9 +51,9 @@
         .pilot-banner .dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #238567; box-shadow: 0 0 0 4px #d8eee5; }
         .pilot-banner strong { color: var(--navy); }
         .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-        .tab-button { width: auto; margin: 0; padding: 11px 17px; color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; font-size: .91rem; font-weight: 700; }
+        .tab-button { width: auto; margin: 0 0 -1px; padding: 11px 17px; color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; font-size: .91rem; font-weight: 700; }
         .tab-button:hover { color: var(--navy); background: #edf2f7; }
-        .tab-button[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
+        .tab-button[aria-selected="true"] { color: #fff; background: var(--blue); border-color: var(--blue); border-bottom-color: #0d4f86; box-shadow: 0 3px 10px rgba(23,105,170,.18); }
         .kpi-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
         .kpi-bar[hidden] { display: none; }
         .kpi-bar.dashboard-mode { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -411,9 +411,9 @@
     </div>
 
     <nav class="tab-bar" role="tablist" aria-label="Demo views">
-        <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" data-view="tenant" data-i18n="tenantTab">Tenant View (Kiracı Ekranı)</button>
-        <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
-        <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" data-view="field" data-i18n="fieldTab">Field Operative View (Saha Ekibi Ekranı)</button>
+        <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" tabindex="0" data-view="tenant" data-i18n="tenantTab">Tenant View (Kiracı Ekranı)</button>
+        <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" tabindex="-1" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
+        <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" tabindex="-1" data-view="field" data-i18n="fieldTab">Field Operative View (Saha Ekibi Ekranı)</button>
     </nav>
 
     <section class="role-transition" id="roleTransition" aria-labelledby="roleTransitionHeading" hidden>
@@ -1483,6 +1483,12 @@
         document.getElementById("tenantTab").setAttribute("aria-selected", String(isTenantView));
         document.getElementById("dashboardTab").setAttribute("aria-selected", String(isCouncilView));
         document.getElementById("fieldTab").setAttribute("aria-selected", String(isFieldView));
+        document.getElementById("tenantTab").tabIndex = isTenantView ? 0 : -1;
+        document.getElementById("dashboardTab").tabIndex = isCouncilView ? 0 : -1;
+        document.getElementById("fieldTab").tabIndex = isFieldView ? 0 : -1;
+        document.getElementById("tenantView").setAttribute("aria-hidden", String(!isTenantView));
+        document.getElementById("dashboardView").setAttribute("aria-hidden", String(!isCouncilView));
+        document.getElementById("fieldView").setAttribute("aria-hidden", String(!isFieldView));
         updateRoleFlow();
     }
     function updateRoleFlow() {
@@ -2852,9 +2858,22 @@
     document.getElementById("guideDialog").addEventListener("click", event => {
         if (event.target.id === "guideDialog") closeQuickGuide();
     });
-    document.getElementById("tenantTab").addEventListener("click", () => setView("tenant"));
-    document.getElementById("dashboardTab").addEventListener("click", () => setView("dashboard"));
-    document.getElementById("fieldTab").addEventListener("click", () => setView("field"));
+    const tabButtons = [...document.querySelectorAll(".tab-button")];
+    tabButtons.forEach((tab, index) => {
+        tab.addEventListener("click", () => setView(tab.dataset.view));
+        tab.addEventListener("keydown", event => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+            event.preventDefault();
+            let nextIndex = index;
+            if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabButtons.length) % tabButtons.length;
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabButtons.length;
+            if (event.key === "Home") nextIndex = 0;
+            if (event.key === "End") nextIndex = tabButtons.length - 1;
+            const nextTab = tabButtons[nextIndex];
+            setView(nextTab.dataset.view);
+            nextTab.focus();
+        });
+    });
     ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
         document.getElementById(id).addEventListener("change", () => renderReports(false));
     });
@@ -2971,6 +2990,7 @@
         }
     }
     applyLanguage();
+    setView("tenant");
     window.setInterval(() => renderReports(false), 60 * 1000);
 </script>
 </body>
