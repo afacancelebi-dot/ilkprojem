@@ -89,6 +89,9 @@
         .voice-transcript-panel .field-label { margin-top: 0; }
         .voice-transcript-panel textarea { min-height: 66px; margin-bottom: 10px; font-size: .84rem; }
         .voice-badge { display: inline-flex; align-items: center; margin: 6px 6px 0 0; padding: 4px 8px; border-radius: 999px; background: #e8f2f8; color: #174e78; font-size: .72rem; font-weight: 750; }
+        .case-speech-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+        .listen-english-button { border-color: #b7d1e4; background: #edf5fb; color: #174e78; }
+        .case-speech-status { min-height: 1.2em; color: var(--muted); font-size: .72rem; }
         .original-transcript { margin-top: 8px; color: #52677d; font-size: .78rem; }
         .original-transcript .original-toggle { width: auto; margin: 0; padding: 0; border: 0; background: transparent; color: #1769aa; font-size: .78rem; text-decoration: underline; }
         .original-transcript .original-toggle:hover { background: transparent; color: #0f4e82; }
@@ -515,11 +518,15 @@
                     <input type="checkbox" id="voiceConsent">
                     <span data-i18n="voiceConsent">I agree to browser speech recognition; audio may be processed by my browser/provider.</span>
                 </label>
+                <label class="check-label" style="margin-top:9px">
+                    <input type="checkbox" id="translationApiConsent">
+                    <span data-i18n="translationApiConsent">Optional: If checked, the full speech transcript may be sent to MyMemory, an external translation service. Avoid saying personal details; unchecked uses only a local technical summary.</span>
+                </label>
                 <p class="voice-status" id="voiceStatus" role="status" aria-live="polite"></p>
                 <div class="voice-transcript-panel" id="voiceTranscriptPanel">
                     <label class="field-label" id="originalTranscriptLabel" for="originalTranscript" data-i18n="originalTranscript">Original Tenant Transcript (Language Tag)</label>
                     <textarea class="field-control" id="originalTranscript" rows="2" readonly></textarea>
-                    <p class="field-hint" data-i18n="voiceTranslationHint">Local demo translation stays in this browser. Check the English summary before submitting.</p>
+                    <p class="field-hint" data-i18n="voiceTranslationHint">Review the English summary before submitting. The original transcript is preserved; MyMemory is optional.</p>
                 </div>
                 <label class="field-label" id="descriptionLabel" for="description" data-i18n="descriptionLabel">Written issue report</label>
                 <textarea class="field-control" id="description" maxlength="700" required data-i18n-placeholder="descriptionPlaceholder" placeholder="Write what happened, where it is, and when it started..."></textarea>
@@ -828,17 +835,29 @@
             voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
-            originalTranscript: "Original Tenant Transcript (Language Tag)",
-            voiceTranslatedDescription: "CBH Officer English Translation",
-            voiceTranslationHint: "This offline demo creates a language-specific English summary locally. Check it before submitting; the original is retained.",
+            originalTranscript: "Original Transcript (Tenant's Language)",
+            voiceTranslatedDescription: "Translated English Summary (for Council and Field Teams)",
+            voiceTranslationHint: "Review the English summary before submitting. The original transcript is preserved; MyMemory is optional.",
             voiceConsent: "I agree to browser speech recognition; audio may be processed by my browser/provider.",
+            translationApiConsent: "Optional: If checked, the full speech transcript may be sent to MyMemory, an external translation service. Avoid saying personal details; unchecked uses only a local technical summary.",
             voiceConsentRequired: "Please confirm browser speech-processing consent before using the microphone.",
             voiceListening: "Listening… speak now, then pause to finish.",
             voiceUnsupported: "Speech recognition is unavailable in this browser. Use the demo input button instead.",
             voiceDenied: "Microphone access was denied. Allow microphone access or use the demo input button.",
-            voiceCaptured: "Transcript captured and an English issue summary added. Review it before submitting.",
+            voiceCaptured: "Transcript captured. Review the English summary before submitting.",
             voiceSimulated: "Demo voice report filled in the selected language with an English translation.",
             voiceError: "Voice input could not start. Check microphone permission or use the demo input button.",
+            voiceTranslating: "Translating the transcript to English…",
+            voiceTranslationApiSuccess: "English translation is ready. Review it before submitting.",
+            voiceTranslationFallback: "MyMemory could not be reached; a local technical English summary is shown. Review the original.",
+            voiceTranslationLocalOnly: "A local technical English summary is shown; no transcript was sent to MyMemory.",
+            listenEnglish: "🔊 Listen in English (en-GB)",
+            stopEnglish: "⏹ Stop English playback",
+            englishSpeechStarting: "Preparing English playback…",
+            englishSpeechFinished: "English playback finished.",
+            englishVoiceUnavailable: "No English browser voice is installed; the translated text remains available.",
+            englishSpeechError: "English playback could not be started. Check browser audio settings.",
+            originalArchiveLabel: "Original transcript archive",
             voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
             descriptionPlaceholder: "Write what happened, where it is, and when it started...", photoLabel: "Photo evidence (optional)",
             photoHint: "Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.",
@@ -1000,17 +1019,29 @@
             voiceButton: "🎙️ Record Voice Report",
             voiceStopButton: "⏹ Stop Voice Report",
             simulateVoiceButton: "▶ Simulate Voice Demo",
-            originalTranscript: "Original Tenant Transcript (Language Tag)",
-            voiceTranslatedDescription: "CBH Officer English Translation",
-            voiceTranslationHint: "Çevrimdışı demo seçilen dil için İngilizce özet oluşturur. Göndermeden önce kontrol edin; özgün kayıt saklanır.",
+            originalTranscript: "Özgün Transkript (Kiracının Dili)",
+            voiceTranslatedDescription: "İngilizce Çeviri Özeti (Belediye ve Saha Ekipleri İçin)",
+            voiceTranslationHint: "Göndermeden önce İngilizce özeti kontrol edin. Özgün transkript saklanır; MyMemory kullanımı isteğe bağlıdır.",
             voiceConsent: "Tarayıcıdaki ses tanımayı kabul ediyorum; ses tarayıcım/sağlayıcım tarafından işlenebilir.",
+            translationApiConsent: "İsteğe bağlı: İşaretlerseniz konuşma transkriptinin tamamı harici çeviri hizmeti MyMemory'ye gönderilebilir. Kişisel bilgileri söylemeyin; işaretlemezseniz yalnızca yerel teknik özet kullanılır.",
             voiceConsentRequired: "Mikrofonu kullanmadan önce tarayıcıda ses işleme onayını verin.",
             voiceListening: "Dinleniyor… şimdi konuşun, bitirmek için kısa bir ara verin.",
             voiceUnsupported: "Bu tarayıcıda ses tanıma kullanılamıyor. Örnek giriş düğmesini kullanın.",
             voiceDenied: "Mikrofon izni verilmedi. Mikrofon izni verin veya örnek giriş düğmesini kullanın.",
-            voiceCaptured: "Konuşma metne dönüştürüldü ve İngilizce sorun özeti eklendi. Göndermeden önce kontrol edin.",
+            voiceCaptured: "Konuşma metne dönüştürüldü. Göndermeden önce İngilizce özeti kontrol edin.",
             voiceSimulated: "Seçilen dilde örnek ses kaydı ve İngilizce çevirisi forma dolduruldu.",
             voiceError: "Ses girişi başlatılamadı. Mikrofon iznini kontrol edin veya örnek giriş düğmesini kullanın.",
+            voiceTranslating: "Transkript İngilizceye çevriliyor…",
+            voiceTranslationApiSuccess: "İngilizce çeviri hazır. Göndermeden önce kontrol edin.",
+            voiceTranslationFallback: "MyMemory'ye ulaşılamadı; yerel teknik İngilizce özet gösteriliyor. Özgün metni kontrol edin.",
+            voiceTranslationLocalOnly: "Yerel teknik İngilizce özet gösteriliyor; MyMemory'ye transkript gönderilmedi.",
+            listenEnglish: "🔊 İngilizce dinle (en-GB)",
+            stopEnglish: "⏹ İngilizce seslendirmeyi durdur",
+            englishSpeechStarting: "İngilizce seslendirme hazırlanıyor…",
+            englishSpeechFinished: "İngilizce seslendirme tamamlandı.",
+            englishVoiceUnavailable: "Tarayıcıda İngilizce ses yüklü değil; çevrilmiş metin görüntülenmeye devam ediyor.",
+            englishSpeechError: "İngilizce seslendirme başlatılamadı. Tarayıcı ses ayarlarını kontrol edin.",
+            originalArchiveLabel: "Özgün transkript arşivi",
             voiceBadge: "🎙️ Voice Translated", showOriginal: "View Original Transcript", hideOriginal: "Hide Original Transcript",
             descriptionPlaceholder: "Sorunu, nerede olduğunu ve ne zaman başladığını yazın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
             photoHint: "Görseller tarayıcınızda sıkıştırılır ve yalnızca bu demoda kalır. Yüz veya kişisel belge eklemeyin.",
@@ -1275,6 +1306,10 @@
     let lastSubmittedReport = null;
     let noticeTimeout;
     let voiceRecognition = null;
+    let voiceTranslationRequest = 0;
+    let caseSpeechRequest = 0;
+    let activeCaseSpeechReportId = "";
+    let activeCaseSpeechButton = null;
     let speechVoices = [];
     let guideSpeechRequest = 0;
     let guideSpeechActive = false;
@@ -1636,6 +1671,75 @@
             }
         });
     }
+    async function listenToReportInEnglish(report, button) {
+        const speech = window.speechSynthesis;
+        const status = button.parentElement.querySelector(".case-speech-status");
+        if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
+            status.textContent = t("speechUnavailable");
+            return;
+        }
+        if (activeCaseSpeechReportId === report.id && (speech.speaking || speech.pending)) {
+            const activeButton = activeCaseSpeechButton;
+            const activeStatus = activeButton && activeButton.parentElement.querySelector(".case-speech-status");
+            caseSpeechRequest += 1;
+            speech.cancel();
+            if (activeButton) activeButton.textContent = t("listenEnglish");
+            if (activeStatus) activeStatus.textContent = "";
+            activeCaseSpeechReportId = "";
+            activeCaseSpeechButton = null;
+            return;
+        }
+        if (activeCaseSpeechButton) {
+            activeCaseSpeechButton.textContent = t("listenEnglish");
+            const previousStatus = activeCaseSpeechButton.parentElement.querySelector(".case-speech-status");
+            if (previousStatus) previousStatus.textContent = "";
+        }
+        if (speech.speaking || speech.pending) speech.cancel();
+        const requestId = ++caseSpeechRequest;
+        activeCaseSpeechReportId = report.id;
+        activeCaseSpeechButton = button;
+        button.textContent = t("stopEnglish");
+        status.textContent = t("englishSpeechStarting");
+        try {
+            const voice = await waitForSpeechVoice(speech, "en-GB");
+            if (requestId !== caseSpeechRequest) return;
+            if (!voice) {
+                status.textContent = t("englishVoiceUnavailable");
+                button.textContent = t("listenEnglish");
+                activeCaseSpeechReportId = "";
+                activeCaseSpeechButton = null;
+                return;
+            }
+            const utterance = new window.SpeechSynthesisUtterance(report.translatedDescription || report.description);
+            utterance.lang = "en-GB";
+            utterance.voice = voice;
+            utterance.rate = 0.94;
+            utterance.pitch = 1;
+            utterance.onend = () => {
+                if (requestId !== caseSpeechRequest) return;
+                status.textContent = t("englishSpeechFinished");
+                button.textContent = t("listenEnglish");
+                activeCaseSpeechReportId = "";
+                activeCaseSpeechButton = null;
+            };
+            utterance.onerror = event => {
+                if (requestId !== caseSpeechRequest) return;
+                status.textContent = event.error === "canceled" || event.error === "interrupted"
+                    ? ""
+                    : t("englishSpeechError");
+                button.textContent = t("listenEnglish");
+                activeCaseSpeechReportId = "";
+                activeCaseSpeechButton = null;
+            };
+            speech.speak(utterance);
+        } catch (error) {
+            if (requestId !== caseSpeechRequest) return;
+            status.textContent = t("englishSpeechError");
+            button.textContent = t("listenEnglish");
+            activeCaseSpeechReportId = "";
+            activeCaseSpeechButton = null;
+        }
+    }
     function updateSpeechPackNotice(voiceLanguage, visible) {
         const notice = document.getElementById("speechPackNotice");
         if (!notice) return;
@@ -1807,50 +1911,71 @@
     }
     function translateVoiceTranscript(transcript, voiceLanguage) {
         if (voiceLanguage === "en-GB") return transcript;
-        const normalized = transcript.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, "");
-        const patterns = {
+        const normalized = transcript.toLowerCase().normalize("NFD")
+            .replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g, "")
+            .replace(/ı/g, "i")
+            .replace(/ł/g, "l");
+        const patternsByLanguage = {
             "tr-TR": {
-                damp: /küf|rutubet|nem|mantar/, leak: /kaçak|sızıntı|boru|su/, heating: /ısıtma|kalorifer|sıcak su/,
-                electrical: /elektrik|priz/, structural: /çatlak|yapısal/,
-                bedroom: /yatak odası|yatak/, wall: /duvar/, ceiling: /tavan/, rain: /yağmur/
+                damp: /kuf|rutubet|nem|mantar/, leak: /kacak|sizinti|boru|su|tesisat|gider/,
+                heating: /isitma|kalorifer|sicak su|kombi/, electrical: /elektrik|priz|duman alarm/,
+                carpentry: /kapi|pencere|kilit|marangoz/, communal: /ortak alan|citi|bahce|dis mekan/,
+                structural: /catlak|yapisal|cati|siva|duvar/, bedroom: /yatak odasi|yatak/,
+                wall: /duvar/, ceiling: /tavan/, rain: /yagmur/, vulnerability: /astim|cocuk|yasli|hareket kisit/
             },
             "pl-PL": {
-                damp: /pleśń|wilgo|zagrzyb/, leak: /przeciek|wyciek|rura|woda/, heating: /ogrzewanie|gorąca woda|ciepla woda/,
-                electrical: /elektrycz|gniazd/, structural: /pękniec|szczelin|struktural/,
-                bedroom: /sypialni|pokoj/, wall: /ścian/, ceiling: /sufit/, rain: /deszcz/
+                damp: /plesn|wilgoc|zagrzyb/, leak: /przeciek|wyciek|rura|woda|kanaliz/,
+                heating: /ogrzewanie|goraca woda|ciepla woda|kociol/, electrical: /elektrycz|gniazd|alarm/,
+                carpentry: /drzwi|okn|zamek|stolark/, communal: /czesci wspoln|ogrodzen|ogrod|zewnetrz/,
+                structural: /pekniec|szczelin|struktural|dach|tynk/, bedroom: /sypialni|pokoj/,
+                wall: /scian/, ceiling: /sufit/, rain: /deszcz/, vulnerability: /astm|dzieck|starsz|niepelnosprawn/
             },
             "uk-UA": {
-                damp: /плісняв|цвіл|волог/, leak: /протікан|теч|труб|витік/, heating: /опален|гаряч/,
-                electrical: /електр|розет/, structural: /тріщин|структур/,
-                bedroom: /спальн|кімнат/, wall: /стін/, ceiling: /стел/, rain: /дощ/
+                damp: /плісняв|цвіл|волог/, leak: /протікан|теч|труб|витік|каналіз/, heating: /опален|гаряч|котел/,
+                electrical: /електр|розет|сигналіз/, carpentry: /двер|вікн|замок/,
+                communal: /спільн|паркан|двір|зовніш/, structural: /тріщин|структур|дах|штукатур/,
+                bedroom: /спальн|кімнат/, wall: /стін/, ceiling: /стел/, rain: /дощ/,
+                vulnerability: /астм|дитин|літн|обмежен.*рух/
             },
             "ru-RU": {
-                damp: /плесен|сырост|влажн/, leak: /протека|теч|труб|утечк/, heating: /отоплен|горяч/,
-                electrical: /электр|розет/, structural: /трещин|структур/,
-                bedroom: /спальн|комнат/, wall: /стен/, ceiling: /потол/, rain: /дожд/
+                damp: /плесен|сырост|влажн/, leak: /протека|теч|труб|утечк|канализац/, heating: /отоплен|горяч|котел/,
+                electrical: /электр|розет|сигнализац/, carpentry: /двер|окн|замок/,
+                communal: /общ.*зон|забор|двор|внешн/, structural: /трещин|структур|крыш|штукатур/,
+                bedroom: /спальн|комнат/, wall: /стен/, ceiling: /потол/, rain: /дожд/,
+                vulnerability: /астм|ребен|ребён|пожил|ограничен.*движ/
             },
             "ro-RO": {
-                damp: /mucegai|umezeal|igrasie/, leak: /scurg|pierder|teava|conducta/, heating: /incalz|caldura|apa calda/,
-                electrical: /electric|priza/, structural: /fisur|crapatur|structural/,
-                bedroom: /dormitor|camera/, wall: /peret/, ceiling: /tavan/, rain: /ploaie/
+                damp: /mucegai|umezeal|igrasie/, leak: /scurg|pierder|teava|conducta|canaliz/,
+                heating: /incalz|caldura|apa calda|centrala/, electrical: /electric|priza|alarma/,
+                carpentry: /usa|usi|fereastr|incuiet|lacat/, communal: /spatiu comun|gard|curte|exterior/,
+                structural: /fisur|crapatur|structural|acoperis|tencuial/, bedroom: /dormitor|camera/,
+                wall: /peret/, ceiling: /tavan/, rain: /ploaie/, vulnerability: /astm|copil|varstnic|mobilitate redusa/
             },
             "pt-PT": {
-                damp: /bolor|humidade|umidade|infiltr/, leak: /fuga|infiltr|cano|tubo|vazamento/, heating: /aquec|agua quente/,
-                electrical: /eletric|tomada/, structural: /fissura|rachadura|estrutural/,
-                bedroom: /quarto/, wall: /parede/, ceiling: /teto/, rain: /chuva/
+                damp: /bolor|humidade|umidade|infiltr/, leak: /fuga|cano|tubo|vazamento|canaliz/,
+                heating: /aquec|agua quente|caldeira/, electrical: /eletric|tomada|alarme/,
+                carpentry: /porta|janel|fechadura|trinco|carpint/, communal: /area comum|vedacao|jardim|exterior/,
+                structural: /fissura|rachadura|estrutural|telhado|reboco/, bedroom: /quarto/,
+                wall: /parede/, ceiling: /teto/, rain: /chuva/, vulnerability: /asma|crianc|idoso|mobilidade reduzida/
             },
             "hi-IN": {
-                damp: /सीलन|नमी|फफूंदी|फफूंद/, leak: /रिसाव|लीक|पाइप|पानी/, heating: /हीटिंग|गर्म पानी|गरम पानी/,
-                electrical: /बिजली|सॉकेट/, structural: /दरार|संरचनात्मक/,
-                bedroom: /शयनकक्ष|बेडरूम|कमरे/, wall: /दीवार/, ceiling: /छत/, rain: /बारिश/
+                damp: /सीलन|नमी|फफूंदी|फफूंद/, leak: /रिसाव|लीक|पाइप|पानी|नाली/,
+                heating: /हीटिंग|गर्म पानी|गरम पानी|बॉयलर/, electrical: /बिजली|सॉकेट|अलार्म/,
+                carpentry: /दरवाजा|दरवाज़ा|खिड़की|ताला/, communal: /साझा क्षेत्र|बाड़|बगीचा|बाहरी/,
+                structural: /दरार|संरचनात्मक|छत|प्लास्टर/, bedroom: /शयनकक्ष|बेडरूम|कमरे/,
+                wall: /दीवार/, ceiling: /छत/, rain: /बारिश/, vulnerability: /अस्थमा|बच्च|बुजुर्ग|चलने में कठिनाई/
             },
             "ar-SA": {
-                damp: /عفن|رطوب/, leak: /تسرب|ماء|أنبوب/, heating: /تدفئة|تسخين|ساخن/,
-                electrical: /كهرباء|مقبس/, structural: /تصدع|شق/,
-                bedroom: /غرفة النوم|غرفة/, wall: /جدار/, ceiling: /سقف/, rain: /مطر/
+                damp: /عفن|رطوب/, leak: /تسرب|ماء|أنبوب|صرف/, heating: /تدفئة|تسخين|ساخن|غلاية/,
+                electrical: /كهرباء|مقبس|إنذار/, carpentry: /باب|نافذة|قفل|نجار/,
+                communal: /منطقة مشتركة|سياج|حديقة|خارجي/, structural: /تصدع|شق|سقف|جص/,
+                bedroom: /غرفة النوم|غرفة/, wall: /جدار/, ceiling: /سقف/, rain: /مطر/,
+                vulnerability: /ربو|طفل|مسن|محدود.*الحركة/
             }
-        }[voiceLanguage];
-        const detectedType = ["damp", "leak", "heating", "electrical", "structural"]
+        };
+        const patterns = patternsByLanguage[voiceLanguage];
+        if (!patterns) return "Resident provided a voice report. Review the original transcript and assess the repair issue.";
+        const detectedType = ["damp", "leak", "heating", "electrical", "carpentry", "communal", "structural"]
             .find(type => patterns[type].test(normalized));
         const type = detectedType || document.getElementById("category").value;
         const location = patterns.bedroom.test(normalized) ? "in the bedroom" : "at the property";
@@ -1859,21 +1984,94 @@
         if (type === "damp") {
             summary = `Resident reports damp and mould ${surface ? `${surface} ` : ""}${location}.`;
         } else if (type === "leak") {
-            summary = `Resident reports a water leak ${location}.`;
+            summary = `Resident reports a plumbing, leak or drainage issue ${location}.`;
         } else if (type === "heating") {
             summary = `Resident reports loss of heating and hot water ${location}.`;
         } else if (type === "electrical") {
             summary = `Resident reports an electrical safety issue ${location}.`;
+        } else if (type === "carpentry") {
+            summary = `Resident reports a doors, windows, locks or carpentry issue ${location}.`;
+        } else if (type === "communal") {
+            summary = `Resident reports a communal-area, fencing or external maintenance issue ${location}.`;
         } else {
             summary = `Resident reports a structural defect ${location}.`;
         }
         if (patterns.rain.test(normalized)) summary += " The issue worsens after rainfall.";
-        if (!detectedType) summary += " Review the original transcript for further details.";
+        if (patterns.vulnerability.test(normalized)) summary += " The transcript may mention a vulnerability or accessibility need; check the original.";
+        if (!detectedType) summary += " Review the original transcript for specific repair details.";
         return summary;
+    }
+    async function translateWithMyMemory(transcript, voiceLanguage) {
+        const sourceCodes = {
+            "tr-TR": "tr", "pl-PL": "pl", "uk-UA": "uk", "ru-RU": "ru",
+            "ro-RO": "ro", "pt-PT": "pt", "hi-IN": "hi", "ar-SA": "ar"
+        };
+        const sourceCode = sourceCodes[voiceLanguage];
+        if (!sourceCode) throw new Error(`MyMemory does not support source language ${voiceLanguage}.`);
+        if (typeof window.fetch !== "function" || typeof window.AbortController !== "function") {
+            throw new Error("MyMemory translation is unavailable in this browser.");
+        }
+        const endpoint = new URL("https://api.mymemory.translated.net/get");
+        endpoint.searchParams.set("q", transcript);
+        endpoint.searchParams.set("langpair", `${sourceCode}|en`);
+        const controller = new AbortController();
+        const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+        try {
+            const response = await window.fetch(endpoint.toString(), { signal: controller.signal });
+            if (!response.ok) throw new Error(`MyMemory request failed with HTTP ${response.status}.`);
+            const result = await response.json();
+            if (Number(result.responseStatus) !== 200) {
+                throw new Error(`MyMemory returned translation status ${result.responseStatus || "unknown"}.`);
+            }
+            const translated = result.responseData && typeof result.responseData.translatedText === "string"
+                ? result.responseData.translatedText.trim()
+                : "";
+            if (!translated || translated.toLocaleLowerCase() === transcript.trim().toLocaleLowerCase()) {
+                throw new Error("MyMemory returned no usable English translation.");
+            }
+            if (translated.length > 700) throw new Error("The translated text exceeds the report length limit.");
+            return translated;
+        } finally {
+            window.clearTimeout(timeoutId);
+        }
+    }
+    async function translateRecognizedTranscript(transcript, voiceLanguage) {
+        const original = transcript.trim();
+        if (!original) return;
+        const requestId = ++voiceTranslationRequest;
+        const originalField = document.getElementById("originalTranscript");
+        const description = document.getElementById("description");
+        const localSummary = translateVoiceTranscript(original, voiceLanguage);
+        description.value = localSummary;
+        syncVoiceLabels();
+        if (voiceLanguage === "en-GB") {
+            document.getElementById("voiceStatus").textContent = t("voiceCaptured");
+            return;
+        }
+        if (!document.getElementById("translationApiConsent").checked) {
+            document.getElementById("voiceStatus").textContent = t("voiceTranslationLocalOnly");
+            return;
+        }
+        document.getElementById("voiceStatus").textContent = t("voiceTranslating");
+        try {
+            const translated = await translateWithMyMemory(original, voiceLanguage);
+            if (requestId !== voiceTranslationRequest || originalField.value.trim() !== original ||
+                originalField.dataset.language !== voiceLanguage ||
+                !document.getElementById("translationApiConsent").checked) return;
+            description.value = translated;
+            document.getElementById("voiceStatus").textContent = t("voiceTranslationApiSuccess");
+        } catch (error) {
+            if (requestId !== voiceTranslationRequest || originalField.value.trim() !== original ||
+                originalField.dataset.language !== voiceLanguage) return;
+            description.value = localSummary;
+            document.getElementById("voiceStatus").textContent = t("voiceTranslationFallback");
+        }
+        syncVoiceLabels();
     }
     function setVoiceTranscript(transcript, voiceLanguage, statusKey, englishTranslation) {
         const original = transcript.trim();
         if (!original) return;
+        voiceTranslationRequest += 1;
         const originalField = document.getElementById("originalTranscript");
         document.getElementById("voiceLanguage").value = voiceLanguage;
         originalField.value = original;
@@ -1928,8 +2126,10 @@
         recognition.onend = () => {
             if (voiceRecognition === recognition) voiceRecognition = null;
             document.getElementById("voiceButton").textContent = t("voiceButton");
-            if (!recognitionFailed && document.getElementById("originalTranscript").value.trim()) {
+            const transcript = document.getElementById("originalTranscript").value.trim();
+            if (!recognitionFailed && transcript) {
                 document.getElementById("voiceStatus").textContent = t("voiceCaptured");
+                translateRecognizedTranscript(transcript, voiceLanguage);
             }
         };
         try {
@@ -1946,6 +2146,7 @@
         setVoiceTranscript(example.original, voiceLanguage, "voiceSimulated", example.english);
     }
     function clearVoiceReport() {
+        voiceTranslationRequest += 1;
         stopGuideSpeech();
         if (voiceRecognition) {
             voiceRecognition.abort();
@@ -2203,10 +2404,16 @@
         const voiceBadge = showVoiceOriginal && report.voiceTranslated
             ? `<span class="voice-badge">${escapeHtml(t("voiceBadge"))} (${escapeHtml(getVoiceLanguageName(report.voiceLanguage))} → English)</span>`
             : "";
+        const listenEnglishButton = showVoiceOriginal && report.voiceTranslated
+            ? `<div class="case-speech-controls">
+                <button class="small-button listen-english-button" type="button" data-action="listen-english" data-report-id="${safeReportId}">${escapeHtml(t("listenEnglish"))}</button>
+                <span class="case-speech-status" role="status" aria-live="polite"></span>
+            </div>`
+            : "";
         const originalTranscript = showVoiceOriginal && report.originalTranscript
             ? `<div class="original-transcript">
-                <button class="original-toggle" type="button" data-action="original" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("showOriginal"))}</button>
-                <p class="original-transcript-text" hidden><strong>${escapeHtml(getVoiceLanguageName(report.voiceLanguage))} (${escapeHtml(report.voiceLanguage)})</strong><br>${escapeHtml(report.originalTranscript)}</p>
+                <button class="original-toggle" type="button" data-action="original" data-report-id="${safeReportId}">${escapeHtml(t("hideOriginal"))}</button>
+                <p class="original-transcript-text"><strong>${escapeHtml(t("originalArchiveLabel"))} · ${escapeHtml(getVoiceLanguageName(report.voiceLanguage))} (${escapeHtml(report.voiceLanguage)})</strong><br>${escapeHtml(report.originalTranscript)}</p>
             </div>`
             : "";
         const vulnerabilityLabels = {
@@ -2303,6 +2510,7 @@
             ${dispatchBadge}
             <div class="ticket-category">${showVoiceOriginal ? `<span class="work-code-badge">[${escapeHtml(workCode)}]</span>` : ""}${escapeHtml(category)}</div>
             <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
+            ${listenEnglishButton}
             ${workOrderMarkup}
             ${dispatchSlaBar}
             ${vulnerabilityMarkup}
@@ -2614,6 +2822,10 @@
         if (!button) return;
         const report = reports.find(item => item.id === button.dataset.reportId);
         if (!report) return;
+        if (button.dataset.action === "listen-english") {
+            listenToReportInEnglish(report, button);
+            return;
+        }
         if (button.dataset.action === "original") {
             const originalText = button.parentElement.querySelector(".original-transcript-text");
             originalText.hidden = !originalText.hidden;
@@ -2675,6 +2887,14 @@
         updateSpeechPackNotice("", false);
         updateQuickFixGuide();
         renderTenantCaseTimeline();
+    });
+    document.getElementById("translationApiConsent").addEventListener("change", event => {
+        const originalField = document.getElementById("originalTranscript");
+        const transcript = originalField.value.trim();
+        const voiceLanguage = originalField.dataset.language;
+        if (!transcript || !voiceLanguage || voiceRecognition) return;
+        if (!event.currentTarget.checked) voiceTranslationRequest += 1;
+        translateRecognizedTranscript(transcript, voiceLanguage);
     });
     document.getElementById("tenantTimelineCase").addEventListener("change", renderTenantCaseTimeline);
     document.getElementById("guideDialog").addEventListener("cancel", stopGuideSpeech);
