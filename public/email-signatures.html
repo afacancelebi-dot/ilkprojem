@@ -4,23 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CivicGuard role-based email signatures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #0B1F3A; background: #F8FAFC; }
+    :root { color-scheme: light; font-family: Inter, Arial, Helvetica, sans-serif; color: #0B0C0C; background: #F3F2F1; }
     * { box-sizing: border-box; }
     body { max-width: 900px; margin: 0 auto; padding: 28px 18px 48px; }
-    h1, h2 { color: #0B1F3A; }
+    h1, h2 { color: #0B1F3A; font-family: "Plus Jakarta Sans", Inter, Arial, sans-serif; }
+    :where(a, [contenteditable="true"]):focus-visible { outline: 3px solid #0B0C0C; outline-offset: 2px; box-shadow: 0 0 0 6px #FFDD00; }
     h1 { font-size: 1.7rem; }
     h2 { margin-top: 32px; font-size: 1.15rem; }
-    .intro, .legal { color: #46576b; line-height: 1.55; }
-    .signature { width: 100%; max-width: 680px; padding: 18px; border: 1px solid #dce5ed; border-left: 5px solid #0E7C54; background: #fff; }
+    .intro, .legal { max-width: 65ch; color: #505A5F; line-height: 1.55; }
+    .signature { width: 100%; max-width: 680px; padding: 18px; border: 1px solid #B1B4B6; border-left: 5px solid #00703C; background: #fff; }
     .signature table { border-collapse: collapse; width: 100%; }
     .signature td { vertical-align: middle; }
-    .photo { width: 72px; height: 72px; border: 1px dashed #0E7C54; background: #ECFDF5; color: #0B1F3A; text-align: center; vertical-align: middle !important; font-size: 12px; }
+    .photo { width: 72px; height: 72px; border: 1px dashed #00703C; background: #ECFDF5; color: #0B1F3A; text-align: center; vertical-align: middle !important; font-size: 12px; }
     .details { padding-left: 16px; }
     .name { color: #0B1F3A; font-size: 17px; font-weight: 700; }
     .title { margin-top: 4px; color: #16325C; font-size: 13px; font-weight: 700; }
-    .contact { margin-top: 9px; color: #46576b; font-size: 12px; line-height: 1.65; }
-    a { color: #0E7C54; text-decoration: none; }
+    .contact { margin-top: 9px; color: #505A5F; font-size: 12px; line-height: 1.65; }
+    a { color: #00703C; text-decoration: none; }
     .logo { display: block; width: 205px; max-width: 100%; height: auto; margin: 15px 0 0; }
     .legal { max-width: 680px; margin-top: 9px; font-size: 11px; }
     .editable { outline: 1px dashed #9aa8b6; outline-offset: 3px; }
