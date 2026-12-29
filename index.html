@@ -50,7 +50,7 @@
         .pilot-banner { display: flex; align-items: center; gap: 11px; margin: 0 0 18px; padding: 13px 16px; border: 1px solid #cfe0ee; border-radius: 9px; background: #edf5fb; color: #244764; font-size: .91rem; }
         .pilot-banner .dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #238567; box-shadow: 0 0 0 4px #d8eee5; }
         .pilot-banner strong { color: var(--navy); }
-        .tab-bar { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+        .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
         .tab-button { width: auto; margin: 0; padding: 11px 17px; color: var(--muted); background: transparent; border: 0; border-bottom: 3px solid transparent; font-size: .91rem; font-weight: 700; }
         .tab-button:hover { color: var(--navy); background: #edf2f7; }
         .tab-button[aria-selected="true"] { color: var(--blue); border-bottom-color: var(--blue); }
@@ -125,6 +125,32 @@
         .score-badge.high { background: #ffebeb; color: #a12525; }
         .score-badge.medium { background: #fff4df; color: #8a5007; }
         .ticket-category { margin: 9px 0 4px; color: #263f58; font-size: .86rem; font-weight: 750; }
+        .work-code-badge { display: inline-block; margin-right: 6px; padding: 2px 6px; border-radius: 5px; background: #eaf3fb; color: #174e78; font-size: .72rem; font-weight: 800; letter-spacing: .02em; vertical-align: 1px; }
+        .job-instruction { margin-top: 10px; padding: 9px 11px; border-left: 3px solid var(--blue); border-radius: 5px; background: #f2f7fb; color: #29415b; font-size: .78rem; }
+        .job-instruction strong { display: block; margin-bottom: 3px; color: var(--navy); }
+        .job-instruction p { margin: 0; }
+        .dispatch-sla-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 10px; padding: 10px; border: 1px solid #cbd8e4; border-radius: 7px; background: #f8fafc; }
+        .dispatch-sla-cell { min-width: 0; }
+        .dispatch-sla-cell > span:first-child { display: block; margin-bottom: 3px; color: #52677d; font-size: .68rem; font-weight: 750; letter-spacing: .025em; text-transform: uppercase; }
+        .dispatch-sla-cell strong { display: block; color: var(--navy); font-size: .77rem; overflow-wrap: anywhere; }
+        .dispatch-sla-target { margin-top: 2px; color: var(--muted); font-size: .68rem; }
+        .sla-status-chip { display: inline-block; margin-top: 5px; padding: 3px 7px; border-radius: 999px; font-size: .68rem; font-weight: 800; }
+        .sla-status-chip.good, .sla-status-chip.met { background: #e1f2e8; color: #176444; }
+        .sla-status-chip.warning { background: #fff2d8; color: #805711; }
+        .sla-status-chip.urgent, .sla-status-chip.overdue, .sla-status-chip.missed { background: #fde8e8; color: #982c2c; }
+        .sla-status-chip.unverified { background: #eef2f6; color: #52677d; }
+        .report-confirmation { margin-top: 14px; padding: 15px; border: 1px solid #b8ddca; border-left: 4px solid var(--green); border-radius: 8px; background: #eff9f3; color: #234a39; }
+        .report-confirmation h2 { margin: 0; color: #176444; font-size: 1rem; }
+        .report-confirmation-message { margin: 5px 0 11px; font-size: .84rem; }
+        .report-confirmation dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+        .report-confirmation dl div { min-width: 0; }
+        .report-confirmation dt { color: #52677d; font-size: .72rem; font-weight: 700; }
+        .report-confirmation dd { margin: 2px 0 0; color: var(--navy); font-size: .85rem; font-weight: 750; overflow-wrap: anywhere; }
+        .dispatch-badge { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid #b8ddca; border-radius: 6px; background: #eff9f3; color: #176444; font-size: .74rem; }
+        .integration-preview { margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+        .integration-preview summary { color: var(--navy); cursor: pointer; font-size: .82rem; font-weight: 750; }
+        .integration-preview p { margin: 8px 0; color: var(--muted); font-size: .75rem; }
+        .integration-preview pre { max-height: 360px; overflow: auto; margin: 0; padding: 12px; border-radius: 6px; background: #10233f; color: #edf5fb; font: .72rem/1.5 Consolas, "Courier New", monospace; white-space: pre; }
         .ticket-desc { margin: 0; color: #52677d; font-size: .82rem; overflow-wrap: anywhere; }
         .vulnerability-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
         .vulnerability-flags strong { color: #594117; font-size: .71rem; }
@@ -254,6 +280,7 @@
         @media (max-width: 600px) {
             :root { font-size: 17px; }
             .shell { padding: 14px 13px 28px; }
+            .tab-button { flex: 1 1 100%; text-align: left; }
             .topbar { align-items: flex-start; gap: 10px; }
             .brand { gap: 9px; min-width: 0; }
             .brand-name { font-size: .97rem; }
@@ -267,6 +294,8 @@
             .kpi-value { font-size: 1.4rem; }
             .field-grid, .voice-controls { grid-template-columns: 1fr; gap: 0; }
             .voice-controls { gap: 8px; }
+            .report-confirmation dl { grid-template-columns: 1fr; }
+            .dispatch-sla-bar { grid-template-columns: 1fr; }
             .statutory-timeline-header { flex-direction: column; }
             .policy-badge { flex: 0 1 auto; max-width: 100%; }
             .statutory-grid, .timeline-step-list { grid-template-columns: 1fr; }
@@ -371,6 +400,7 @@
     <nav class="tab-bar" role="tablist" aria-label="Demo views">
         <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" data-view="tenant" data-i18n="tenantTab">Tenant View (Kiracı Ekranı)</button>
         <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
+        <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" data-view="field" data-i18n="fieldTab">Field Operative View (Saha Ekibi Ekranı)</button>
     </nav>
 
     <section class="role-transition" id="roleTransition" aria-labelledby="roleTransitionHeading" hidden>
@@ -451,11 +481,13 @@
                     <div>
                         <label class="field-label" for="category" data-i18n="categoryLabel">Category</label>
                         <select class="field-control" id="category" required>
-                            <option value="damp" data-i18n="catDamp">Damp &amp; Mould / Rutubet ve Küf</option>
-                            <option value="leak" data-i18n="catLeak">Water Leak / Su Kaçağı</option>
-                            <option value="heating" data-i18n="catHeating">Heating &amp; Hot Water / Isıtma</option>
-                            <option value="electrical" data-i18n="catElectrical">Electrical / Elektrik</option>
-                            <option value="structural" data-i18n="catStructural">Structural / Yapısal</option>
+                            <option value="damp" data-i18n="catDamp">Damp, Mould &amp; Condensation</option>
+                            <option value="heating" data-i18n="catHeating">Heating, Boiler &amp; Hot Water</option>
+                            <option value="leak" data-i18n="catLeak">Plumbing, Leaks &amp; Drainage</option>
+                            <option value="electrical" data-i18n="catElectrical">Electrical, Lighting &amp; Alarms</option>
+                            <option value="carpentry" data-i18n="catCarpentry">Doors, Windows, Locks &amp; Carpentry</option>
+                            <option value="structural" data-i18n="catStructural">Plastering, Roof &amp; Brickwork</option>
+                            <option value="communal" data-i18n="catCommunal">Communal Areas, Fencing &amp; External</option>
                         </select>
                     </div>
                     <div>
@@ -504,6 +536,14 @@
                 <div id="riskStatutoryTimeline" hidden></div>
                 <button class="primary-button" type="submit" data-i18n="submitReport">Submit demo report</button>
             </form>
+            <section class="report-confirmation" id="reportConfirmation" role="status" aria-live="polite" aria-atomic="true" hidden>
+                <h2 data-i18n="reportConfirmationTitle">Report received</h2>
+                <p class="report-confirmation-message" id="reportConfirmationMessage"></p>
+                <dl>
+                    <div><dt data-i18n="reportConfirmationReference">Reference</dt><dd id="reportConfirmationReference"></dd></div>
+                    <div><dt data-i18n="reportConfirmationCategory">Category</dt><dd id="reportConfirmationCategory"></dd></div>
+                </dl>
+            </section>
         </article>
 
         <article class="card" id="tenantQueueCard" hidden>
@@ -590,11 +630,13 @@
                     <label class="field-label" for="filterCategory" data-i18n="filterCategoryLabel">Work type</label>
                     <select class="field-control compact" id="filterCategory">
                         <option value="all" data-i18n="filterAll">All</option>
-                        <option value="damp" data-i18n="catDamp">Damp &amp; Mould / Rutubet ve Küf</option>
-                        <option value="leak" data-i18n="catLeak">Water Leak / Su Kaçağı</option>
-                        <option value="heating" data-i18n="catHeating">Heating &amp; Hot Water / Isıtma</option>
-                        <option value="electrical" data-i18n="catElectrical">Electrical / Elektrik</option>
-                        <option value="structural" data-i18n="catStructural">Structural / Yapısal</option>
+                        <option value="damp" data-i18n="catDamp">Damp, Mould &amp; Condensation</option>
+                        <option value="heating" data-i18n="catHeating">Heating, Boiler &amp; Hot Water</option>
+                        <option value="leak" data-i18n="catLeak">Plumbing, Leaks &amp; Drainage</option>
+                        <option value="electrical" data-i18n="catElectrical">Electrical, Lighting &amp; Alarms</option>
+                        <option value="carpentry" data-i18n="catCarpentry">Doors, Windows, Locks &amp; Carpentry</option>
+                        <option value="structural" data-i18n="catStructural">Plastering, Roof &amp; Brickwork</option>
+                        <option value="communal" data-i18n="catCommunal">Communal Areas, Fencing &amp; External</option>
                     </select>
                 </div>
                 <div>
@@ -632,12 +674,51 @@
                         <option value="teamPlumbing" data-i18n="teamPlumbing">Plumbing Repairs Team</option>
                         <option value="teamHeating" data-i18n="teamHeating">Heating &amp; Hot Water Team</option>
                         <option value="teamElectrical" data-i18n="teamElectrical">Electrical Repairs Team</option>
+                        <option value="teamCarpentry" data-i18n="teamCarpentry">CBH In-House Carpentry &amp; Joinery Team</option>
                         <option value="teamStructural" data-i18n="teamStructural">Building &amp; Structural Team</option>
+                        <option value="teamExternal" data-i18n="teamExternal">CBH External &amp; Estates Team</option>
                     </select>
                 </div>
             </div>
             <div class="queue-list" id="dashboardTickets"></div>
         </article>
+        <details class="integration-preview">
+            <summary data-i18n="integrationPreviewTitle">Integration Readiness: HACT / REST API JSON Payload Preview (Demo)</summary>
+            <p data-i18n="integrationPreviewNote">Preview of the most recent local case; illustrative only. No HACT / REST API request is sent.</p>
+            <pre id="integrationPayloadPreview" data-i18n-aria-label="payloadPreviewLabel" aria-label="Demo integration payload"></pre>
+        </details>
+    </section>
+
+    <section class="dashboard-view field-view" id="fieldView" role="tabpanel" aria-labelledby="fieldTab" hidden>
+        <div class="dashboard-intro">
+            <div>
+                <h2 data-i18n="fieldHeading">Field Operative View</h2>
+                <p data-i18n="fieldIntro">Review auto-dispatched jobs, CBH work codes and standard job instructions.</p>
+            </div>
+        </div>
+        <div class="workflow-toolbar">
+            <div>
+                <label class="field-label" for="fieldTeam" data-i18n="fieldTeamLabel">Assigned CBH team</label>
+                <select class="field-control compact" id="fieldTeam">
+                    <option value="all" data-i18n="fieldAllTeams">All assigned teams</option>
+                    <option value="teamDamp" data-i18n="teamDamp">CBH Damp &amp; Mould Specialist Team</option>
+                    <option value="teamHeating" data-i18n="teamHeating">Gas &amp; Heating Contractor - External Partner</option>
+                    <option value="teamPlumbing" data-i18n="teamPlumbing">CBH In-House Plumbing Team</option>
+                    <option value="teamElectrical" data-i18n="teamElectrical">CBH In-House Electrical Team</option>
+                    <option value="teamCarpentry" data-i18n="teamCarpentry">CBH In-House Carpentry &amp; Joinery Team</option>
+                    <option value="teamStructural" data-i18n="teamStructural">CBH Building &amp; Structural Team</option>
+                    <option value="teamExternal" data-i18n="teamExternal">CBH External &amp; Estates Team</option>
+                </select>
+            </div>
+            <div>
+                <label class="field-label" for="fieldActor" data-i18n="fieldActorLabel">Field operative (demo)</label>
+                <select class="field-control compact" id="fieldActor">
+                    <option value="fieldA" data-i18n="actorFieldA">Field Operative A (demo)</option>
+                    <option value="fieldB" data-i18n="actorFieldB">Field Operative B (demo)</option>
+                </select>
+            </div>
+        </div>
+        <div class="queue-list" id="fieldTickets"></div>
     </section>
 
     <p class="disclaimer" data-i18n="disclaimer">Simulation only: this prototype is not connected to CBH and is not legal advice. Sample cases, risk scores, timer deadlines, compliance status and compensation estimates are illustrative, not a determination of statutory compliance. Reports and photos stay in this browser's local storage.</p>
@@ -698,14 +779,15 @@
         en: {
             brandSuffix: "Housing Compliance", reset: "Reset Demo", pilotTitle: "Pilot Demonstration Environment",
             pilotReady: "Ready for CBH Integration", tenantTab: "Tenant View (Kiracı Ekranı)",
-            dashboardTab: "Council Officer Dashboard (Belediye Yönetim Paneli)", activeRepairs: "Active Repairs",
+            dashboardTab: "Council Officer Dashboard (Belediye Yönetim Paneli)",
+            fieldTab: "Field Operative View (Saha Ekibi Ekranı)", activeRepairs: "Active Repairs",
             activeNote: "Open reports in this demo", awaabAlerts: "Awaab's Law Alerts",
             alertNote: "High-risk cases · demo timer activated", ombudsmanScore: "Ombudsman Shield Score",
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
             compensationNote: "Estimated exposure avoided · simulation", reportHeading: "Report a housing issue",
             reportIntro: "Create a local demo case and follow its progress.", categoryLabel: "Category",
             quickGuideTitle: "Optional Boiler Checks", quickGuideIntro: "Look at the pressure gauge only. This is not repair advice; follow your boiler manual and report concerns to CBH.",
-            guideAvailabilityNote: "An optional visual and audio guide opens for Heating & Hot Water. Other issue types can be reported directly.",
+            guideAvailabilityNote: "An optional visual and audio guide opens for Heating, Boiler & Hot Water. Other issue types can be reported directly.",
             guideDialogTitle: "Optional boiler checks",
             guideConsentHeading: "Before viewing these optional checks",
             guideConsentMessage: "This prototype guide has not been approved by CBH. It is voluntary and covers visual checks only, not repairs. You can skip it and report the issue. It does not submit or cancel a report or appointment and is not a waiver of your rights. Stop if anything seems unsafe.",
@@ -730,9 +812,14 @@
             samplePostcode: "DEMO", addressRequiredError: "Enter the property address.",
             postcodeRequiredError: "Enter a valid UK postcode.",
             contactDetailsHint: "Name is optional. Use fictional details for this demo; information stays in this browser.",
-            catDamp: "Damp & Mould / Rutubet ve Küf", catLeak: "Water Leak / Su Kaçağı",
-            catHeating: "Heating & Hot Water / Isıtma", catElectrical: "Electrical / Elektrik",
-            catStructural: "Structural / Yapısal", areaLabel: "Area / Neighbourhood",
+            catDamp: "Damp, Mould & Condensation",
+            catHeating: "Heating, Boiler & Hot Water",
+            catLeak: "Plumbing, Leaks & Drainage",
+            catElectrical: "Electrical, Lighting & Alarms",
+            catCarpentry: "Doors, Windows, Locks & Carpentry",
+            catStructural: "Plastering, Roof & Brickwork",
+            catCommunal: "Communal Areas, Fencing & External",
+            areaLabel: "Area / Neighbourhood",
             vulnerabilityLabel: "Household vulnerability indicators", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Written issue report",
@@ -769,23 +856,49 @@
             filterCaption: "Case filters", noFilteredCases: "No cases match these filters.",
             savingsCaption: "Self-help demo outcomes", preventedCallouts: "Resident-reported resolutions (demo)",
             savedBudget: "Illustrative value estimate (demo)", savingsNote: "Estimate only · £120 per resident-reported outcome; no callout is cancelled",
-            teamDamp: "Damp & Mould Team", teamPlumbing: "Plumbing Repairs Team",
-            teamHeating: "Heating & Hot Water Team", teamElectrical: "Electrical Repairs Team",
-            teamStructural: "Building & Structural Team", assignedTeamLabel: "Assigned team",
-            assignmentRule: "Suggested route is based on work type; the selected area is shown for local allocation.",
+            teamDamp: "CBH Damp & Mould Specialist Team",
+            teamHeating: "Gas & Heating Contractor - External Partner",
+            teamPlumbing: "CBH In-House Plumbing Team",
+            teamElectrical: "CBH In-House Electrical Team",
+            teamCarpentry: "CBH In-House Carpentry & Joinery Team",
+            teamStructural: "CBH Building & Structural Team",
+            teamExternal: "CBH External & Estates Team",
+            assignedTeamLabel: "Assigned team",
+            assignmentRule: "Auto-dispatch follows the CBH work code; the area is retained for local allocation.",
+            fieldHeading: "Field Operative View",
+            fieldIntro: "Review auto-dispatched jobs, CBH work codes and standard job instructions.",
+            fieldTeamLabel: "Assigned CBH team",
+            fieldAllTeams: "All assigned teams",
+            fieldActorLabel: "Field operative (demo)",
+            workCodeLabel: "CBH work code",
+            jobInstructionLabel: "Standard Job Instruction",
+            jobInstructionUnavailable: "No standard instruction is configured for this category.",
             updateWork: "Update assignment / progress", statusNew: "New", statusAssigned: "Assigned",
             statusInProgress: "In progress", statusWaiting: "Awaiting access / parts",
             updateNoteLabel: "Work update / resolution note", updateNotePlaceholder: "Add what was done or what is blocking progress...",
             saveWorkUpdate: "Save work update (demo)", workflowNoteRequired: "Add a short note before marking the case resolved.",
             workflowUpdated: "Demo work update saved.", invalidWorkflowSelection: "Choose a valid team, status and demo operator.",
             activityHeading: "Work history",
-            lastUpdated: "Last updated", routedNote: "Auto-routed by work type; area retained for geographic allocation (demo).",
+            lastUpdated: "Last updated", routedNote: "Auto-dispatched to the mapped CBH team with its standard job instruction (demo).",
             legacyWorkflowNote: "Existing demo resolution imported into the work history.",
             systemActor: "Demo auto-router",
             disclaimer: "Simulation only: this prototype is not connected to CBH and is not legal advice. Sample cases, risk scores, timer deadlines, compliance status, team routing, demo identities and compensation estimates are illustrative, not real dispatch or a determination of statutory compliance. Reports and photos stay in this browser's local storage.",
             close: "Close", printPdf: "Print / Save as PDF", riskLabel: "Risk score", timerLabel: "Statutory inspection timer",
             timerLeft: "left for demo inspection deadline", deadlinePassed: "demo timer elapsed",
             responseTimer: "24h response timer", responseLeft: "left",
+            dispatchSlaLabel: "Dispatch & SLA tracking",
+            dispatchedAtLabel: "Dispatched At",
+            targetDeadlineLabel: "Target Deadline (Demo)",
+            completedAtLabel: "Completed At",
+            dueLabel: "Due",
+            sla24hTarget: "24-hour high-priority response target",
+            sla7dTarget: "7-day inspection target",
+            slaTimeLeft: "left",
+            slaOverdueBy: "overdue by",
+            slaMet: "Met SLA",
+            slaMissed: "SLA missed",
+            slaUnverified: "SLA result unverified",
+            slaNotRecorded: "Not recorded",
             responseExpired: "response timer elapsed", high: "HIGH RISK",
             medium: "ELEVATED", low: "ROUTINE", statusOpen: "Open", statusResolved: "Resolved (demo)",
             generateCertificate: "Generate Ombudsman Audit Certificate", complianceOk: "Within illustrative demo timer",
@@ -822,19 +935,31 @@
             pendingUpdate: "Not yet recorded",
             communicationHeading: "Communication history",
             noCommunication: "No communication history is available.",
-            notRecorded: "Not recorded"
+            notRecorded: "Not recorded",
+            reportConfirmationTitle: "Report received",
+            reportConfirmationMessage: "Your report has been logged and routed to the relevant maintenance team.",
+            reportConfirmationReference: "Reference",
+            reportConfirmationCategory: "Category",
+            autoRoutedTo: "Auto-Routed to",
+            jobCodeLabel: "Job Code",
+            integrationPreviewTitle: "Integration Readiness: HACT / REST API JSON Payload Preview (Demo)",
+            integrationPreviewNote: "Preview of the most recent local case; illustrative only. No HACT / REST API request is sent.",
+            integrationSampleSource: "Fictional sample case",
+            integrationReportSource: "Local tenant demo report",
+            payloadPreviewLabel: "Demo integration payload"
         },
         tr: {
             brandSuffix: "Konut Uyumluluğu", reset: "Demoyu Sıfırla", pilotTitle: "Pilot Gösterim Ortamı",
             pilotReady: "CBH Entegrasyonuna Hazır", tenantTab: "Tenant View (Kiracı Ekranı)",
-            dashboardTab: "Council Officer Dashboard (Belediye Yönetim Paneli)", activeRepairs: "Aktif Arızalar",
+            dashboardTab: "Council Officer Dashboard (Belediye Yönetim Paneli)",
+            fieldTab: "Field Operative View (Saha Ekibi Ekranı)", activeRepairs: "Aktif Arızalar",
             activeNote: "Bu demodaki açık bildirimler", awaabAlerts: "Awaab's Law Uyarıları",
             alertNote: "Yüksek riskli kayıtlar · demo sayacı etkin", ombudsmanScore: "Ombudsman Koruma Skoru",
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
             compensationNote: "Tahmini önlenen maruziyet · simülasyon", reportHeading: "Konut sorununu bildir",
             reportIntro: "Yerel bir demo bildirimi oluşturun ve durumunu takip edin.", categoryLabel: "Kategori",
             quickGuideTitle: "İsteğe Bağlı Kombi Kontrolleri", quickGuideIntro: "Yalnızca basınç göstergesine bakın. Bu bir onarım önerisi değildir; kombi kılavuzunu izleyin ve endişenizi CBH'ye bildirin.",
-            guideAvailabilityNote: "İsteğe bağlı görsel ve sesli rehber Isıtma ve Sıcak Su seçeneğinde açılır. Diğer sorun türlerini doğrudan bildirebilirsiniz.",
+            guideAvailabilityNote: "İsteğe bağlı görsel ve sesli rehber Kombi, Isıtma ve Sıcak Su seçeneğinde açılır. Diğer sorun türlerini doğrudan bildirebilirsiniz.",
             guideDialogTitle: "İsteğe bağlı kombi kontrolleri",
             guideConsentHeading: "Bu isteğe bağlı kontrolleri görmeden önce",
             guideConsentMessage: "Bu demo rehberi CBH tarafından henüz onaylanmamıştır. İsteğe bağlıdır ve yalnızca görsel kontroller içerir; onarım talimatı değildir. İsterseniz atlayıp sorunu bildirebilirsiniz. Bildirimi veya randevuyu göndermez ya da iptal etmez; haklarınızdan feragat anlamına gelmez. Güvensiz bir durum fark ederseniz durun.",
@@ -859,9 +984,14 @@
             samplePostcode: "DEMO", addressRequiredError: "Konut adresini girin.",
             postcodeRequiredError: "Geçerli bir Birleşik Krallık posta kodu girin.",
             contactDetailsHint: "İsim isteğe bağlıdır. Demo için kurgusal bilgi kullanın; bilgiler bu tarayıcıda kalır.",
-            catDamp: "Damp & Mould / Rutubet ve Küf", catLeak: "Water Leak / Su Kaçağı",
-            catHeating: "Heating & Hot Water / Isıtma", catElectrical: "Electrical / Elektrik",
-            catStructural: "Structural / Yapısal", areaLabel: "Konum / Bölge",
+            catDamp: "Rutubet, Küf ve Yoğuşma",
+            catHeating: "Kombi, Isıtma ve Sıcak Su",
+            catLeak: "Su Kaçağı, Tesisat ve Giderler",
+            catElectrical: "Elektrik, Aydınlatma ve Duman Alarmı",
+            catCarpentry: "Kapı, Pencere, Kilit ve Marangozluk",
+            catStructural: "Sıva, Çatı, Duvar ve Genel Yapı",
+            catCommunal: "Ortak Alanlar, Bahçe Çiti ve Dış Mekan",
+            areaLabel: "Konum / Bölge",
             vulnerabilityLabel: "Hane hassasiyeti göstergeleri", childUnder5: "Child under 5 / 5 yaş altı çocuk",
             respiratory: "Respiratory condition / Astım veya solunum rahatsızlığı",
             elderly: "Elderly or vulnerable / Yaşlı veya hassas birey", descriptionLabel: "Yazılı bildirim (sorun açıklaması)",
@@ -898,10 +1028,23 @@
             filterCaption: "Kayıt filtreleri", noFilteredCases: "Bu filtrelerle eşleşen kayıt yok.",
             savingsCaption: "Kendi kendine rehber demo sonuçları", preventedCallouts: "Kiracının bildirdiği çözümler (demo)",
             savedBudget: "Örnek tahmini değer (demo)", savingsNote: "Yalnızca tahmin · kiracının bildirdiği sonuç başına £120; gerçek çağrı iptal edilmez",
-            teamDamp: "Rutubet ve Küf Ekibi", teamPlumbing: "Su Tesisatı Onarım Ekibi",
-            teamHeating: "Isıtma ve Sıcak Su Ekibi", teamElectrical: "Elektrik Onarım Ekibi",
-            teamStructural: "Bina ve Yapı Ekibi", assignedTeamLabel: "Atanan ekip",
-            assignmentRule: "Önerilen ekip iş türüne göre belirlenir; bölge bilgisi yerel iş dağılımı için gösterilir.",
+            teamDamp: "CBH Rutubet ve Küf Uzman Ekibi",
+            teamHeating: "Gaz ve Isıtma Yüklenicisi - Harici İş Ortağı",
+            teamPlumbing: "CBH Kurum İçi Su Tesisatı Ekibi",
+            teamElectrical: "CBH Kurum İçi Elektrik Ekibi",
+            teamCarpentry: "CBH Kurum İçi Marangozluk ve Doğrama Ekibi",
+            teamStructural: "CBH Bina ve Yapı Ekibi",
+            teamExternal: "CBH Dış Mekân ve Site Yönetimi Ekibi",
+            assignedTeamLabel: "Atanan ekip",
+            assignmentRule: "Otomatik yönlendirme CBH iş koduna göre yapılır; bölge yerel iş dağılımı için korunur.",
+            fieldHeading: "Field Operative View",
+            fieldIntro: "Otomatik atanan işleri, CBH iş kodlarını ve standart saha talimatlarını inceleyin.",
+            fieldTeamLabel: "Atanan CBH ekibi",
+            fieldAllTeams: "Tüm atanmış ekipler",
+            fieldActorLabel: "Saha görevlisi (demo)",
+            workCodeLabel: "CBH iş kodu",
+            jobInstructionLabel: "Standart Saha İş Talimatı",
+            jobInstructionUnavailable: "Bu kategori için standart talimat yapılandırılmamış.",
             updateWork: "Atama / ilerleme güncelle",
             statusNew: "Yeni", statusAssigned: "Atandı", statusInProgress: "İşlemde",
             statusWaiting: "Erişim / parça bekliyor",
@@ -909,13 +1052,26 @@
             saveWorkUpdate: "İş güncellemesini kaydet (demo)", workflowNoteRequired: "Kaydı çözüldü yapmadan önce kısa bir not ekleyin.",
             workflowUpdated: "Demo iş güncellemesi kaydedildi.", invalidWorkflowSelection: "Geçerli ekip, durum ve demo kullanıcısı seçin.",
             activityHeading: "İşlem geçmişi",
-            lastUpdated: "Son güncelleme", routedNote: "İş türüne göre otomatik yönlendirildi; bölge coğrafi dağıtım için korundu (demo).",
+            lastUpdated: "Son güncelleme", routedNote: "Eşleşen CBH ekibine ve standart saha talimatıyla otomatik atandı (demo).",
             legacyWorkflowNote: "Önceki demo çözüm kaydı işlem geçmişine aktarıldı.",
             systemActor: "Demo otomatik yönlendirme",
             disclaimer: "Yalnızca simülasyon: Bu prototip CBH'ye bağlı değildir ve hukuki tavsiye değildir. Örnek kayıtlar, risk puanları, sayaç süreleri, uyumluluk durumu, ekip yönlendirmesi, demo kimlikleri ve tazminat tahminleri örnek amaçlıdır; gerçek iş ataması veya yasal uyumluluk tespiti değildir. Bildirimler ve fotoğraflar bu tarayıcının yerel depolamasında kalır.",
             close: "Kapat", printPdf: "Yazdır / PDF olarak kaydet", riskLabel: "Risk puanı", timerLabel: "Yasal inceleme sayacı",
             timerLeft: "demo inceleme süresi kaldı", deadlinePassed: "demo süresi doldu",
             responseTimer: "24 saat yanıt sayacı", responseLeft: "kaldı",
+            dispatchSlaLabel: "Atama ve SLA takibi",
+            dispatchedAtLabel: "Atama Zamanı",
+            targetDeadlineLabel: "Hedef Bitiş (Demo)",
+            completedAtLabel: "Tamamlanma Zamanı",
+            dueLabel: "Son tarih",
+            sla24hTarget: "24 saatlik yüksek öncelikli yanıt hedefi",
+            sla7dTarget: "7 günlük inceleme hedefi",
+            slaTimeLeft: "kaldı",
+            slaOverdueBy: "gecikme",
+            slaMet: "SLA karşılandı",
+            slaMissed: "SLA aşıldı",
+            slaUnverified: "SLA sonucu doğrulanamıyor",
+            slaNotRecorded: "Kaydedilmemiş",
             responseExpired: "yanıt süresi doldu", high: "YÜKSEK RİSK",
             medium: "ARTMIŞ RİSK", low: "RUTİN", statusOpen: "Açık", statusResolved: "Çözüldü (demo)",
             generateCertificate: "Ombudsman Denetim Belgesi Oluştur", complianceOk: "Örnek demo süresi içinde",
@@ -952,7 +1108,18 @@
             pendingUpdate: "Henüz kaydedilmedi",
             communicationHeading: "İletişim geçmişi",
             noCommunication: "İletişim geçmişi bulunmuyor.",
-            notRecorded: "Kaydedilmemiş"
+            notRecorded: "Kaydedilmemiş",
+            reportConfirmationTitle: "Bildiriminiz alındı",
+            reportConfirmationMessage: "Bildiriminiz kaydedildi ve ilgili bakım ekibine yönlendirildi.",
+            reportConfirmationReference: "Referans numarası",
+            reportConfirmationCategory: "Kategori",
+            autoRoutedTo: "Otomatik yönlendirildi",
+            jobCodeLabel: "İş Kodu",
+            integrationPreviewTitle: "Entegrasyona Hazırlık: HACT / REST API JSON Veri Paketi Önizlemesi (Demo)",
+            integrationPreviewNote: "En son yerel vakanın örnek önizlemesidir. HACT / REST API isteği gönderilmez.",
+            integrationSampleSource: "Kurgusal örnek vaka",
+            integrationReportSource: "Yerel kiracı demo bildirimi",
+            payloadPreviewLabel: "Demo entegrasyon veri paketi"
         }
     };
     const supplementaryText = {
@@ -970,10 +1137,13 @@
             urgentBand: "Urgent (demo)",
             significantBand: "Important (demo)",
             routineBand: "Routine",
-            dampCategory: "Damp & Mould",
-            heatingCategory: "Heating",
-            plumbingCategory: "Plumbing",
-            electricalCategory: "Electrical",
+            dampCategory: "Damp, Mould & Condensation",
+            heatingCategory: "Heating, Boiler & Hot Water",
+            plumbingCategory: "Plumbing, Leaks & Drainage",
+            electricalCategory: "Electrical, Lighting & Alarms",
+            carpentryCategory: "Doors, Windows, Locks & Carpentry",
+            structuralCategory: "Plastering, Roof & Brickwork",
+            communalCategory: "Communal Areas, Fencing & External",
             otherCategory: "Other / Structural",
             vulnerabilityFlag: "Vulnerability / Accessibility Flag",
             childFlag: "Child under 5",
@@ -996,10 +1166,13 @@
             urgentBand: "Acil (demo)",
             significantBand: "Önemli (demo)",
             routineBand: "Rutin",
-            dampCategory: "Rutubet ve Küf",
-            heatingCategory: "Isıtma",
-            plumbingCategory: "Sıhhi Tesisat",
-            electricalCategory: "Elektrik",
+            dampCategory: "Rutubet, Küf ve Yoğuşma",
+            heatingCategory: "Kombi, Isıtma ve Sıcak Su",
+            plumbingCategory: "Su Kaçağı, Tesisat ve Giderler",
+            electricalCategory: "Elektrik, Aydınlatma ve Duman Alarmı",
+            carpentryCategory: "Kapı, Pencere, Kilit ve Marangozluk",
+            structuralCategory: "Sıva, Çatı, Duvar ve Genel Yapı",
+            communalCategory: "Ortak Alanlar, Bahçe Çiti ve Dış Mekan",
             otherCategory: "Diğer / Yapısal",
             vulnerabilityFlag: "Hassasiyet / Erişilebilirlik İşareti",
             childFlag: "5 yaş altı çocuk",
@@ -1010,18 +1183,51 @@
         }
     };
     const categoryNames = {
-        damp: { en: "Damp & Mould", tr: "Rutubet ve Küf" },
-        leak: { en: "Water Leak", tr: "Su Kaçağı" },
-        heating: { en: "Heating & Hot Water", tr: "Isıtma ve Sıcak Su" },
-        electrical: { en: "Electrical", tr: "Elektrik" },
-        structural: { en: "Structural", tr: "Yapısal" }
+        damp: { code: "DAMP-MOULD", en: "Damp, Mould & Condensation", tr: "Rutubet, Küf ve Yoğuşma" },
+        heating: { code: "GAS-HEAT", en: "Heating, Boiler & Hot Water", tr: "Kombi, Isıtma ve Sıcak Su" },
+        leak: { code: "PLUMB-INHOUSE", en: "Plumbing, Leaks & Drainage", tr: "Su Kaçağı, Tesisat ve Giderler" },
+        electrical: { code: "ELEC-INHOUSE", en: "Electrical, Lighting & Alarms", tr: "Elektrik, Aydınlatma ve Duman Alarmı" },
+        carpentry: { code: "CARP-SEC", en: "Doors, Windows, Locks & Carpentry", tr: "Kapı, Pencere, Kilit ve Marangozluk" },
+        structural: { code: "BUILD-STRUCT", en: "Plastering, Roof & Brickwork", tr: "Sıva, Çatı, Duvar ve Genel Yapı" },
+        communal: { code: "EXT-COMM", en: "Communal Areas, Fencing & External", tr: "Ortak Alanlar, Bahçe Çiti ve Dış Mekan" }
     };
-    const categoryBase = { damp: 12, leak: 9, heating: 9, electrical: 12, structural: 8 };
+    const categoryBase = { damp: 12, heating: 9, leak: 9, electrical: 12, carpentry: 8, structural: 8, communal: 8 };
     const vulnerabilityPoints = { child: 5, respiratory: 4, elderly: 3 };
     const areas = ["Greenstead", "Monkwick", "Berechurch", "Mile End", "Shrub End", "Highwoods"];
     const teamForCategory = {
-        damp: "teamDamp", leak: "teamPlumbing", heating: "teamHeating",
-        electrical: "teamElectrical", structural: "teamStructural"
+        damp: "teamDamp", heating: "teamHeating", leak: "teamPlumbing",
+        electrical: "teamElectrical", carpentry: "teamCarpentry",
+        structural: "teamStructural", communal: "teamExternal"
+    };
+    const standardJobInstructions = {
+        damp: {
+            en: "Conduct moisture meter reading, inspect ventilation & apply anti-fungal treatment per Awaab's Law.",
+            tr: "Nem ölçerle ölçüm yapın, havalandırmayı inceleyin ve Awaab's Law uyarınca küf önleyici uygulama yapın."
+        },
+        heating: {
+            en: "Dispatch Gas Safe registered engineer; verify boiler pressure, flue safety & CO alarm.",
+            tr: "Gas Safe kayıtlı teknisyen yönlendirin; kombi basıncını, baca güvenliğini ve CO alarmını doğrulayın."
+        },
+        leak: {
+            en: "Isolate water supply if active leak; inspect pipework, traps and internal drainage.",
+            tr: "Aktif kaçak varsa su beslemesini kesin; boruları, sifonları ve iç drenajı inceleyin."
+        },
+        electrical: {
+            en: "Perform consumer unit safety check, test circuits and verify smoke/heat detectors.",
+            tr: "Elektrik panosunda güvenlik kontrolü yapın, devreleri test edin ve duman/ısı dedektörlerini doğrulayın."
+        },
+        carpentry: {
+            en: "Secure external entry locks immediately if compromised; adjust/repair frames and glazing.",
+            tr: "Dış giriş kilidi güvenli değilse hemen emniyete alın; kasaları ve camları ayarlayın veya onarın."
+        },
+        structural: {
+            en: "Assess structural integrity, roof flashing/guttering and make safe damaged plasterwork.",
+            tr: "Yapısal bütünlüğü, çatı kenar sacı ve olukları değerlendirin; hasarlı sıvayı güvenli hale getirin."
+        },
+        communal: {
+            en: "Inspect communal lighting/access safety or boundary fencing; clear hazards.",
+            tr: "Ortak alan aydınlatmasını ve erişim güvenliğini veya sınır çitini inceleyin; tehlikeleri giderin."
+        }
     };
     const workflowStatuses = ["new", "assigned", "in_progress", "waiting", "resolved"];
     const workflowStatusLabels = {
@@ -1034,11 +1240,22 @@
         return workflowStatuses.includes(report.status) ? report.status : "assigned";
     }
 
+    function getAssignedTeam(report) {
+        return Object.values(teamForCategory).includes(report.assignedTeam)
+            ? report.assignedTeam
+            : (teamForCategory[report.category] || "teamStructural");
+    }
+    function getStandardJobInstruction(category, selectedLanguage = language) {
+        const instructions = standardJobInstructions[category];
+        return instructions ? instructions[selectedLanguage === "tr" ? "tr" : "en"] : t("jobInstructionUnavailable");
+    }
+
     function makeSample(id, category, area, description, flags, daysAgo) {
         const createdAt = Date.now() - daysAgo * DAY;
         const assignedTeam = teamForCategory[category] || "teamStructural";
         return {
             id, category, area, description, vulnerabilities: flags, riskScore: calculateRisk(category, flags),
+            workCode: categoryNames[category].code, standardJobInstruction: standardJobInstructions[category].en,
             createdAt, propertyAddress: "", postcode: "", residentName: "", sampleRecord: true,
             resolved: false, photo: "", status: "assigned", assignedTeam,
             activityLog: [{ status: "assigned", assignedTeam, actor: "system", noteKey: "routedNote", at: createdAt }]
@@ -1055,6 +1272,7 @@
     let reports = [];
     let language = "en";
     let preventedCallouts = 0;
+    let lastSubmittedReport = null;
     let noticeTimeout;
     let voiceRecognition = null;
     let speechVoices = [];
@@ -1081,6 +1299,18 @@
         return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
         })[character]);
+    }
+    function renderSubmissionConfirmation() {
+        const card = document.getElementById("reportConfirmation");
+        if (!lastSubmittedReport) {
+            card.hidden = true;
+            return;
+        }
+        const category = categoryNames[lastSubmittedReport.category];
+        document.getElementById("reportConfirmationMessage").textContent = t("reportConfirmationMessage");
+        document.getElementById("reportConfirmationReference").textContent = lastSubmittedReport.id;
+        document.getElementById("reportConfirmationCategory").textContent = category ? category[language] : lastSubmittedReport.category;
+        card.hidden = false;
     }
     function showNotice(message, type = "error") {
         const notice = document.getElementById("notice");
@@ -1126,12 +1356,17 @@
                     migrated.vulnerabilities = [...seed.vulnerabilities];
                     migrated.riskScore = seed.riskScore;
                     migrated.assignedTeam = seed.assignedTeam;
+                    migrated.workCode = seed.workCode;
+                    migrated.standardJobInstruction = seed.standardJobInstruction;
                     migrated.activityLog = migrated.activityLog.map(activity =>
                         activity.actor === "system" && activity.noteKey === "routedNote"
                             ? { ...activity, assignedTeam: seed.assignedTeam }
                             : activity
                     );
                 }
+                const category = categoryNames[migrated.category];
+                migrated.workCode = category ? category.code : "UNMAPPED";
+                migrated.standardJobInstruction = getStandardJobInstruction(migrated.category, "en");
                 return migrated;
             });
             const originalSeedIds = ["CBH-2401", "CBH-2402", "CBH-2403"];
@@ -1181,32 +1416,38 @@
         document.getElementById("photoPreview").alt = language === "en" ? "Selected photo preview" : "Seçilen fotoğraf önizlemesi";
         syncVoiceLabels();
         updateRiskPreview();
+        renderSubmissionConfirmation();
         renderReports();
         renderTenantCaseTimeline();
         updateRoleFlow();
     }
     function setView(view) {
         const isTenantView = view === "tenant";
-        document.querySelector(".kpi-bar").hidden = isTenantView;
+        const isCouncilView = view === "dashboard";
+        const isFieldView = view === "field";
+        document.querySelector(".kpi-bar").hidden = !isCouncilView;
         document.getElementById("tenantView").hidden = !isTenantView;
-        document.getElementById("dashboardView").hidden = isTenantView;
-        document.getElementById("compensationKpi").hidden = isTenantView;
-        document.querySelector(".kpi-bar").classList.toggle("dashboard-mode", !isTenantView);
+        document.getElementById("dashboardView").hidden = !isCouncilView;
+        document.getElementById("fieldView").hidden = !isFieldView;
+        document.getElementById("compensationKpi").hidden = !isCouncilView;
+        document.querySelector(".kpi-bar").classList.toggle("dashboard-mode", isCouncilView);
         document.getElementById("tenantTab").setAttribute("aria-selected", String(isTenantView));
-        document.getElementById("dashboardTab").setAttribute("aria-selected", String(!isTenantView));
+        document.getElementById("dashboardTab").setAttribute("aria-selected", String(isCouncilView));
+        document.getElementById("fieldTab").setAttribute("aria-selected", String(isFieldView));
         updateRoleFlow();
     }
     function updateRoleFlow() {
         const tenantStep = document.getElementById("tenantRoleStep");
         const councilStep = document.getElementById("councilRoleStep");
-        const councilActive = !document.getElementById("dashboardView").hidden;
-        document.getElementById("roleTransition").hidden = !councilActive;
-        document.getElementById("resetButton").hidden = !councilActive;
-        document.getElementById("riskPreview").hidden = !councilActive;
-        document.getElementById("highRiskLabel").hidden = !councilActive;
-        document.getElementById("riskScoreHint").hidden = !councilActive;
-        document.getElementById("riskStatutoryTimeline").hidden = !councilActive;
-        if (councilActive) {
+        const isTenantView = !document.getElementById("tenantView").hidden;
+        const staffViewActive = !isTenantView;
+        document.getElementById("roleTransition").hidden = !staffViewActive;
+        document.getElementById("resetButton").hidden = !staffViewActive;
+        document.getElementById("riskPreview").hidden = isTenantView;
+        document.getElementById("highRiskLabel").hidden = isTenantView;
+        document.getElementById("riskScoreHint").hidden = isTenantView;
+        document.getElementById("riskStatutoryTimeline").hidden = isTenantView;
+        if (staffViewActive) {
             tenantStep.removeAttribute("aria-current");
             councilStep.setAttribute("aria-current", "step");
         } else {
@@ -1218,7 +1459,7 @@
         document.getElementById("tenantRoleLabel").textContent = uiText("flowTenant");
         document.getElementById("councilRoleLabel").textContent = uiText("flowCouncil");
         document.getElementById("roleTransitionNote").textContent =
-            uiText(councilActive ? "flowCouncilNote" : "flowTenantNote");
+            uiText(staffViewActive ? "flowCouncilNote" : "flowTenantNote");
     }
     function selectedVulnerabilities() {
         return [...document.querySelectorAll('input[name="vulnerability"]:checked')].map(input => input.value);
@@ -1731,6 +1972,120 @@
     function getResponseRemaining(report) {
         return getCountdown(report.createdAt + DAY, t("responseExpired"), t("responseLeft"));
     }
+    function getSlaDeadline(report, score) {
+        if (report.createdAt == null || !Number.isFinite(Number(report.createdAt))) return null;
+        return Number(report.createdAt) + (score >= 15 ? DAY : 7 * DAY);
+    }
+    function getDispatchedAt(report) {
+        let dispatchedAt = report.createdAt != null && Number.isFinite(Number(report.createdAt))
+            ? Number(report.createdAt)
+            : null;
+        const assignedTeam = getAssignedTeam(report);
+        let previousTeam = "";
+        const activities = Array.isArray(report.activityLog)
+            ? report.activityLog.slice().sort((a, b) => Number(a.at) - Number(b.at))
+            : [];
+        activities.forEach(activity => {
+            if (!activity.assignedTeam || activity.assignedTeam === previousTeam) return;
+            previousTeam = activity.assignedTeam;
+            if (activity.assignedTeam === assignedTeam && activity.at != null && Number.isFinite(Number(activity.at))) {
+                dispatchedAt = Number(activity.at);
+            }
+        });
+        return dispatchedAt;
+    }
+    function getCompletedAt(report) {
+        if (getWorkflowStatus(report) !== "resolved") return null;
+        if (report.completedAt != null && Number.isFinite(Number(report.completedAt))) return Number(report.completedAt);
+        const activities = Array.isArray(report.activityLog) ? report.activityLog.slice() : [];
+        const completion = activities.sort((a, b) => Number(b.at) - Number(a.at)).find(activity =>
+            activity.status === "resolved" && activity.noteKey !== "legacyWorkflowNote" &&
+            activity.at != null && Number.isFinite(Number(activity.at))
+        );
+        return completion ? Number(completion.at) : null;
+    }
+    function formatLondonDateTime(timestamp) {
+        if (timestamp == null || !Number.isFinite(Number(timestamp))) return t("slaNotRecorded");
+        return new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Europe/London",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+        }).format(new Date(Number(timestamp)));
+    }
+    function londonTimeMarkup(timestamp) {
+        if (timestamp == null || !Number.isFinite(Number(timestamp))) return escapeHtml(t("slaNotRecorded"));
+        const date = new Date(Number(timestamp));
+        return `<time datetime="${escapeHtml(date.toISOString())}">${escapeHtml(formatLondonDateTime(timestamp))}</time>`;
+    }
+    function formatSlaRemaining(remaining) {
+        const overdue = remaining <= 0;
+        const minutesTotal = Math.max(1, Math.ceil(Math.abs(remaining) / 60000));
+        const days = Math.floor(minutesTotal / 1440);
+        const hours = Math.floor((minutesTotal % 1440) / 60);
+        const minutes = minutesTotal % 60;
+        const duration = days
+            ? `${days}d ${hours}h ${minutes}m`
+            : `${hours}h ${minutes}m`;
+        const state = overdue ? "overdue" : (remaining <= 6 * 60 * 60 * 1000 ? "urgent" : (remaining <= DAY ? "warning" : "good"));
+        return {
+            state,
+            text: overdue ? `${t("slaOverdueBy")} ${duration}` : `${duration} ${t("slaTimeLeft")}`
+        };
+    }
+    function dispatchSlaMarkup(report, score, assignedTeam) {
+        const deadline = getSlaDeadline(report, score);
+        const dispatchedAt = getDispatchedAt(report);
+        const completedAt = getCompletedAt(report);
+        const isResolved = getWorkflowStatus(report) === "resolved";
+        let targetMarkup;
+        if (isResolved) {
+            let resultClass = "unverified";
+            let resultLabel = t("slaUnverified");
+            if (completedAt != null && deadline != null) {
+                const metSla = completedAt <= deadline;
+                resultClass = metSla ? "met" : "missed";
+                resultLabel = t(metSla ? "slaMet" : "slaMissed");
+            }
+            targetMarkup = `<div class="dispatch-sla-cell">
+                <span>${escapeHtml(t("completedAtLabel"))}</span>
+                <strong>${londonTimeMarkup(completedAt)}</strong>
+                <span class="sla-status-chip ${resultClass}">${escapeHtml(resultLabel)}</span>
+            </div>`;
+        } else {
+            const targetLabel = t(score >= 15 ? "sla24hTarget" : "sla7dTarget");
+            if (deadline == null) {
+                targetMarkup = `<div class="dispatch-sla-cell">
+                    <span>${escapeHtml(t("targetDeadlineLabel"))}</span>
+                    <span class="dispatch-sla-target">${escapeHtml(targetLabel)}</span>
+                    <strong>${escapeHtml(t("dueLabel"))}: ${londonTimeMarkup(deadline)}</strong>
+                    <span class="sla-status-chip unverified">${escapeHtml(t("slaUnverified"))}</span>
+                </div>`;
+            } else {
+                const countdown = formatSlaRemaining(deadline - Date.now());
+                targetMarkup = `<div class="dispatch-sla-cell">
+                    <span>${escapeHtml(t("targetDeadlineLabel"))}</span>
+                    <span class="dispatch-sla-target">${escapeHtml(targetLabel)}</span>
+                    <strong>${escapeHtml(t("dueLabel"))}: ${londonTimeMarkup(deadline)}</strong>
+                    <span class="sla-status-chip ${countdown.state}">${escapeHtml(countdown.text)}</span>
+                </div>`;
+            }
+        }
+        return `<div class="dispatch-sla-bar" role="group" aria-label="${escapeHtml(t("dispatchSlaLabel"))}">
+            <div class="dispatch-sla-cell">
+                <span>${escapeHtml(t("assignedTeamLabel"))}</span>
+                <strong>${escapeHtml(getTeamLabel(assignedTeam))}</strong>
+            </div>
+            <div class="dispatch-sla-cell">
+                <span>${escapeHtml(t("dispatchedAtLabel"))}</span>
+                <strong>${londonTimeMarkup(dispatchedAt)}</strong>
+            </div>
+            ${targetMarkup}
+        </div>`;
+    }
     function getTeamLabel(teamKey) {
         return t(Object.values(teamForCategory).includes(teamKey) ? teamKey : (teamForCategory.damp));
     }
@@ -1821,17 +2176,21 @@
                 <ul class="communication-list">${historyMarkup}</ul>
             </section>`;
     }
-    function caseMarkup(report, showVoiceOriginal = false) {
+    function caseMarkup(report, showVoiceOriginal = false, viewKey = "tenant") {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
         const remaining = getRemaining(report);
         const responseRemaining = score >= 15 ? getResponseRemaining(report) : null;
         const category = categoryNames[report.category] ? categoryNames[report.category][language] : report.category;
+        const workCode = categoryNames[report.category] ? categoryNames[report.category].code : "UNMAPPED";
+        const standardJobInstruction = getStandardJobInstruction(report.category);
         const workflowStatus = getWorkflowStatus(report);
         const activeStatus = t(workflowStatusLabels[workflowStatus]);
-        const assignedTeam = Object.values(teamForCategory).includes(report.assignedTeam)
-            ? report.assignedTeam
-            : (teamForCategory[report.category] || "teamStructural");
+        const assignedTeam = getAssignedTeam(report);
+        const safeReportId = escapeHtml(report.id);
+        const teamFieldId = `${viewKey}-team-${safeReportId}`;
+        const statusFieldId = `${viewKey}-status-${safeReportId}`;
+        const noteFieldId = `${viewKey}-note-${safeReportId}`;
         const lastActivity = getLastActivity(report);
         const submittedAt = new Date(report.createdAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB");
         const propertyAddress = report.propertyAddress || (report.sampleRecord ? t("sampleAddress") : t("addressNotRecorded"));
@@ -1877,6 +2236,24 @@
                 <span class="meta-chip">${escapeHtml(activeStatus)}</span>
             </div>`
             : `<div class="ticket-meta"><span class="meta-chip">${escapeHtml(activeStatus)}</span></div>`;
+        const dispatchBadge = showVoiceOriginal
+            ? `<div class="dispatch-badge">
+                <strong>${escapeHtml(t("autoRoutedTo"))}:</strong>
+                <span>${escapeHtml(getTeamLabel(assignedTeam))}</span>
+                <span aria-hidden="true">•</span>
+                <strong>${escapeHtml(t("jobCodeLabel"))}:</strong>
+                <span>[${escapeHtml(workCode)}]</span>
+            </div>`
+            : "";
+        const dispatchSlaBar = showVoiceOriginal && viewKey === "dashboard"
+            ? dispatchSlaMarkup(report, score, assignedTeam)
+            : "";
+        const workOrderMarkup = showVoiceOriginal
+            ? `<div class="job-instruction">
+                <strong>${escapeHtml(t("jobInstructionLabel"))}</strong>
+                <p>${escapeHtml(standardJobInstruction)}</p>
+            </div>`
+            : "";
         const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
             ? `<img class="ticket-photo" src="${escapeHtml(report.photo)}" alt="${escapeHtml(language === "en" ? "Photo evidence" : "Fotoğraf kanıtı")}">`
             : "";
@@ -1892,16 +2269,16 @@
             <details class="workflow-details">
                 <summary>${escapeHtml(t("updateWork"))}</summary>
                 <div class="workflow-fields">
-                    <div><label class="field-label" for="team-${escapeHtml(report.id)}">${escapeHtml(t("assignedTeamLabel"))}</label>
-                        <select class="field-control compact" id="team-${escapeHtml(report.id)}" data-workflow-field="team">
+                    <div><label class="field-label" for="${teamFieldId}">${escapeHtml(t("assignedTeamLabel"))}</label>
+                        <select class="field-control compact" id="${teamFieldId}" data-workflow-field="team">
                             ${Object.values(teamForCategory).map(team => `<option value="${escapeHtml(team)}" ${team === assignedTeam ? "selected" : ""}>${escapeHtml(getTeamLabel(team))}</option>`).join("")}
                         </select></div>
-                    <div><label class="field-label" for="status-${escapeHtml(report.id)}">${escapeHtml(t("filterStatusLabel"))}</label>
-                        <select class="field-control compact" id="status-${escapeHtml(report.id)}" data-workflow-field="status">
+                    <div><label class="field-label" for="${statusFieldId}">${escapeHtml(t("filterStatusLabel"))}</label>
+                        <select class="field-control compact" id="${statusFieldId}" data-workflow-field="status">
                             ${workflowStatuses.map(status => `<option value="${status}" ${status === workflowStatus ? "selected" : ""}>${escapeHtml(t(workflowStatusLabels[status]))}</option>`).join("")}
                         </select></div>
-                    <div class="note-field"><label class="field-label" for="note-${escapeHtml(report.id)}">${escapeHtml(t("updateNoteLabel"))}</label>
-                        <textarea class="field-control compact" id="note-${escapeHtml(report.id)}" maxlength="240" rows="2" data-workflow-field="note" placeholder="${escapeHtml(t("updateNotePlaceholder"))}"></textarea></div>
+                    <div class="note-field"><label class="field-label" for="${noteFieldId}">${escapeHtml(t("updateNoteLabel"))}</label>
+                        <textarea class="field-control compact" id="${noteFieldId}" maxlength="240" rows="2" data-workflow-field="note" placeholder="${escapeHtml(t("updateNotePlaceholder"))}"></textarea></div>
                 </div>
                 <p class="workflow-note">${escapeHtml(t("assignmentRule"))} · ${escapeHtml(report.area)}</p>
                 <button class="small-button" type="button" data-action="update-work" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("saveWorkUpdate"))}</button>
@@ -1923,8 +2300,11 @@
                 </div>
                 ${scoreBadge}
             </div>
-            <div class="ticket-category">${escapeHtml(category)}</div>
+            ${dispatchBadge}
+            <div class="ticket-category">${showVoiceOriginal ? `<span class="work-code-badge">[${escapeHtml(workCode)}]</span>` : ""}${escapeHtml(category)}</div>
             <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
+            ${workOrderMarkup}
+            ${dispatchSlaBar}
             ${vulnerabilityMarkup}
             ${voiceBadge}
             ${originalTranscript}
@@ -1945,9 +2325,7 @@
         const teamFilter = document.getElementById("filterTeam").value;
         const filteredReports = reports.filter(report => {
             const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
-            const team = Object.values(teamForCategory).includes(report.assignedTeam)
-                ? report.assignedTeam
-                : (teamForCategory[report.category] || "teamStructural");
+            const team = getAssignedTeam(report);
             const priority = score >= 15 ? "high" : (score >= 10 ? "medium" : "low");
             return (categoryFilter === "all" || report.category === categoryFilter) &&
                 (areaFilter === "all" || report.area === areaFilter) &&
@@ -1960,13 +2338,61 @@
             const visibleReports = id === "dashboardTickets" ? filteredReports : tenantReports;
             const emptyMessage = id === "dashboardTickets" && reports.length ? t("noFilteredCases") : t("noCases");
             list.innerHTML = visibleReports.length
-                ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets")).join("")
+                ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets", "dashboard")).join("")
                 : `<div class="empty-state">${escapeHtml(emptyMessage)}</div>`;
         });
+        renderFieldCases();
+        renderIntegrationPayloadPreview();
         renderCouncilDashboardCharts();
         renderTenantCaseTimeline();
         updateKpis();
         if (save) saveState();
+    }
+    function renderIntegrationPayloadPreview() {
+        const preview = document.getElementById("integrationPayloadPreview");
+        const recentReports = reports.filter(report => !report.sampleRecord).slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+        const report = recentReports[0] || reports.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt))[0];
+        if (!report) {
+            preview.textContent = JSON.stringify({ demoOnly: true, message: t("noCases") }, null, 2);
+            return;
+        }
+        const category = categoryNames[report.category];
+        const createdAt = new Date(report.createdAt);
+        const payload = {
+            schema: "civicguard.cbh.repair-report.v1",
+            integrationTarget: "HACT / REST API (demo preview)",
+            demoOnly: true,
+            source: report.sampleRecord ? t("integrationSampleSource") : t("integrationReportSource"),
+            caseReference: report.id,
+            submittedAt: Number.isNaN(createdAt.getTime()) ? null : createdAt.toISOString(),
+            property: {
+                address: report.propertyAddress || null,
+                postcode: report.postcode || null,
+                area: report.area || null
+            },
+            issue: {
+                categoryKey: report.category,
+                category: category ? category[language] : report.category,
+                jobCode: category ? category.code : "UNMAPPED",
+                description: report.description || ""
+            },
+            routing: {
+                assignedTeam: getTeamLabel(getAssignedTeam(report)),
+                standardJobInstruction: getStandardJobInstruction(report.category),
+                status: getWorkflowStatus(report)
+            }
+        };
+        preview.textContent = JSON.stringify(payload, null, 2);
+    }
+    function renderFieldCases() {
+        const list = document.getElementById("fieldTickets");
+        const selectedTeam = document.getElementById("fieldTeam").value;
+        const assignedCases = reports.filter(report =>
+            !report.resolved && (selectedTeam === "all" || getAssignedTeam(report) === selectedTeam)
+        );
+        list.innerHTML = assignedCases.length
+            ? assignedCases.map(report => caseMarkup(report, true, "field")).join("")
+            : `<div class="empty-state">${escapeHtml(t("noFilteredCases"))}</div>`;
     }
     function updateKpis() {
         const open = reports.filter(report => !report.resolved);
@@ -1984,8 +2410,8 @@
     function buildDashboardBarChart(chartId, chartTitle, chartDescription, groups) {
         const total = groups.reduce((sum, group) => sum + group.count, 0);
         const width = 600;
-        const barStart = 185;
-        const barWidth = 300;
+        const barStart = 255;
+        const barWidth = 220;
         const rowHeight = 38;
         const height = groups.length * rowHeight + 10;
         const rows = groups.map((group, index) => {
@@ -2027,7 +2453,9 @@
             { label:uiText("heatingCategory"), color:"#0f766e", count:reports.filter(report => report.category === "heating").length },
             { label:uiText("plumbingCategory"), color:"#577da5", count:reports.filter(report => report.category === "leak").length },
             { label:uiText("electricalCategory"), color:"#be7a1c", count:reports.filter(report => report.category === "electrical").length },
-            { label:uiText("otherCategory"), color:"#66788c", count:reports.filter(report => !["damp", "heating", "leak", "electrical"].includes(report.category)).length }
+            { label:uiText("carpentryCategory"), color:"#835c9b", count:reports.filter(report => report.category === "carpentry").length },
+            { label:uiText("structuralCategory"), color:"#66788c", count:reports.filter(report => report.category === "structural").length },
+            { label:uiText("communalCategory"), color:"#4c806c", count:reports.filter(report => report.category === "communal").length }
         ];
         document.getElementById("riskDistributionChart").innerHTML = buildDashboardBarChart(
             "riskDistributionSvg", uiText("riskDistribution"), uiText("chartNote"), risks
@@ -2047,9 +2475,9 @@
         const complianceDetail = timerExpired ? t("elapsedDeadline") : t("withinDeadline");
         const category = categoryNames[report.category] ? categoryNames[report.category][language] : report.category;
         const workflowStatus = getWorkflowStatus(report);
-        const assignedTeam = Object.values(teamForCategory).includes(report.assignedTeam)
-            ? report.assignedTeam
-            : (teamForCategory[report.category] || "teamStructural");
+        const assignedTeam = getAssignedTeam(report);
+        const dispatchedAt = getDispatchedAt(report);
+        const completedAt = getCompletedAt(report);
         const lastActivity = getLastActivity(report);
         const propertyAddress = report.propertyAddress || (report.sampleRecord ? t("sampleAddress") : t("addressNotRecorded"));
         const postcode = report.postcode || (report.sampleRecord ? t("samplePostcode") : "—");
@@ -2068,15 +2496,19 @@
                 <div class="certificate-field"><span>${escapeHtml(t("timestamp"))}</span><strong>${escapeHtml(new Date().toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("reference"))}</span><strong>${escapeHtml(report.id)}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("submittedAtLabel"))}</span><strong>${escapeHtml(new Date(report.createdAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
+            <div class="certificate-field"><span>${escapeHtml(t("dispatchedAtLabel"))}</span><strong>${londonTimeMarkup(dispatchedAt)}</strong></div>
+            <div class="certificate-field"><span>${escapeHtml(t("completedAtLabel"))}</span><strong>${londonTimeMarkup(completedAt)}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("propertyAddressLabel"))} / ${escapeHtml(t("postcodeLabel"))}</span><strong>${escapeHtml(propertyAddress)} · ${escapeHtml(postcode)}</strong></div>
                 ${residentField}
                 <div class="certificate-field"><span>${escapeHtml(t("category"))} / ${escapeHtml(t("area"))}</span><strong>${escapeHtml(category)} · ${escapeHtml(report.area)}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("workCodeLabel"))}</span><strong>[${escapeHtml(categoryNames[report.category] ? categoryNames[report.category].code : "UNMAPPED")}]</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("assignedTeamLabel"))}</span><strong>${escapeHtml(getTeamLabel(assignedTeam))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("score"))}</span><strong>${score} / 25 · ${escapeHtml(t(riskClass(score)))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("status"))}</span><strong>${escapeHtml(t(workflowStatusLabels[workflowStatus]))}</strong></div>
                 ${lastActivity ? `<div class="certificate-field"><span>${escapeHtml(t("lastUpdated"))}</span><strong>${escapeHtml(getActorLabel(lastActivity.actor))} · ${escapeHtml(new Date(lastActivity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>` : ""}
                 <div class="certificate-field"><span>${escapeHtml(t("timerLabel"))}</span><strong>${escapeHtml(remaining.text)}</strong></div>
             </div>
+            <div class="job-instruction"><strong>${escapeHtml(t("jobInstructionLabel"))}</strong><p>${escapeHtml(getStandardJobInstruction(report.category))}</p></div>
             <div class="certificate-compliance">${escapeHtml(t("timerCompliance"))}: ${escapeHtml(complianceText)} — ${escapeHtml(complianceDetail)}${score >= 15 ? `; ${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)}` : ""}.<br><span style="font-weight:500">${escapeHtml(report.translatedDescription || report.description)}</span></div>
             ${getStatutoryTimelineMarkup()}
             <h3 style="margin:17px 0 5px;color:var(--navy);font-size:.9rem">${escapeHtml(t("evidence"))}</h3>
@@ -2131,9 +2563,12 @@
         reports = cloneSeedReports();
         language = "en";
         preventedCallouts = 0;
+        lastSubmittedReport = null;
         ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
             document.getElementById(id).value = "all";
         });
+        document.getElementById("fieldTeam").value = "all";
+        document.getElementById("fieldActor").value = "fieldA";
         document.getElementById("demoActor").value = "officer";
         document.getElementById("reportForm").reset();
         clearVoiceReport();
@@ -2146,16 +2581,17 @@
     function csvCell(value) { return `"${String(value == null ? "" : value).replace(/"/g, '""')}"`; }
     function exportRegister() {
         const rows = [
-            ["Reference", "Property address", "Postcode", "Resident name", "Category", "Area", "Assigned team", "Risk score", "Submitted at", "Work status", "Last updated by", "Last updated at", "Last work note", "Inspection timer", "CBH Officer English Translation", "Original Tenant Transcript", "Voice language"],
+            ["Reference", "Property address", "Postcode", "Resident name", "Category", "CBH work code", "Standard Job Instruction", "Area", "Assigned team", "Risk score", "Submitted at", "Work status", "Last updated by", "Last updated at", "Last work note", "Inspection timer", "CBH Officer English Translation", "Original Tenant Transcript", "Voice language"],
             ...reports.map(report => {
                 const status = getWorkflowStatus(report);
                 const activity = getLastActivity(report);
-                const team = Object.values(teamForCategory).includes(report.assignedTeam) ? report.assignedTeam : teamForCategory[report.category];
+                const team = getAssignedTeam(report);
                 const actorLabelKeys = { officer: "actorOfficer", fieldA: "actorFieldA", fieldB: "actorFieldB", coordinator: "actorCoordinator", system: "systemActor" };
                 return [
                     report.id, report.propertyAddress || (report.sampleRecord ? t("sampleAddress") : ""),
                     report.postcode || (report.sampleRecord ? t("samplePostcode") : ""), report.residentName || "",
-                    categoryNames[report.category].en, report.area, translations.en[team] || "",
+                    categoryNames[report.category].en, categoryNames[report.category].code,
+                    getStandardJobInstruction(report.category, "en"), report.area, translations.en[team] || "",
                     `${report.riskScore}/25`, new Date(report.createdAt).toISOString(),
                     translations.en[workflowStatusLabels[status]], activity ? translations.en[actorLabelKeys[activity.actor] || "systemActor"] : "",
                     activity ? new Date(activity.at).toISOString() : "",
@@ -2190,9 +2626,13 @@
             const team = card.querySelector('[data-workflow-field="team"]').value;
             const status = card.querySelector('[data-workflow-field="status"]').value;
             const note = card.querySelector('[data-workflow-field="note"]').value.trim();
-            const actor = document.getElementById("demoActor").value;
+            const isFieldOperative = Boolean(button.closest("#fieldTickets"));
+            const actor = document.getElementById(isFieldOperative ? "fieldActor" : "demoActor").value;
+            const validActors = isFieldOperative
+                ? ["fieldA", "fieldB"]
+                : ["officer", "fieldA", "fieldB", "coordinator"];
             if (!Object.values(teamForCategory).includes(team) || !workflowStatuses.includes(status) ||
-                !["officer", "fieldA", "fieldB", "coordinator"].includes(actor)) {
+                !validActors.includes(actor)) {
                 showNotice(t("invalidWorkflowSelection"));
                 return;
             }
@@ -2254,9 +2694,11 @@
     });
     document.getElementById("tenantTab").addEventListener("click", () => setView("tenant"));
     document.getElementById("dashboardTab").addEventListener("click", () => setView("dashboard"));
+    document.getElementById("fieldTab").addEventListener("click", () => setView("field"));
     ["filterCategory", "filterArea", "filterPriority", "filterStatus", "filterTeam"].forEach(id => {
         document.getElementById(id).addEventListener("change", () => renderReports(false));
     });
+    document.getElementById("fieldTeam").addEventListener("change", renderFieldCases);
     document.getElementById("category").addEventListener("change", () => {
         updateRiskPreview();
         if (quickFixGuides[document.getElementById("category").value]) openQuickGuide();
@@ -2329,10 +2771,12 @@
             propertyAddress, postcode, residentName: document.getElementById("residentName").value.trim(),
             description: englishDescription, translatedDescription: originalTranscript ? englishDescription : "",
             vulnerabilities: flags, riskScore: calculateRisk(category, flags),
+            workCode: categoryNames[category].code, standardJobInstruction: standardJobInstructions[category].en,
             createdAt, resolved: false, photo, status: "assigned", assignedTeam, sampleRecord: false,
             activityLog: [{ status: "assigned", assignedTeam, actor: "system", noteKey: "routedNote", at: createdAt }],
             originalTranscript, voiceLanguage, voiceTranslated: Boolean(originalTranscript)
         });
+        lastSubmittedReport = { id, category };
         renderReports();
         event.target.reset();
         clearVoiceReport();
@@ -2340,10 +2784,12 @@
         document.getElementById("photoPreview").classList.remove("visible");
         document.getElementById("photoPreview").hidden = true;
         updateRiskPreview();
+        renderSubmissionConfirmation();
         showNotice(t("addSuccess"), "success");
     });
     document.getElementById("tenantTickets").addEventListener("click", handleQueueClick);
     document.getElementById("dashboardTickets").addEventListener("click", handleQueueClick);
+    document.getElementById("fieldTickets").addEventListener("click", handleQueueClick);
     document.getElementById("exportButton").addEventListener("click", exportRegister);
     document.getElementById("closeAudit").addEventListener("click", closeAudit);
     document.getElementById("printAudit").addEventListener("click", () => window.print());
