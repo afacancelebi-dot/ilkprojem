@@ -1475,9 +1475,16 @@
         const isCouncilView = view === "dashboard";
         const isFieldView = view === "field";
         document.querySelector(".kpi-bar").hidden = !isCouncilView;
-        document.getElementById("tenantView").hidden = !isTenantView;
-        document.getElementById("dashboardView").hidden = !isCouncilView;
-        document.getElementById("fieldView").hidden = !isFieldView;
+        const panels = [
+            { element: document.getElementById("tenantView"), active: isTenantView },
+            { element: document.getElementById("dashboardView"), active: isCouncilView },
+            { element: document.getElementById("fieldView"), active: isFieldView }
+        ];
+        panels.forEach(({ element, active }) => {
+            element.hidden = !active;
+            element.style.display = active ? "" : "none";
+            element.setAttribute("aria-hidden", String(!active));
+        });
         document.getElementById("compensationKpi").hidden = !isCouncilView;
         document.querySelector(".kpi-bar").classList.toggle("dashboard-mode", isCouncilView);
         document.getElementById("tenantTab").setAttribute("aria-selected", String(isTenantView));
