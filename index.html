@@ -25,6 +25,7 @@
             --shadow: 0 8px 26px rgba(16, 35, 63, .07);
         }
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
         body { margin: 0; color: var(--ink); background: var(--canvas); font-family: "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.5; }
         button, input, select, textarea { font: inherit; }
         button { cursor: pointer; }
@@ -372,7 +373,7 @@
         <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard (Belediye Yönetim Paneli)</button>
     </nav>
 
-    <section class="role-transition" aria-labelledby="roleTransitionHeading">
+    <section class="role-transition" id="roleTransition" aria-labelledby="roleTransitionHeading" hidden>
         <h2 class="visually-hidden" id="roleTransitionHeading"></h2>
         <ol id="roleTransitionSteps" aria-label="Tenant-to-council service flow">
             <li class="role-transition-step" id="tenantRoleStep" aria-current="step">
@@ -493,14 +494,14 @@
                 <label class="field-label" for="photo" data-i18n="photoLabel">Photo evidence (optional)</label>
                 <input class="field-control file-control" id="photo" type="file" accept="image/*">
                 <p class="field-hint" data-i18n="photoHint">Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.</p>
-                <img id="photoPreview" class="photo-preview" alt="Selected photo preview" />
-                <div class="risk-preview" aria-live="polite">
+                <img id="photoPreview" class="photo-preview" alt="Selected photo preview" hidden />
+                <div class="risk-preview" id="riskPreview" aria-live="polite" hidden>
                     <strong data-i18n="riskScore">Indicative Risk Score</strong>
                     <span class="risk-value"><span class="risk-number" id="riskScore">12</span><span>/ 25</span></span>
                 </div>
-                <div class="high-risk-label" id="highRiskLabel" role="status" data-i18n="highRiskLabel">HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED</div>
-                <p class="field-hint" data-i18n="riskScoreHint">Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.</p>
-                <div id="riskStatutoryTimeline"></div>
+                <div class="high-risk-label" id="highRiskLabel" role="status" data-i18n="highRiskLabel" hidden>HIGH RISK - AWAAB'S LAW 24H/7D TIMER ACTIVATED</div>
+                <p class="field-hint" id="riskScoreHint" data-i18n="riskScoreHint" hidden>Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.</p>
+                <div id="riskStatutoryTimeline" hidden></div>
                 <button class="primary-button" type="submit" data-i18n="submitReport">Submit demo report</button>
             </form>
         </article>
@@ -702,7 +703,7 @@
             alertNote: "High-risk cases · demo timer activated", ombudsmanScore: "Ombudsman Shield Score",
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented Compensation Risk",
             compensationNote: "Estimated exposure avoided · simulation", reportHeading: "Report a housing issue",
-            reportIntro: "Create a local demo case and see its indicative risk score.", categoryLabel: "Category",
+            reportIntro: "Create a local demo case and follow its progress.", categoryLabel: "Category",
             quickGuideTitle: "Optional Boiler Checks", quickGuideIntro: "Look at the pressure gauge only. This is not repair advice; follow your boiler manual and report concerns to CBH.",
             guideAvailabilityNote: "An optional visual and audio guide opens for Heating & Hot Water. Other issue types can be reported directly.",
             guideDialogTitle: "Optional boiler checks",
@@ -831,7 +832,7 @@
             alertNote: "Yüksek riskli kayıtlar · demo sayacı etkin", ombudsmanScore: "Ombudsman Koruma Skoru",
             simulatedMetric: "Örnek pilot metriği", compensationRisk: "Önlenen Tazminat Riski",
             compensationNote: "Tahmini önlenen maruziyet · simülasyon", reportHeading: "Konut sorununu bildir",
-            reportIntro: "Yerel bir demo kaydı oluşturun ve örnek risk puanını görün.", categoryLabel: "Kategori",
+            reportIntro: "Yerel bir demo bildirimi oluşturun ve durumunu takip edin.", categoryLabel: "Kategori",
             quickGuideTitle: "İsteğe Bağlı Kombi Kontrolleri", quickGuideIntro: "Yalnızca basınç göstergesine bakın. Bu bir onarım önerisi değildir; kombi kılavuzunu izleyin ve endişenizi CBH'ye bildirin.",
             guideAvailabilityNote: "İsteğe bağlı görsel ve sesli rehber Isıtma ve Sıcak Su seçeneğinde açılır. Diğer sorun türlerini doğrudan bildirebilirsiniz.",
             guideDialogTitle: "İsteğe bağlı kombi kontrolleri",
@@ -1185,20 +1186,26 @@
         updateRoleFlow();
     }
     function setView(view) {
-        const tenantView = view === "tenant";
-        document.querySelector(".kpi-bar").hidden = tenantView;
-        document.getElementById("tenantView").hidden = !tenantView;
-        document.getElementById("dashboardView").hidden = tenantView;
-        document.getElementById("compensationKpi").hidden = tenantView;
-        document.querySelector(".kpi-bar").classList.toggle("dashboard-mode", !tenantView);
-        document.getElementById("tenantTab").setAttribute("aria-selected", String(tenantView));
-        document.getElementById("dashboardTab").setAttribute("aria-selected", String(!tenantView));
+        const isTenantView = view === "tenant";
+        document.querySelector(".kpi-bar").hidden = isTenantView;
+        document.getElementById("tenantView").hidden = !isTenantView;
+        document.getElementById("dashboardView").hidden = isTenantView;
+        document.getElementById("compensationKpi").hidden = isTenantView;
+        document.querySelector(".kpi-bar").classList.toggle("dashboard-mode", !isTenantView);
+        document.getElementById("tenantTab").setAttribute("aria-selected", String(isTenantView));
+        document.getElementById("dashboardTab").setAttribute("aria-selected", String(!isTenantView));
         updateRoleFlow();
     }
     function updateRoleFlow() {
         const tenantStep = document.getElementById("tenantRoleStep");
         const councilStep = document.getElementById("councilRoleStep");
         const councilActive = !document.getElementById("dashboardView").hidden;
+        document.getElementById("roleTransition").hidden = !councilActive;
+        document.getElementById("resetButton").hidden = !councilActive;
+        document.getElementById("riskPreview").hidden = !councilActive;
+        document.getElementById("highRiskLabel").hidden = !councilActive;
+        document.getElementById("riskScoreHint").hidden = !councilActive;
+        document.getElementById("riskStatutoryTimeline").hidden = !councilActive;
         if (councilActive) {
             tenantStep.removeAttribute("aria-current");
             councilStep.setAttribute("aria-current", "step");
@@ -1766,26 +1773,26 @@
         const card = document.getElementById("tenantTimelineCard");
         const select = document.getElementById("tenantTimelineCase");
         const content = document.getElementById("tenantTimelineContent");
-        card.hidden = reports.length === 0;
-        document.getElementById("tenantQueueCard").hidden = reports.length === 0;
-        if (!reports.length) {
+        const tenantReports = reports.filter(report => !report.sampleRecord);
+        card.hidden = tenantReports.length === 0;
+        document.getElementById("tenantQueueCard").hidden = tenantReports.length === 0;
+        if (!tenantReports.length) {
             select.innerHTML = "";
             content.innerHTML = "";
             return;
         }
         const previousId = select.value;
-        select.innerHTML = reports.map(report =>
+        select.innerHTML = tenantReports.map(report =>
             `<option value="${escapeHtml(report.id)}">${escapeHtml(report.id)} — ${escapeHtml(report.area)}</option>`
         ).join("");
-        select.value = reports.some(report => report.id === previousId)
+        select.value = tenantReports.some(report => report.id === previousId)
             ? previousId
-            : reports[0].id;
-        const report = reports.find(item => item.id === select.value) || reports[0];
+            : tenantReports[0].id;
+        const report = tenantReports.find(item => item.id === select.value) || tenantReports[0];
         const copy = getTenantTimelineCopy();
         const locale = language === "tr" ? "tr-TR" : (document.getElementById("voiceLanguage").value || "en-GB");
         const activities = Array.isArray(report.activityLog) ? report.activityLog : [];
         const firstActivity = activities.length ? activities[0] : null;
-        const latestActivity = activities.length ? activities[activities.length - 1] : null;
         const planningActivity = activities.find(activity =>
             ["in_progress", "waiting", "resolved"].includes(activity.status)) || null;
         const teamActivity = activities.find(activity => activity.status === "assigned" || activity.assignedTeam) || firstActivity;
@@ -1804,8 +1811,7 @@
         const historyMarkup = activities.length
             ? activities.slice().reverse().map(activity => {
                 const activityStatus = t(workflowStatusLabels[workflowStatuses.includes(activity.status) ? activity.status : "assigned"]);
-                const note = activity.noteKey ? t(activity.noteKey) : (activity.note || "");
-                return `<li><strong>${escapeHtml(formatTime(activity.at))}</strong> — ${escapeHtml(activityStatus)}${note ? `: ${escapeHtml(note)}` : ""}</li>`;
+                return `<li><strong>${escapeHtml(formatTime(activity.at))}</strong> — ${escapeHtml(activityStatus)}</li>`;
             }).join("")
             : `<li>${escapeHtml(copy.empty)}</li>`;
         content.innerHTML = `
@@ -1854,16 +1860,32 @@
                 `<span class="vulnerability-chip">${escapeHtml(vulnerabilityLabels[flag])}</span>`
             ).join("")
             : "";
-        const vulnerabilityMarkup = vulnerabilityBadges
+        const vulnerabilityMarkup = showVoiceOriginal && vulnerabilityBadges
             ? `<div class="vulnerability-flags"><strong>${escapeHtml(uiText("vulnerabilityFlag"))}:</strong>${vulnerabilityBadges}</div>`
             : "";
         const urgentChip = score >= 15
             ? `<span class="meta-chip timer high">${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)} · 7d ${escapeHtml(t("timerLabel").toLowerCase())}</span>`
             : "";
+        const scoreBadge = showVoiceOriginal
+            ? `<span class="score-badge ${score >= 15 ? "high" : (score >= 10 ? "medium" : "")}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(t(level))}</span>`
+            : "";
+        const ticketMeta = showVoiceOriginal
+            ? `<div class="ticket-meta">
+                <span class="meta-chip">${escapeHtml(t("assignedTeamLabel"))}: ${escapeHtml(getTeamLabel(assignedTeam))}</span>
+                <span class="meta-chip ${timerClass}">${escapeHtml(t("timerLabel"))}: ${escapeHtml(timerText)}</span>
+                ${urgentChip}
+                <span class="meta-chip">${escapeHtml(activeStatus)}</span>
+            </div>`
+            : `<div class="ticket-meta"><span class="meta-chip">${escapeHtml(activeStatus)}</span></div>`;
         const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
             ? `<img class="ticket-photo" src="${escapeHtml(report.photo)}" alt="${escapeHtml(language === "en" ? "Photo evidence" : "Fotoğraf kanıtı")}">`
             : "";
-        const lastUpdated = lastActivity
+        const ticketActions = showVoiceOriginal
+            ? `<div class="ticket-actions">
+                <button class="small-button audit-button" type="button" data-action="audit" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("generateCertificate"))}</button>
+            </div>`
+            : "";
+        const lastUpdated = showVoiceOriginal && lastActivity
             ? `<div class="ticket-location">${escapeHtml(t("lastUpdated"))}: ${escapeHtml(getActorLabel(lastActivity.actor))} · ${escapeHtml(new Date(lastActivity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</div>`
             : "";
         const workflowControls = showVoiceOriginal ? `
@@ -1891,7 +1913,7 @@
                 const note = activity.noteKey ? t(activity.noteKey) : activity.note;
                 return `<li><strong>${escapeHtml(new Date(activity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong> · ${escapeHtml(getActorLabel(activity.actor))} · ${escapeHtml(activityStatus)} · ${escapeHtml(activityTeam)}${note ? `<br>${escapeHtml(note)}` : ""}</li>`;
             }).join("")}</ul></details>` : "";
-        return `<article class="ticket ${level}">
+        return `<article class="ticket ${showVoiceOriginal ? level : ""}">
             <div class="ticket-top">
                 <div><div class="ticket-ref">${escapeHtml(report.id)}</div>
                     <div class="ticket-location">${escapeHtml(report.area)} · ${escapeHtml(t("submittedAtLabel"))}: ${escapeHtml(submittedAt)}</div>
@@ -1899,29 +1921,23 @@
                     ${reportedBy}
                     ${lastUpdated}
                 </div>
-                <span class="score-badge ${score >= 15 ? "high" : (score >= 10 ? "medium" : "")}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(t(level))}</span>
+                ${scoreBadge}
             </div>
             <div class="ticket-category">${escapeHtml(category)}</div>
             <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
             ${vulnerabilityMarkup}
             ${voiceBadge}
             ${originalTranscript}
-            <div class="ticket-meta">
-                <span class="meta-chip">${escapeHtml(t("assignedTeamLabel"))}: ${escapeHtml(getTeamLabel(assignedTeam))}</span>
-                <span class="meta-chip ${timerClass}">${escapeHtml(t("timerLabel"))}: ${escapeHtml(timerText)}</span>
-                ${urgentChip}
-                <span class="meta-chip">${escapeHtml(activeStatus)}</span>
-            </div>
+            ${ticketMeta}
             ${photo}
-            <div class="ticket-actions">
-                <button class="small-button audit-button" type="button" data-action="audit" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("generateCertificate"))}</button>
-            </div>
+            ${ticketActions}
             ${workflowControls}
             ${activityHistory}
         </article>`;
     }
     function renderReports(save = true) {
         reports.sort((a, b) => Number(Boolean(a.resolved)) - Number(Boolean(b.resolved)) || b.riskScore - a.riskScore || b.createdAt - a.createdAt);
+        const tenantReports = reports.filter(report => !report.sampleRecord);
         const categoryFilter = document.getElementById("filterCategory").value;
         const areaFilter = document.getElementById("filterArea").value;
         const priorityFilter = document.getElementById("filterPriority").value;
@@ -1941,7 +1957,7 @@
         });
         ["tenantTickets", "dashboardTickets"].forEach(id => {
             const list = document.getElementById(id);
-            const visibleReports = id === "dashboardTickets" ? filteredReports : reports;
+            const visibleReports = id === "dashboardTickets" ? filteredReports : tenantReports;
             const emptyMessage = id === "dashboardTickets" && reports.length ? t("noFilteredCases") : t("noCases");
             list.innerHTML = visibleReports.length
                 ? visibleReports.map(report => caseMarkup(report, id === "dashboardTickets")).join("")
@@ -2123,6 +2139,7 @@
         clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
+        document.getElementById("photoPreview").hidden = true;
         setView("tenant");
         applyLanguage();
     }
@@ -2251,16 +2268,19 @@
         if (!file) {
             preview.removeAttribute("src");
             preview.classList.remove("visible");
+            preview.hidden = true;
             return;
         }
         try {
             const compressed = await compressImage(file);
             preview.src = compressed;
             preview.classList.add("visible");
+            preview.hidden = false;
         } catch (error) {
             event.target.value = "";
             preview.removeAttribute("src");
             preview.classList.remove("visible");
+            preview.hidden = true;
             showNotice(error.message || t("imageError"));
         }
     });
@@ -2318,6 +2338,7 @@
         clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
+        document.getElementById("photoPreview").hidden = true;
         updateRiskPreview();
         showNotice(t("addSuccess"), "success");
     });
