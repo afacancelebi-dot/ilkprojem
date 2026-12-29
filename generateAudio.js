@@ -1,0 +1,44 @@
+import fs from 'fs';
+import path from 'path';
+import { EdgeTTS } from 'node-edge-tts';
+import { translations } from './translations.js';
+
+const voiceMap = {
+  "en-GB": "en-GB-SoniaNeural",
+  "tr-TR": "tr-TR-EmelNeural",
+  "pl-PL": "pl-PL-ZofiaNeural",
+  "uk-UA": "uk-UA-PolinaNeural",
+  "ru-RU": "ru-RU-SvetlanaNeural",
+  "ro-RO": "ro-RO-AlinaNeural",
+  "pt-PT": "pt-PT-RaquelNeural",
+  "hi-IN": "hi-IN-SwaraNeural",
+  "ar-SA": "ar-SA-ZariyahNeural"
+};
+
+const outputDir = path.join(process.cwd(), 'public', 'audio');
+
+if (!fs.existsSync(outputDir)) {
+  fs.mkdirSync(outputDir, { recursive: true });
+}
+
+async function generateAll() {
+  for (const [langCode, voiceName] of Object.entries(voiceMap)) {
+    const text = translations[langCode]?.boilerGuide?.text;
+    if (!text) continue;
+
+    const filePath = path.join(outputDir, `boiler-guide-${langCode}.mp3`);
+    console.log(`Oluşturuluyor: ${langCode} (${voiceName})...`);
+
+    const tts = new EdgeTTS({
+      voice: voiceName,
+      lang: langCode,
+      outputFormat: 'audio-24khz-48kbitrate-mono-mp3'
+    });
+
+    await tts.ttsPromise(text, filePath);
+    console.log(`Tamamlandı: ${filePath}`);
+  }
+  console.log('\nTüm 9 dil için MP3 ses dosyaları başarıyla oluşturuldu!');
+}
+
+generateAll().catch(console.error);
