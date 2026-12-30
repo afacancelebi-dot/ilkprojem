@@ -1666,11 +1666,11 @@
     function syncReportLanguageTexts() {
         const reportText = getReportTranslation();
         applyTenantLanguage();
-        document.querySelectorAll("[data-report-category]").forEach(element => {
+        document.querySelectorAll("#tenantView [data-report-category]").forEach(element => {
             const category = element.dataset.reportCategory;
             if (reportText.categories[category]) element.textContent = reportText.categories[category];
         });
-        document.querySelectorAll("[data-report-vulnerability]").forEach(element => {
+        document.querySelectorAll("#tenantView [data-report-vulnerability]").forEach(element => {
             const vulnerability = element.dataset.reportVulnerability;
             if (reportText.vulnerabilities[vulnerability]) element.textContent = reportText.vulnerabilities[vulnerability];
         });

@@ -1,0 +1,85 @@
+name: CivicGuard Twice-Daily QA Agent
+
+on:
+  schedule:
+    - cron: '0 8,20 * * *'
+      timezone: 'Europe/London'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: daily-qa-agent
+  cancel-in-progress: false
+
+jobs:
+  qa-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and Chromium
+        run: |
+          set -o pipefail
+          { npm ci && npx playwright install --with-deps chromium; } 2>&1 | tee qa-log.txt
+
+      - name: Audit the live site
+        env:
+          FORCE_COLOR: '0'
+        run: |
+          set -o pipefail
+          npx playwright test tests/qa-audit.spec.js --reporter=list 2>&1 | tee qa-log.txt
+
+      - name: Open a qa-bug issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let log = fs.existsSync('qa-log.txt') ? fs.readFileSync('qa-log.txt', 'utf8') : '';
+            log = log.replace(/<launching>[^\n]*/g, '<launching> (browser arguments omitted)').replace(/````/g, "'''");
+            // GitHub rejects issue bodies over 65,536 characters.
+            const clip = (text, max) => text.length > max ? `${text.slice(0, max)}\n... (truncated, see the run log)` : text;
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const fence = '````';
+
+            try {
+              await github.rest.issues.createLabel({
+                ...context.repo, name: 'qa-bug', color: 'd73a4a', description: 'Found by the automated QA agent'
+              });
+            } catch (error) {
+              if (error.status !== 422) throw error;
+            }
+
+            const body = [
+              `The automated QA audit of https://civicguard.co.uk/ failed. [Open the workflow run](${runUrl}).`,
+              '## Failure log',
+              `${fence}text`,
+              clip(log || 'No log captured: a setup step failed. See the workflow run.', 40000),
+              fence,
+              '## Ready-to-Paste VS Code Copilot Prompt',
+              `${fence}text`,
+              'Act as a senior UK GovTech UI/UX and QA automation engineer working on the CivicGuard demo.',
+              'The Playwright audit in tests/qa-audit.spec.js failed against https://civicguard.co.uk/.',
+              'Find the root cause and fix it in index.html (dependency-free HTML, CSS and vanilla JavaScript).',
+              'Change the test only if the test itself is wrong, and say why. Preserve report submission,',
+              'priority sorting, the council queue and all 9 tenant languages.',
+              'Verify by serving the folder locally and running the test with BASE_URL set to that local address.',
+              '',
+              'Failure log:',
+              clip(log || `Setup failed, see ${runUrl}`, 15000),
+              fence
+            ].join('\n');
+
+            const date = new Date().toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' });
+            await github.rest.issues.create({
+              ...context.repo, title: `QA audit failed: ${date}`, body, labels: ['qa-bug']
+            });
