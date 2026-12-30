@@ -67,6 +67,10 @@
         .pilot-banner { display: flex; align-items: center; gap: 11px; margin: 0 0 18px; padding: 13px 16px; border: 1px solid #B1B4B6; border-radius: 4px; background: #fff; color: var(--ink); font-size: .95rem; }
         .pilot-banner .dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px #E8F3EC; }
         .pilot-banner strong { color: var(--navy); }
+        .in-app-browser-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px max(20px, calc((100% - 1384px) / 2)); border-bottom: 1px solid #B8CAD8; background: #EAF3F9; color: var(--navy); font-size: .86rem; }
+        .in-app-browser-banner p { margin: 0; }
+        .in-app-browser-banner button { display: grid; width: 36px; min-height: 36px; flex: 0 0 36px; place-items: center; padding: 0; border: 1px solid #9BB3C5; border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.25rem; line-height: 1; }
+        .in-app-browser-banner button:hover { background: #F3F2F1; }
         .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
         .tab-button { width: auto; margin: 0 0 -1px; padding: 11px 17px; color: var(--muted); background: transparent; border: 1px solid transparent; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; font-size: .91rem; font-weight: 700; }
         .tab-button:hover { color: var(--navy); background: var(--canvas); }
@@ -437,6 +441,10 @@
     </style>
 </head>
 <body>
+<aside class="in-app-browser-banner" id="inAppBrowserBanner" role="note" hidden>
+    <p>For full voice input &amp; audio guides on iPhone, tap the Safari icon at the bottom right or use the Fill Sample Voice Report button.</p>
+    <button id="closeInAppBrowserBanner" type="button" aria-label="Dismiss in-app browser notice">&times;</button>
+</aside>
 <main class="shell portal-landing">
     <header class="topbar">
         <div class="brand">
@@ -1059,11 +1067,11 @@
             translationApiConsent: "Optional: If checked, the full speech transcript may be sent to MyMemory, an external translation service. Avoid saying personal details; unchecked uses only a local technical summary.",
             voiceConsentRequired: "Please confirm browser speech-processing consent before using the microphone.",
             voiceListening: "Listening… continue speaking after pauses.",
-            voiceUnsupported: "Speech recognition is unavailable in this browser. Use the sample input button instead.",
-            voiceDenied: "Microphone access was denied. Allow microphone access or use the sample input button.",
+            voiceUnsupported: "Speech recognition is unavailable in this browser. Use the Fill sample voice report button instead.",
+            voiceDenied: "Microphone access was denied. Allow microphone access or use the Fill sample voice report button.",
             voiceCaptured: "Transcript captured. Review the English summary before submitting.",
             voiceSimulated: "A sample voice report in the selected language and its English translation have been filled in.",
-            voiceError: "Voice input could not start. Check microphone permission or use the sample input button.",
+            voiceError: "Voice input could not start. Check microphone permission or use the Fill sample voice report button.",
             voiceTranslating: "Translating the transcript to English…",
             voiceTranslationApiSuccess: "English translation is ready. Review it before submitting.",
             voiceTranslationFallback: "MyMemory could not be reached; a local technical English summary is shown. Review the original.",
@@ -1292,11 +1300,11 @@
             translationApiConsent: "İsteğe bağlı: İşaretlerseniz konuşma transkriptinin tamamı harici çeviri hizmeti MyMemory'ye gönderilebilir. Kişisel bilgileri söylemeyin; işaretlemezseniz yalnızca yerel teknik özet kullanılır.",
             voiceConsentRequired: "Mikrofonu kullanmadan önce tarayıcıda ses işleme onayını verin.",
             voiceListening: "Dinleniyor… duraksadıktan sonra konuşmaya devam edin.",
-            voiceUnsupported: "Bu tarayıcıda ses tanıma kullanılamıyor. Örnek giriş düğmesini kullanın.",
-            voiceDenied: "Mikrofon izni verilmedi. Mikrofon izni verin veya örnek giriş düğmesini kullanın.",
+            voiceUnsupported: "Bu tarayıcıda ses tanıma kullanılamıyor. Örnek sesli bildirim doldurma düğmesini kullanın.",
+            voiceDenied: "Mikrofon izni verilmedi. Mikrofon izni verin veya örnek sesli bildirim doldurma düğmesini kullanın.",
             voiceCaptured: "Konuşma metne dönüştürüldü. Göndermeden önce İngilizce özeti kontrol edin.",
             voiceSimulated: "Seçilen dilde örnek sesli bildirim ve İngilizce çevirisi forma dolduruldu.",
-            voiceError: "Ses girişi başlatılamadı. Mikrofon iznini kontrol edin veya örnek giriş düğmesini kullanın.",
+            voiceError: "Ses girişi başlatılamadı. Mikrofon iznini kontrol edin veya örnek sesli bildirim doldurma düğmesini kullanın.",
             voiceTranslating: "Transkript İngilizceye çevriliyor…",
             voiceTranslationApiSuccess: "İngilizce çeviri hazır. Göndermeden önce kontrol edin.",
             voiceTranslationFallback: "MyMemory'ye ulaşılamadı; yerel teknik İngilizce özet gösteriliyor. Özgün metni kontrol edin.",
@@ -1429,55 +1437,55 @@
             dir: "ltr",
             categories: { damp: "Damp, mould and condensation", heating: "Heating, boiler and hot water", plumbing: "Plumbing, leaks and drainage", electrical: "Electrical, lighting and alarms", carpentry: "Doors, windows, locks and carpentry", structural: "Plastering, roof and brickwork", external: "Communal areas, fencing and external" },
             vulnerabilities: { child: "Child under 5", respiratory: "Respiratory condition", elderly: "Elderly or vulnerable" },
-            boilerGuide: { title: "Optional boiler checks", text: "Look at the pressure gauge only. If the needle is below 1 bar, the pressure is low. Do not remove the boiler casing. Follow your boiler manual and report concerns to the council.", listenBtn: "Listen to Guide", stopBtn: "Stop Audio", noVoiceAlert: "Audio playback is not supported for this language on your browser. Please read the guide above." }
+            boilerGuide: { title: "Optional boiler checks", text: "Look at the pressure gauge only. If the needle is below 1 bar, the pressure is low. Do not remove the boiler casing. Follow your boiler manual and report concerns to the council.", listenBtn: "Listen to Guide", stopBtn: "Stop Audio", noVoiceAlert: "No browser voice is available on this device. Please read the guide above." }
         },
         "tr-TR": {
             dir: "ltr",
             categories: { damp: "Rutubet, küf ve yoğuşma", heating: "Isıtma, kombi ve sıcak su", plumbing: "Su tesisatı, sızıntılar ve giderler", electrical: "Elektrik, aydınlatma ve alarmlar", carpentry: "Kapılar, pencereler, kilitler ve marangozluk", structural: "Sıva, çatı ve duvar işleri", external: "Ortak alanlar, çitler ve dış mekan" },
             vulnerabilities: { child: "5 yaş altı çocuk", respiratory: "Solunum rahatsızlığı", elderly: "Yaşlı veya bakıma muhtaç birey" },
-            boilerGuide: { title: "İsteğe bağlı kombi kontrolleri", text: "Sadece basınç göstergesine bakın. İbre 1 barın altındaysa basınç düşüktür. Kombi kapağını kesinlikle açmayın. Kullanım kılavuzuna uyun ve sorunu belediyeye bildirin.", listenBtn: "Rehberi Dinle", stopBtn: "Sesi Durdur", noVoiceAlert: "Tarayıcınız bu dilde sesli okumayı desteklemiyor. Lütfen yukarıdaki yazılı rehberi okuyun." }
+            boilerGuide: { title: "İsteğe bağlı kombi kontrolleri", text: "Sadece basınç göstergesine bakın. İbre 1 barın altındaysa basınç düşüktür. Kombi kapağını kesinlikle açmayın. Kullanım kılavuzuna uyun ve sorunu belediyeye bildirin.", listenBtn: "Rehberi Dinle", stopBtn: "Sesi Durdur", noVoiceAlert: "Bu cihazda kullanılabilir tarayıcı sesi yok. Lütfen yukarıdaki yazılı rehberi okuyun." }
         },
         "pl-PL": {
             dir: "ltr",
             categories: { damp: "Wilgoć, pleśń i kondensacja", heating: "Ogrzewanie, bojler i ciepła woda", plumbing: "Hydraulika, wycieki i kanalizacja", electrical: "Elektryka, oświetlenie i alarmy", carpentry: "Drzwi, okna, zamki i stolarka", structural: "Tynki, dach i mury", external: "Części wspólne, ogrodzenia i teren zewnętrzny" },
             vulnerabilities: { child: "Dziecko poniżej 5 lat", respiratory: "Choroba układu oddechowego", elderly: "Osoba starsza lub wymagająca opieki" },
-            boilerGuide: { title: "Opcjonalna kontrola kotła", text: "Spójrz tylko na manometr. Jeśli wskazówka jest poniżej 1 bara, ciśnienie jest niskie. Nie zdejmuj obudowy kotła. Postępuj zgodnie z instrukcją i zgłoś problem.", listenBtn: "Posłuchaj instrukcji", stopBtn: "Zatrzymaj dźwięk", noVoiceAlert: "Twoja przeglądarka nie obsługuje głosu w tym języku. Przeczytaj powyższy tekst." }
+            boilerGuide: { title: "Opcjonalna kontrola kotła", text: "Spójrz tylko na manometr. Jeśli wskazówka jest poniżej 1 bara, ciśnienie jest niskie. Nie zdejmuj obudowy kotła. Postępuj zgodnie z instrukcją i zgłoś problem.", listenBtn: "Posłuchaj instrukcji", stopBtn: "Zatrzymaj dźwięk", noVoiceAlert: "Na tym urządzeniu nie ma dostępnego głosu przeglądarki. Przeczytaj powyższy tekst." }
         },
         "uk-UA": {
             dir: "ltr",
             categories: { damp: "Вологість, пліснява та конденсат", heating: "Опалення, котел та гаряча вода", plumbing: "Сантехніка, протікання та каналізація", electrical: "Електрика, освітлення та сигналізація", carpentry: "Двері, вікна, замки та столярні вироби", structural: "Штукатурка, дах та цегляна кладка", external: "Місця загального користування та територія" },
             vulnerabilities: { child: "Дитина до 5 років", respiratory: "Захворювання дихальних шляхів", elderly: "Літня або вразлива особа" },
-            boilerGuide: { title: "Додаткова перевірка котла", text: "Подивіться лише на манометр. Якщо стрілка нижче 1 бар, тиск низький. Не знімайте корпус котла. Дотримуйтесь інструкції та повідомте про проблему.", listenBtn: "Прослухати інструкцію", stopBtn: "Зупинити звук", noVoiceAlert: "Ваш браузер не підтримує озвучення цією мовою. Будь ласка, прочитайте текст вище." }
+            boilerGuide: { title: "Додаткова перевірка котла", text: "Подивіться лише на манометр. Якщо стрілка нижче 1 бар, тиск низький. Не знімайте корпус котла. Дотримуйтесь інструкції та повідомте про проблему.", listenBtn: "Прослухати інструкцію", stopBtn: "Зупинити звук", noVoiceAlert: "На цьому пристрої немає доступного голосу браузера. Будь ласка, прочитайте текст вище." }
         },
         "ru-RU": {
             dir: "ltr",
             categories: { damp: "Сырость, плесень и конденсат", heating: "Отопление, котел и горячая вода", plumbing: "Сантехника, протечки и канализация", electrical: "Электрика, освещение и сигнализация", carpentry: "Двери, окна, замки и столярные работы", structural: "Штукатурка, крыша и кирпичная кладка", external: "Общие зоны, ограждения и внешняя территория" },
             vulnerabilities: { child: "Ребенок до 5 лет", respiratory: "Заболевание дыхательных путей", elderly: "Пожилой или уязвимый человек" },
-            boilerGuide: { title: "Дополнительная проверка котла", text: "Посмотрите только на манометр. Если стрелка ниже 1 бар, давление низкое. Не снимайте корпус котла. Следуйте инструкции и сообщите о проблеме.", listenBtn: "Прослушать инструкцию", stopBtn: "Остановить звук", noVoiceAlert: "Ваш браузер не поддерживает озвучку на этом языке. Пожалуйста, прочитайте текст выше." }
+            boilerGuide: { title: "Дополнительная проверка котла", text: "Посмотрите только на манометр. Если стрелка ниже 1 бар, давление низкое. Не снимайте корпус котла. Следуйте инструкции и сообщите о проблеме.", listenBtn: "Прослушать инструкцию", stopBtn: "Остановить звук", noVoiceAlert: "На этом устройстве нет доступного голоса браузера. Пожалуйста, прочитайте текст выше." }
         },
         "ro-RO": {
             dir: "ltr",
             categories: { damp: "Umezeală, mucegai și condens", heating: "Încălzire, centrală termică și apă caldă", plumbing: "Instalații sanitare, scurgeri și canalizare", electrical: "Instalații electrice, iluminat și alarme", carpentry: "Uși, ferestre, încuietori și tâmplărie", structural: "Tencuială, acoperiș și zidărie", external: "Zone comune, garduri și exterior" },
             vulnerabilities: { child: "Copil sub 5 ani", respiratory: "Afecțiune respiratorie", elderly: "Persoană în vârstă sau vulnerabilă" },
-            boilerGuide: { title: "Verificări opționale ale centralei", text: "Priviți doar manometrul. Dacă acul este sub 1 bar, presiunea este scăzută. Nu scoateți carcasa centralei. Urmați manualul și raportați problema.", listenBtn: "Ascultă ghidul", stopBtn: "Oprește sunetul", noVoiceAlert: "Browserul dvs. nu acceptă redarea audio pentru această limbă. Vă rugăm să citiți ghidul de mai sus." }
+            boilerGuide: { title: "Verificări opționale ale centralei", text: "Priviți doar manometrul. Dacă acul este sub 1 bar, presiunea este scăzută. Nu scoateți carcasa centralei. Urmați manualul și raportați problema.", listenBtn: "Ascultă ghidul", stopBtn: "Oprește sunetul", noVoiceAlert: "Pe acest dispozitiv nu este disponibilă nicio voce de browser. Vă rugăm să citiți ghidul de mai sus." }
         },
         "pt-PT": {
             dir: "ltr",
             categories: { damp: "Humidade, bolor e condensação", heating: "Aquecimento, caldeira e água quente", plumbing: "Canalização, fugas e esgotos", electrical: "Eletricidade, iluminação e alarmes", carpentry: "Portas, janelas, fechaduras e carpintaria", structural: "Estuque, telhado e alvenaria", external: "Áreas comuns, vedações e exterior" },
             vulnerabilities: { child: "Criança com menos de 5 anos", respiratory: "Doença respiratória", elderly: "Idoso ou pessoa vulnerável" },
-            boilerGuide: { title: "Verificações opcionais da caldeira", text: "Olhe apenas para o manómetro. Se o ponteiro estiver abaixo de 1 bar, a pressão está baixa. Não remova a tampa da caldeira. Siga o manual e reporte o problema.", listenBtn: "Ouvir guia", stopBtn: "Parar áudio", noVoiceAlert: "O seu navegador não suporta áudio neste idioma. Por favor, leia o guia acima." }
+            boilerGuide: { title: "Verificações opcionais da caldeira", text: "Olhe apenas para o manómetro. Se o ponteiro estiver abaixo de 1 bar, a pressão está baixa. Não remova a tampa da caldeira. Siga o manual e reporte o problema.", listenBtn: "Ouvir guia", stopBtn: "Parar áudio", noVoiceAlert: "Não existe nenhuma voz do navegador disponível neste dispositivo. Por favor, leia o guia acima." }
         },
         "hi-IN": {
             dir: "ltr",
             categories: { damp: "सीलीन, फफूंदी और संघनन", heating: "हीटिंग, बॉयलर और गर्म पानी", plumbing: "प्लंबिंग, रिसाव और जल निकासी", electrical: "बिजली, प्रकाश व्यवस्था और अलार्म", carpentry: "दरवाजे, खिड़कियां, ताले और बढ़ईगीरी", structural: "प्लास्टर, छत और ईंट का काम", external: "सामान्य क्षेत्र, बाड़ और बाहरी हिस्सा" },
             vulnerabilities: { child: "5 वर्ष से कम उम्र का बच्चा", respiratory: "श्वसन संबंधी बीमारी", elderly: "बुजुर्ग या कमजोर व्यक्ति" },
-            boilerGuide: { title: "वैकल्पिक बॉयलर जांच", text: "केवल प्रेशर गेज को देखें। यदि सुई 1 बार से नीचे है, तो दबाव कम है। बॉयलर का आवरण न हटाएं। अपने मैनुअल का पालन करें और समस्या की रिपोर्ट करें।", listenBtn: "गाइड सुनें", stopBtn: "ऑडियो रोकें", noVoiceAlert: "आपका ब्राउज़र इस भाषा के लिए ऑडियो का समर्थन नहीं करता है। कृपया ऊपर दी गई गाइड पढ़ें।" }
+            boilerGuide: { title: "वैकल्पिक बॉयलर जांच", text: "केवल प्रेशर गेज को देखें। यदि सुई 1 बार से नीचे है, तो दबाव कम है। बॉयलर का आवरण न हटाएं। अपने मैनुअल का पालन करें और समस्या की रिपोर्ट करें।", listenBtn: "गाइड सुनें", stopBtn: "ऑडियो रोकें", noVoiceAlert: "इस डिवाइस पर ब्राउज़र की कोई आवाज़ उपलब्ध नहीं है। कृपया ऊपर दी गई गाइड पढ़ें।" }
         },
         "ar-SA": {
             dir: "rtl",
             categories: { damp: "الرطوبة والعفن والتكثف", heating: "التدفئة والغلاية والمياه الساخنة", plumbing: "السباكة والتسريبات والصرف الصحي", electrical: "الكهرباء والإضاءة وأجهزة الإنذار", carpentry: "الأبواب والنوافذ والأقفال والنجارة", structural: "اللياسة والسقف وأعمال البناء", external: "المناطق المشتركة والأسوار والأماكن الخارجية" },
             vulnerabilities: { child: "طفل دون سن 5 سنوات", respiratory: "حالة تنفسية", elderly: "كبار السن أو الفئات الضعيفة" },
-            boilerGuide: { title: "فحوصات الغلاية الاختيارية", text: "انظر إلى مقياس الضغط فقط. إذا كان المؤشر أقل من 1 بار، فإن الضغط منخفض. لا تقم بإزالة غطاء الغلاية. اتبع الدليل وأبلغ المجلس عن المشكلة.", listenBtn: "الاستماع إلى الدليل", stopBtn: "إيقاف الصوت", noVoiceAlert: "متصفحك لا يدعم التشغيل الصوتي لهذه اللغة. يرجى قراءة الدليل أعلاه." }
+            boilerGuide: { title: "فحوصات الغلاية الاختيارية", text: "انظر إلى مقياس الضغط فقط. إذا كان المؤشر أقل من 1 بار، فإن الضغط منخفض. لا تقم بإزالة غطاء الغلاية. اتبع الدليل وأبلغ المجلس عن المشكلة.", listenBtn: "الاستماع إلى الدليل", stopBtn: "إيقاف الصوت", noVoiceAlert: "لا يوجد صوت متصفح متاح على هذا الجهاز. يرجى قراءة الدليل أعلاه." }
         }
     };
     const supplementaryText = {
@@ -2034,10 +2042,10 @@
             voiceTranslationApiSuccess: "Tłumaczenie jest gotowe. Sprawdź je przed wysłaniem.",
             voiceTranslationFallback: "Brak połączenia z MyMemory; pokazano lokalne streszczenie. Sprawdź oryginał.",
             voiceConsentRequired: "Przed użyciem mikrofonu zaznacz zgodę na przetwarzanie mowy.",
-            voiceUnsupported: "Ta przeglądarka nie obsługuje rozpoznawania mowy. Użyj przykładowego zgłoszenia.",
+            voiceUnsupported: "Ta przeglądarka nie obsługuje rozpoznawania mowy. Użyj przycisku wstawiania przykładowego zgłoszenia głosowego.",
             voiceListening: "Słucham… możesz mówić dalej po przerwach.",
-            voiceDenied: "Brak dostępu do mikrofonu. Zezwól na dostęp lub użyj przykładowego zgłoszenia.",
-            voiceError: "Nie udało się uruchomić nagrywania. Sprawdź mikrofon lub użyj przykładowego zgłoszenia.",
+            voiceDenied: "Brak dostępu do mikrofonu. Zezwól na dostęp lub użyj przycisku wstawiania przykładowego zgłoszenia głosowego.",
+            voiceError: "Nie udało się uruchomić nagrywania. Sprawdź mikrofon lub użyj przycisku wstawiania przykładowego zgłoszenia głosowego.",
             speechUnavailable: "Odtwarzanie mowy jest niedostępne w tej przeglądarce.",
             speechPlaybackError: "Nie udało się odtworzyć instrukcji. Sprawdź ustawienia dźwięku i spróbuj ponownie.",
             guideConsentRequired: "Najpierw wybierz wyświetlenie opcjonalnej instrukcji.",
@@ -2109,10 +2117,10 @@
             voiceTranslationApiSuccess: "Переклад готовий. Перевірте його перед надсиланням.",
             voiceTranslationFallback: "MyMemory недоступний; показано локальне резюме. Перевірте оригінал.",
             voiceConsentRequired: "Перед використанням мікрофона підтвердьте згоду на обробку мовлення.",
-            voiceUnsupported: "Розпізнавання мовлення недоступне в цьому браузері. Скористайтеся зразком.",
+            voiceUnsupported: "Розпізнавання мовлення недоступне в цьому браузері. Скористайтеся кнопкою заповнення зразка голосової заявки.",
             voiceListening: "Слухаю… можете продовжувати після пауз.",
-            voiceDenied: "Доступ до мікрофона заборонено. Дозвольте доступ або скористайтеся зразком.",
-            voiceError: "Не вдалося почати запис. Перевірте мікрофон або скористайтеся зразком.",
+            voiceDenied: "Доступ до мікрофона заборонено. Дозвольте доступ або скористайтеся кнопкою заповнення зразка голосової заявки.",
+            voiceError: "Не вдалося почати запис. Перевірте мікрофон або скористайтеся кнопкою заповнення зразка голосової заявки.",
             speechUnavailable: "Відтворення мовлення недоступне в цьому браузері.",
             speechPlaybackError: "Не вдалося відтворити інструкцію. Перевірте налаштування звуку та спробуйте ще раз.",
             guideConsentRequired: "Спочатку відкрийте необов'язкову інструкцію.",
@@ -2184,10 +2192,10 @@
             voiceTranslationApiSuccess: "Перевод готов. Проверьте его перед отправкой.",
             voiceTranslationFallback: "MyMemory недоступен; показано локальное резюме. Проверьте оригинал.",
             voiceConsentRequired: "Перед использованием микрофона подтвердите согласие на обработку речи.",
-            voiceUnsupported: "Распознавание речи недоступно в этом браузере. Используйте пример.",
+            voiceUnsupported: "Распознавание речи недоступно в этом браузере. Нажмите кнопку заполнения примера голосовой заявки.",
             voiceListening: "Слушаю… можно продолжать после пауз.",
-            voiceDenied: "Доступ к микрофону запрещён. Разрешите доступ или используйте пример.",
-            voiceError: "Не удалось начать запись. Проверьте микрофон или используйте пример.",
+            voiceDenied: "Доступ к микрофону запрещён. Разрешите доступ или нажмите кнопку заполнения примера голосовой заявки.",
+            voiceError: "Не удалось начать запись. Проверьте микрофон или нажмите кнопку заполнения примера голосовой заявки.",
             speechUnavailable: "Воспроизведение речи недоступно в этом браузере.",
             speechPlaybackError: "Не удалось воспроизвести инструкцию. Проверьте настройки звука и повторите.",
             guideConsentRequired: "Сначала откройте необязательную инструкцию.",
@@ -2259,10 +2267,10 @@
             voiceTranslationApiSuccess: "Traducerea este gata. Verific-o înainte de trimitere.",
             voiceTranslationFallback: "MyMemory nu răspunde; se afișează un rezumat local. Verifică originalul.",
             voiceConsentRequired: "Confirmă consimțământul pentru procesarea vocii înainte de a folosi microfonul.",
-            voiceUnsupported: "Recunoașterea vocală nu este disponibilă în acest browser. Folosește exemplul.",
+            voiceUnsupported: "Recunoașterea vocală nu este disponibilă în acest browser. Apasă butonul de completare a unui exemplu de raport vocal.",
             voiceListening: "Ascult… poți continua după pauze.",
-            voiceDenied: "Accesul la microfon a fost refuzat. Permite accesul sau folosește exemplul.",
-            voiceError: "Înregistrarea nu a pornit. Verifică microfonul sau folosește exemplul.",
+            voiceDenied: "Accesul la microfon a fost refuzat. Permite accesul sau apasă butonul de completare a unui exemplu de raport vocal.",
+            voiceError: "Înregistrarea nu a pornit. Verifică microfonul sau apasă butonul de completare a unui exemplu de raport vocal.",
             speechUnavailable: "Redarea vocală nu este disponibilă în acest browser.",
             speechPlaybackError: "Ghidul nu a putut fi redat. Verifică setările audio și încearcă din nou.",
             guideConsentRequired: "Alege mai întâi să vezi ghidul opțional.",
@@ -2334,10 +2342,10 @@
             voiceTranslationApiSuccess: "A tradução está pronta. Reveja-a antes de enviar.",
             voiceTranslationFallback: "Não foi possível contactar o MyMemory; é mostrado um resumo local. Reveja o original.",
             voiceConsentRequired: "Confirme o consentimento para processamento de voz antes de usar o microfone.",
-            voiceUnsupported: "O reconhecimento de voz não está disponível neste navegador. Use o exemplo.",
+            voiceUnsupported: "O reconhecimento de voz não está disponível neste navegador. Use o botão para preencher um exemplo de relatório por voz.",
             voiceListening: "A ouvir… pode continuar após pausas.",
-            voiceDenied: "Acesso ao microfone recusado. Permita o acesso ou use o exemplo.",
-            voiceError: "Não foi possível iniciar a gravação. Verifique o microfone ou use o exemplo.",
+            voiceDenied: "Acesso ao microfone recusado. Permita o acesso ou use o botão para preencher um exemplo de relatório por voz.",
+            voiceError: "Não foi possível iniciar a gravação. Verifique o microfone ou use o botão para preencher um exemplo de relatório por voz.",
             speechUnavailable: "A reprodução de voz não está disponível neste navegador.",
             speechPlaybackError: "Não foi possível reproduzir o guia. Verifique o áudio e tente novamente.",
             guideConsentRequired: "Escolha primeiro ver o guia opcional.",
@@ -2409,10 +2417,10 @@
             voiceTranslationApiSuccess: "अंग्रेज़ी अनुवाद तैयार है। भेजने से पहले जाँचें।",
             voiceTranslationFallback: "MyMemory से संपर्क नहीं हुआ; स्थानीय सारांश दिखाया गया है। मूल पाठ जाँचें।",
             voiceConsentRequired: "माइक्रोफ़ोन से पहले आवाज़ संसाधन की सहमति दें।",
-            voiceUnsupported: "इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। नमूना बटन का उपयोग करें।",
+            voiceUnsupported: "इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। नमूना आवाज़ रिपोर्ट भरने वाला बटन चुनें।",
             voiceListening: "सुन रहा है… रुकने के बाद भी बोलते रहें।",
-            voiceDenied: "माइक्रोफ़ोन की अनुमति नहीं मिली। अनुमति दें या नमूना बटन का उपयोग करें।",
-            voiceError: "रिकॉर्डिंग शुरू नहीं हुई। माइक्रोफ़ोन जाँचें या नमूना बटन का उपयोग करें।",
+            voiceDenied: "माइक्रोफ़ोन की अनुमति नहीं मिली। अनुमति दें या नमूना आवाज़ रिपोर्ट भरने वाला बटन चुनें।",
+            voiceError: "रिकॉर्डिंग शुरू नहीं हुई। माइक्रोफ़ोन जाँचें या नमूना आवाज़ रिपोर्ट भरने वाला बटन चुनें।",
             speechUnavailable: "इस ब्राउज़र में आवाज़ चलाना उपलब्ध नहीं है।",
             speechPlaybackError: "गाइड नहीं चल सकी। ऑडियो सेटिंग जाँचकर फिर कोशिश करें।",
             guideConsentRequired: "पहले वैकल्पिक गाइड देखना चुनें।",
@@ -2484,10 +2492,10 @@
             voiceTranslationApiSuccess: "الترجمة جاهزة. راجعها قبل الإرسال.",
             voiceTranslationFallback: "تعذر الوصول إلى MyMemory؛ يظهر ملخص محلي. راجع النص الأصلي.",
             voiceConsentRequired: "يرجى تأكيد الموافقة على معالجة الكلام قبل استخدام الميكروفون.",
-            voiceUnsupported: "التعرف على الكلام غير متاح في هذا المتصفح. استخدم زر النموذج.",
+            voiceUnsupported: "التعرف على الكلام غير متاح في هذا المتصفح. استخدم زر ملء نموذج البلاغ الصوتي.",
             voiceListening: "جارٍ الاستماع… تابع الحديث بعد التوقف.",
-            voiceDenied: "رُفض الوصول إلى الميكروفون. اسمح بالوصول أو استخدم زر النموذج.",
-            voiceError: "تعذر بدء التسجيل. تحقق من الميكروفون أو استخدم زر النموذج.",
+            voiceDenied: "رُفض الوصول إلى الميكروفون. اسمح بالوصول أو استخدم زر ملء نموذج البلاغ الصوتي.",
+            voiceError: "تعذر بدء التسجيل. تحقق من الميكروفون أو استخدم زر ملء نموذج البلاغ الصوتي.",
             speechUnavailable: "تشغيل الصوت غير متاح في هذا المتصفح.",
             speechPlaybackError: "تعذر تشغيل الدليل. تحقق من إعدادات الصوت وحاول مجدداً.",
             guideConsentRequired: "اختر أولاً عرض الدليل الاختياري.",
@@ -2530,8 +2538,11 @@
     }
     function setVoiceStatus(key) {
         const status = document.getElementById("voiceStatus");
+        const isWarning = ["voiceUnsupported", "voiceDenied", "voiceError"].includes(key);
         status.dataset.statusKey = key;
         status.textContent = tenantT(key);
+        status.setAttribute("role", isWarning ? "alert" : "status");
+        status.setAttribute("aria-live", isWarning ? "assertive" : "polite");
     }
     const exampleVoiceReports = {
         "en-GB": {
@@ -2627,6 +2638,10 @@
         candidates.sort((a, b) => rank(b) - rank(a));
         return candidates[0] || null;
     }
+    function getPreferredOrEnglishSpeechVoice(voices, voiceLanguage) {
+        return getMatchingSpeechVoice(voices, voiceLanguage) ||
+            (voiceLanguage === "en-GB" ? null : getMatchingSpeechVoice(voices, "en-GB"));
+    }
     function refreshSpeechVoices() {
         const speech = window.speechSynthesis;
         if (!speech || typeof speech.getVoices !== "function") return;
@@ -2634,12 +2649,12 @@
         const notice = document.getElementById("speechPackNotice");
         if (notice && !notice.hidden) {
             const voiceLanguage = document.getElementById("voiceLanguage").value;
-            if (getMatchingSpeechVoice(speechVoices, voiceLanguage)) updateSpeechPackNotice(voiceLanguage, false);
+            if (getPreferredOrEnglishSpeechVoice(speechVoices, voiceLanguage)) updateSpeechPackNotice(voiceLanguage, false);
         }
     }
     function waitForSpeechVoice(speech, voiceLanguage) {
         refreshSpeechVoices();
-        const voice = getMatchingSpeechVoice(speechVoices, voiceLanguage);
+        const voice = getPreferredOrEnglishSpeechVoice(speechVoices, voiceLanguage);
         if (voice) return Promise.resolve(voice);
         return new Promise(resolve => {
             let settled = false;
@@ -2656,12 +2671,12 @@
             };
             const onVoicesChanged = () => {
                 refreshSpeechVoices();
-                const matchingVoice = getMatchingSpeechVoice(speechVoices, voiceLanguage);
+                const matchingVoice = getPreferredOrEnglishSpeechVoice(speechVoices, voiceLanguage);
                 if (matchingVoice) finish(matchingVoice);
             };
             const timeoutId = setTimeout(() => {
                 refreshSpeechVoices();
-                finish(getMatchingSpeechVoice(speechVoices, voiceLanguage));
+                finish(getPreferredOrEnglishSpeechVoice(speechVoices, voiceLanguage));
             }, 1500);
             if (typeof speech.addEventListener === "function") {
                 speech.addEventListener("voiceschanged", onVoicesChanged);
@@ -2815,7 +2830,7 @@
     async function listenToQuickGuide() {
         const speech = window.speechSynthesis;
         if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
-            showNotice(tenantT("speechUnavailable"));
+            updateSpeechPackNotice(document.getElementById("voiceLanguage").value, true);
             return;
         }
         if (guideSpeechActive || speech.speaking || speech.pending) {
@@ -2844,9 +2859,10 @@
                 updateSpeechPackNotice(voiceLanguage, true);
                 return;
             }
+            const requestedVoice = getMatchingSpeechVoice(speechVoices, voiceLanguage);
             steps.forEach((step, index) => {
                 const utterance = new window.SpeechSynthesisUtterance(step);
-                utterance.lang = voiceLanguage;
+                utterance.lang = matchingVoice === requestedVoice ? voiceLanguage : (matchingVoice.lang || "en-GB");
                 utterance.voice = matchingVoice;
                 utterance.rate = ["ar-SA", "hi-IN"].includes(voiceLanguage) ? 0.82 : 0.88;
                 utterance.pitch = 1;
@@ -3094,18 +3110,24 @@
             voiceRecognition.stop();
             return;
         }
-        if (!document.getElementById("voiceConsent").checked) {
-            setVoiceStatus("voiceConsentRequired");
-            document.getElementById("voiceConsent").focus();
-            return;
-        }
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
             setVoiceStatus("voiceUnsupported");
             return;
         }
+        if (!document.getElementById("voiceConsent").checked) {
+            setVoiceStatus("voiceConsentRequired");
+            document.getElementById("voiceConsent").focus();
+            return;
+        }
         const voiceLanguage = document.getElementById("voiceLanguage").value;
-        const recognition = new SpeechRecognition();
+        let recognition;
+        try {
+            recognition = new SpeechRecognition();
+        } catch (error) {
+            setVoiceStatus("voiceError");
+            return;
+        }
         let recognitionFailed = false;
         let committedTranscript = document.getElementById("originalTranscript").value.trim();
         recognition.manualStop = false;
@@ -3142,7 +3164,7 @@
             syncVoiceLabels();
         };
         recognition.onerror = event => {
-            const fatalErrors = ["not-allowed", "service-not-allowed", "network"];
+            const fatalErrors = ["not-allowed", "service-not-allowed", "network", "audio-capture"];
             recognitionFailed = fatalErrors.includes(event.error);
             if (!recognitionFailed) return;
             recognition.manualStop = true;
@@ -3857,6 +3879,12 @@
         applyLanguage();
         followInterfaceLanguage();
     });
+    document.getElementById("closeInAppBrowserBanner").addEventListener("click", () => {
+        document.getElementById("inAppBrowserBanner").hidden = true;
+    });
+    if (/(whatsapp|instagram|linkedinapp|fban|fbav|facebook)/i.test(navigator.userAgent)) {
+        document.getElementById("inAppBrowserBanner").hidden = false;
+    }
     document.getElementById("resetButton").addEventListener("click", resetDemo);
     document.getElementById("voiceButton").addEventListener("click", startVoiceReport);
     document.getElementById("simulateVoiceButton").addEventListener("click", simulateVoiceReport);
