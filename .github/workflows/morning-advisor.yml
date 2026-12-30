@@ -2,10 +2,9 @@ name: Morning Advisor - CBH Product Review
 
 on:
   schedule:
-    # GitHub cron is UTC: these two runs cover 08:00 London in GMT and BST.
-    # The timezone gate below ensures that only one scheduled run creates an issue.
+    # 08:00 UK time all year; GitHub handles the GMT/BST change. Runs can start late under load.
     - cron: '0 8 * * *'
-    - cron: '0 7 * * *'
+      timezone: 'Europe/London'
   workflow_dispatch:
 
 permissions:
@@ -21,180 +20,296 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run only at 08:00 Europe/London for scheduled events
-        id: london_time
-        if: github.event_name == 'schedule'
-        shell: bash
-        run: |
-          london_hour="$(TZ=Europe/London date +'%H')"
-          if [ "$london_hour" = "08" ]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_run=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Analyze demo and create a review issue
-        if: github.event_name == 'workflow_dispatch' || steps.london_time.outputs.should_run == 'true'
+      - name: Inspect app files and create the daily issue
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const fs = require("fs");
-            const source = fs.readFileSync("index.html", "utf8");
-            const has = (pattern) => pattern.test(source);
+            const os = require("os");
+            const path = require("path");
+            const { execSync } = require("child_process");
 
-            const londonParts = new Intl.DateTimeFormat("en-GB", {
-              timeZone: "Europe/London",
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit"
-            }).formatToParts(new Date());
-            const datePart = (name) => londonParts.find((part) => part.type === name).value;
-            const reportDate = `${datePart("year")}-${datePart("month")}-${datePart("day")}`;
+            const read = (file) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+            const lineAt = (text, index) => text.slice(0, index).split("\n").length;
+            const code = (value) => "`" + String(value).replace(/[`\n|]/g, " ").slice(0, 120) + "`";
 
-            const statutoryWindows = [
-              ["Acil tehlike için 24 saat", /24\s*(?:hours?|h)\b/i],
-              ["Önemli tehlike incelemesi için 10 iş günü", /\b10\s+working\s+days\b/i],
-              ["İnceleme sonrası yazılı özet için 3 iş günü", /\b3\s+working\s+days\b/i],
-              ["Güvenlik/ileri çalışmalar için 5 iş günü", /\b5\s+working\s+days\b/i],
-              ["İleri çalışmalar için 12 hafta", /\b12\s+weeks\b/i],
-              ["Gerekli olduğunda uygun alternatif konaklama", /alternative accommodation/i]
-            ];
-            const missingWindows = statutoryWindows
-              .filter(([, pattern]) => !pattern.test(source))
-              .map(([label]) => label);
-            const hasDemoTimers = has(/getRemaining|24H\/7D|7\s*\*\s*DAY/i);
-            const hasHazardDeadlineMapping =
-              has(/emergency[\s\S]{0,200}24\s*(?:hours?|h)/i) &&
-              has(/significant[\s\S]{0,200}10\s+working\s+days/i);
+            // Pages, the local CSS/JS they load, and root-level JS/CSS.
+            const pages = ["index.html", "public/brochure.html"].filter((file) => fs.existsSync(file));
+            const files = new Set(pages);
+            for (const page of pages) {
+              for (const match of read(page).matchAll(/<(?:link|script)\b[^>]*?\b(?:href|src)=["']([^"'?#]+\.(?:css|js))["']/gi)) {
+                if (/^(?:https?:)?\/\//i.test(match[1])) continue;
+                const target = match[1].startsWith("/") ? match[1].slice(1) : path.posix.join(path.posix.dirname(page), match[1]);
+                if (fs.existsSync(target)) files.add(target);
+              }
+            }
+            for (const name of fs.readdirSync(".")) {
+              if (/\.(?:css|js)$/i.test(name)) files.add(name);
+            }
 
-            const compensationCriteria = [
-              /distress\s+and\s+inconvenience/i,
-              /Housing Ombudsman.{0,80}(?:remed|compensation|redress)/i,
-              /remed(?:y|ies).{0,80}compensation/i
-            ];
-            const hasCompensationFormula = has(/open\.length\s*\*\s*1500|PREVENTED_CALLOUT_VALUE/i);
-            const hasRemedyCriteria = compensationCriteria.some((pattern) => pattern.test(source));
+            // 1a. Placeholder text
+            const placeholders = [];
+            for (const file of files) {
+              read(file).split("\n").forEach((line, index) => {
+                // Bracketed wording such as [Director Name]; array indexing and regex classes are ignored.
+                const bracketed = [...line.matchAll(/(?<![\w)\]])\[[A-Z][^\[\]"'`$={}<>()]{2,80}\]/g)]
+                  .map((match) => match[0])
+                  .filter((text) => !/A-Z|a-z|0-9|\\/.test(text));
+                const markers = line.match(/\b(?:TODO|TBD|FIXME)\b|\b[Ll]orem ipsum\b/g) || [];
+                for (const text of [...bracketed, ...markers]) {
+                  placeholders.push({ where: `${file}:${index + 1}`, text });
+                }
+              });
+            }
 
-            const a11yChecks = [
-              ["`<main>` landmark", has(/<main\b/i)],
-              ["Form controls associated with labels", has(/<label\b[^>]*\bfor=/i)],
-              ["Live status announcements", has(/aria-live=/i)],
-              ["Visible keyboard focus styles", has(/:focus-visible/i)],
-              ["Skip link to main content", has(/<a\b[^>]*href=["']#(?:main|content)["']/i)]
-            ];
-            const hasAutomatedA11yTool = has(/axe-core|pa11y|lighthouse/i);
+            // 1b. Broken image and asset links
+            const brokenLinks = [];
+            const remoteImages = [];
+            for (const file of files) {
+              const source = read(file);
+              const references = [];
+              const patterns = [
+                /<(?:img|source)\b[^>]*?\s(?:src|srcset)=["']([^"']+)["']/gi,
+                /<link\b[^>]*?\brel=["'](?:icon|stylesheet|apple-touch-icon)["'][^>]*?\bhref=["']([^"']+)["']/gi,
+                /<script\b[^>]*?\bsrc=["']([^"']+)["']/gi,
+                /url\(\s*["']?([^"')]+\.(?:png|jpe?g|gif|svg|webp))["']?\s*\)/gi,
+                /\.src\s*=\s*["']([^"']+\.(?:png|jpe?g|gif|svg|webp))["']/gi
+              ];
+              for (const pattern of patterns) {
+                for (const match of source.matchAll(pattern)) {
+                  references.push({ url: match[1].trim().split(/\s+/)[0], line: lineAt(source, match.index) });
+                }
+              }
+              for (const { url, line } of references) {
+                const where = `${file}:${line}`;
+                if (!url || /^(?:data:|blob:|#)|\$\{/.test(url)) continue;
+                if (/^(?:https?:)?\/\//i.test(url)) {
+                  if (/\.(?:png|jpe?g|gif|svg|webp)(?:\?|$)/i.test(url)) remoteImages.push({ where, url });
+                  continue;
+                }
+                const clean = url.split(/[?#]/)[0];
+                const target = clean.startsWith("/") ? clean.slice(1) : path.posix.join(path.posix.dirname(file), clean);
+                if (!fs.existsSync(target)) brokenLinks.push({ where, text: url, reason: "file not found" });
+                else if (clean.startsWith("/")) {
+                  brokenLinks.push({ where, text: url, reason: "root-absolute path breaks on file:// and project Pages" });
+                }
+              }
+            }
+            for (const { where, url } of remoteImages) {
+              try {
+                const response = await fetch(url.startsWith("//") ? `https:${url}` : url, { method: "HEAD", signal: AbortSignal.timeout(10000) });
+                if (!response.ok) brokenLinks.push({ where, text: url, reason: `HTTP ${response.status}` });
+              } catch (error) {
+                brokenLinks.push({ where, text: url, reason: "could not be reached" });
+              }
+            }
 
-            const voiceLocales = ["en-GB", "uk-UA", "ru-RU", "ro-RO", "pt-PT", "hi-IN", "ar-SA"];
-            const missingVoiceLocales = voiceLocales.filter((locale) => !source.includes(`value="${locale}"`));
-            const hasEnglishTurkishUi = has(/\ben:\s*\{/i) && has(/\btr:\s*\{/i);
+            // 1c. Spelling of English visible text (en-GB)
+            const visible = [];
+            const addText = (file, line, text) => {
+              // Skip other scripts and Turkish, which an English dictionary cannot check.
+              if (/[^\u0000-\u024F\u2000-\u22FF]|[çğışöüÇĞİŞÖÜ]/.test(text)) return;
+              const clean = text.replace(/&[#\w]+;|https?:\/\/\S+|\S+@\S+|\$\{[^}]*\}|\\[nt]/g, " ").replace(/\s+/g, " ").trim();
+              if (/[A-Za-z]{3}/.test(clean)) visible.push({ where: `${file}:${line}`, text: clean });
+            };
+            for (const file of pages) {
+              const source = read(file);
+              const markup = source.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, (block) => block.replace(/[^\n]/g, " "));
+              for (const match of markup.matchAll(/>([^<>]+)</g)) addText(file, lineAt(markup, match.index), match[1]);
+              for (const match of markup.matchAll(/\s(?:alt|title|placeholder|aria-label|content)="([^"]*)"/g)) {
+                addText(file, lineAt(markup, match.index), match[1]);
+              }
+              const start = source.search(/\ben:\s*\{/);
+              const end = source.search(/\btr:\s*\{/);
+              if (start >= 0 && end > start) {
+                for (const match of source.slice(start, end).matchAll(/:\s*"((?:[^"\\\n]|\\.)*)"/g)) {
+                  addText(file, lineAt(source, start + match.index), match[1]);
+                }
+              }
+            }
 
-            const browserOnlyStorage = has(/localStorage/i);
-            const hasLiveApiCalls = has(/\bfetch\s*\(|XMLHttpRequest|WebSocket/i);
+            const typos = [];
+            let spellStatus = "ran";
+            const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "advisor-"));
+            fs.writeFileSync(path.join(tempDir, "text.txt"), visible.map((item) => item.text).join("\n"));
+            fs.writeFileSync(path.join(tempDir, "cspell.json"), JSON.stringify({
+              version: "0.2",
+              language: "en-GB",
+              words: ["Awaab", "Awaab's", "CivicGuard", "Colchester", "Greenstead", "Monkwick", "Berechurch", "Highwoods",
+                "HACT", "Fixflo", "Plentific", "disrepair", "civicguard", "civicguardhousing", "MyMemory", "triage"]
+            }));
+            const spellCommand = "npx --yes cspell@9 lint --config cspell.json --no-progress --no-summary --no-color text.txt";
+            try {
+              execSync(spellCommand, { cwd: tempDir, encoding: "utf8", stdio: "pipe", timeout: 180000 });
+            } catch (error) {
+              const output = String(error.stdout || "");
+              const seen = new Set();
+              for (const match of output.matchAll(/text\.txt:(\d+):\d+\s*-\s*Unknown word \(([^)]+)\)/g)) {
+                const word = match[2];
+                const item = visible[Number(match[1]) - 1];
+                if (!item || seen.has(word.toLowerCase())) continue;
+                seen.add(word.toLowerCase());
+                typos.push({ where: item.where, text: word, context: item.text });
+              }
+              if (error.status !== 1 || !seen.size) {
+                spellStatus = "did not run";
+                core.warning(`Spell check failed: ${error.message}`);
+              }
+            }
 
-            const findings = [];
-            findings.push(
-              hasDemoTimers
-                ? "Demo sayaç işaretleri bulundu; ancak bunlar tek başına Awaab's Law uyumluluğunu kanıtlamaz."
-                : "Awaab's Law için görünür bir demo zamanlayıcısı bulunamadı."
-            );
-            findings.push(
-              missingWindows.length
-                ? `index.html içinde açıkça bulunmayan yasal süre işaretleri: ${missingWindows.join(", ")}.`
-                : "Kontrol edilen süre ifadeleri bulundu; sürelerin kategoriye ve gün türüne göre doğru eşleştiği doğrulanmalıdır."
-            );
-            findings.push(
-              hasHazardDeadlineMapping
-                ? "Acil/önemli tehlike süreleriyle ilgili metin bulundu; uygulama davranışı ve gün hesabı ayrıca doğrulanmalıdır."
-                : "Acil ve önemli tehlike sınıflarını kendi yasal sürelerine bağlayan açık bir eşleştirme bulunamadı."
-            );
-            findings.push(
-              hasCompensationFormula
-                ? "Tazminat/değer göstergesi için örnek hesaplama işareti bulundu; Housing Ombudsman telafi ölçütleriyle doğrulanmış bir değerlendirme değildir."
-                : "Tazminat riskinin nasıl hesaplandığı statik taramada bulunamadı."
-            );
-            findings.push(
-              hasRemedyCriteria
-                ? "Ombudsman telafi ölçütlerine benzeyen metin bulundu; hukuki doğruluk ayrıca incelenmelidir."
-                : "Distress/inconvenience ve Ombudsman remedy ölçütleri koda açıkça yansıtılmamış görünüyor."
-            );
-            findings.push(
-              `WCAG sinyalleri: ${a11yChecks.map(([label, present]) => `${label} ${present ? "var" : "bulunamadı"}`).join("; ")}. ` +
-              `${hasAutomatedA11yTool ? "Bir erişilebilirlik aracı işareti bulundu." : "WCAG 2.1 AA'yı doğrulayan otomatik test işareti yok."} ` +
-              "Bu statik tarama AA uygunluk beyanı değildir; renk kontrastı, klavye ve ekran okuyucu testleri gerekir."
-            );
-            findings.push(
-              `Çok dilli arayüz: ${hasEnglishTurkishUi ? "EN/TR UI sözlükleri bulundu" : "EN/TR UI sözlükleri açıkça bulunamadı"}; ` +
-              `${missingVoiceLocales.length ? `eksik TTS yerel ayarları: ${missingVoiceLocales.join(", ")}` : "7 konuşma yerel ayarı bulundu"}. ` +
-              "Ses dili seçimi, tüm arayüzün o dile çevrildiği anlamına gelmez."
-            );
-            findings.push(
-              browserOnlyStorage && !hasLiveApiCalls
-                ? "Kayıtlar localStorage üzerinde; canlı CBH API, merkezi iş emri yönlendirmesi veya Fixflo/Plentific entegrasyonu statik taramada görülmedi."
-                : "Bazı entegrasyon işaretleri bulundu; gerçek kimlik doğrulama, API ve iş emri akışları ayrıca doğrulanmalıdır."
-            );
-            findings.push(
-              "Fixflo/Plentific için bu workflow canlı web araştırması yapmaz. Ürün özellikleri ve rekabet iddiaları, satıcıların güncel belgeleri üzerinden manuel doğrulanmalıdır."
-            );
-
-            const proposals = [
+            // 2. UX backlog, highest value first. "done" is a source signal, not proof of good UX.
+            const app = read("index.html");
+            const styles = [...files].filter((file) => file.endsWith(".css")).map(read).join("\n") + app;
+            const uxChecks = [
               {
-                title: "CBH onaylı Awaab's Law zaman çizelgesi",
-                detail: "Tehlike sınıfı, inceleme/özet/güvenlik işi tarihleri, gecikme uyarısı ve kayıt geçmişini yalnızca CBH'nin onayladığı kurallarla gösteren demo akışı.",
-                command: "index.html dışında dosya değiştirmeden, Awaab's Law için yalnızca demo amaçlı bir olay-zaman çizelgesi tasarla. Acil ve önemli tehlike sürelerini ayrı göster; her süreyi CBH tarafından onaylanacak yapılandırılmış alanlardan al. Eksik/şüpheli veride uyum sağlandı gibi gösterme; yasal tavsiye veya gerçek CBH entegrasyonu iddia etme. Mevcut rapor gönderme ve kuyruk davranışını koru."
+                audience: "Tenants",
+                title: "Show emergency contact guidance before the report form",
+                why: "A gas smell or other immediate danger must not wait in an online queue.",
+                done: /0800\s?111\s?999/.test(app),
+                task: "Above the tenant report form, add a compact EN/TR emergency notice: if you smell gas, leave the property and call the National Gas Emergency Service on 0800 111 999; if life is at risk call 999. Make the numbers tel: links. Do not invent a CBH emergency number."
               },
               {
-                title: "Kiracı için erişilebilir durum ve iletişim geçmişi",
-                detail: "Bildirim alındı, ekip atandı, inceleme planlandı ve sonraki adım gibi olayları klavye/ekran okuyucuya uygun, seçili dilde sunan şeffaf bir takip görünümü.",
-                command: "index.html içinde mevcut verilerle çalışan, yalnızca demo olan bir kiracı durum geçmişi ekle. EN/TR metinleri, aria-live durum duyuruları, görünür odak ve modal klavye davranışını koru. Yeni gerçek bildirim göndermeden veya kiracı form verisini silmeden mevcut rapor akışına bağla."
+                audience: "Housing officers",
+                title: "Search the case queue by reference, address or postcode",
+                why: "Officers answering a call need to find one tenant's case quickly.",
+                done: /<input\b[^>]*type=["']search["']/i.test(app),
+                task: "Add a labelled search box to the council dashboard that filters the queue by case reference, property address, postcode or area. It must combine with the existing filters, keep priority sorting, show a result count and an empty state, and have EN/TR text."
               },
               {
-                title: "İş emri entegrasyonu için güvenli demo sınırı",
-                detail: "Fixflo/Plentific ve CBH operasyonlarıyla karşılaştırmak üzere ekip, iş emri, SLA, kanıt ve dış sistem entegrasyon ihtiyaçlarını gösteren; canlı sistem gibi davranmayan bir entegrasyon hazırlık paneli.",
-                command: "index.html içinde gerçek API çağrısı yapmayan bir entegrasyon hazırlık paneli oluştur. Ekip atama, iş emri durumu, SLA verisi, fotoğraf kanıtı, audit trail ve dış sistem entegrasyonu gereksinimlerini açıkça demo/gelecek çalışma olarak etiketle. Fixflo veya Plentific hakkında doğrulanmamış üstünlük iddiası ekleme; mevcut iki sütunlu ve mobil düzeni koru."
+                audience: "Tenants",
+                title: "Mark form errors next to the field",
+                why: "On a small screen, a general notice does not show which field needs fixing.",
+                done: /aria-invalid/.test(app),
+                task: "On invalid tenant report submission, set aria-invalid on each failing field, show a short EN/TR message linked with aria-describedby, and move focus to the first one. Clear the state when the field is corrected. Keep the current submission behaviour for valid reports."
+              },
+              {
+                audience: "Housing officers",
+                title: "One-tap view of overdue cases",
+                why: "Missed Awaab's Law timescales are the most urgent risk to act on.",
+                done: /<option\b[^>]*value=["']overdue["']/i.test(app),
+                task: "Add an 'Overdue' option to the council dashboard filters that shows open cases whose existing demo timer has expired, with a count and EN/TR text. Label it as a simulated timer and do not change the deadline or scoring rules."
+              },
+              {
+                audience: "Tenants",
+                title: "Let phones autofill the address and postcode",
+                why: "It cuts typing and mistakes for tenants on mobile.",
+                done: /autocomplete=["']street-address["']/.test(app) && /autocomplete=["']postal-code["']/.test(app),
+                task: "Add autocomplete=\"street-address\" to the property address field, autocomplete=\"postal-code\" and autocapitalize=\"characters\" to the postcode field, and autocomplete=\"name\" to the optional resident name."
+              },
+              {
+                audience: "Tenants",
+                title: "Add a skip link to the main content",
+                why: "Keyboard and screen-reader users should not repeat the header and tabs on every visit.",
+                done: /class=["'][^"']*skip-link/.test(app),
+                task: "Add a visually hidden, focus-visible EN/TR 'Skip to main content' link as the first focusable element. It must move focus to the open view without changing the location hash, which the app uses for routing."
+              },
+              {
+                audience: "Tenants",
+                title: "Make checkbox rows at least 44px tall",
+                why: "Small targets are hard to tap, especially for older or disabled tenants.",
+                done: /\.check-label\s*\{[^}]*min-height:\s*(?:4[4-9]|[5-9]\d)px/.test(styles),
+                task: "Give every checkbox row in the tenant form a tap area at least 44px high, keeping the label association and the current layout."
+              },
+              {
+                audience: "Housing officers",
+                title: "Export the case register to CSV",
+                why: "Officers often need a case list for team meetings and escalation.",
+                done: /text\/csv/i.test(app),
+                task: "Add an 'Export CSV' button to the council dashboard that downloads the demo cases, built in the browser. Include a simulation notice, omit resident names and photos, and neutralise cells beginning with = + - or @."
+              },
+              {
+                audience: "Tenants",
+                title: "Keep an unsent report if the page reloads",
+                why: "Phone calls and weak signal can interrupt a tenant part way through.",
+                done: /sessionStorage/.test(app),
+                task: "Save the unsent tenant form text fields to sessionStorage and restore them after a reload. Do not save photos; clear the draft after successful submission and on demo reset."
               }
             ];
+            const manualReviews = [
+              "Walk through the tenant report at 375px width in Turkish and Arabic voice settings; fix the biggest layout or clarity problem.",
+              "Complete the tenant report using only a keyboard and then a screen reader; fix the first blocker found.",
+              "As a CBH housing officer, find and progress the riskiest case; remove the biggest source of delay.",
+              "Check colour contrast and 200% zoom on all four portals; fix the worst failure."
+            ];
+            const gaps = uxChecks.filter((check) => !check.done);
 
-            const proposalSections = proposals.map((proposal, index) => [
-              `### ${index + 1}. ${proposal.title}`,
-              proposal.detail,
-              "**Onaylıyorsanız VS Code Copilot Ajanına Vereceğiniz Hazır Komut**",
-              "```text",
-              proposal.command,
-              "```"
-            ].join("\n\n")).join("\n\n");
+            const parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date());
+            const part = (name) => parts.find((item) => item.type === name).value;
+            const reportDate = `${part("year")}-${part("month")}-${part("day")}`;
+
+            // 3. Pick one improvement: broken links, placeholders, UX gap, spelling, then manual review.
+            const listFor = (items) => items.slice(0, 10).map((item) => `- ${item.where}: ${item.text}`).join("\n").replace(/`/g, "'");
+            let top;
+            if (brokenLinks.length) {
+              top = { title: "Fix broken image and asset links", task: `Fix these links:\n${listFor(brokenLinks)}` };
+            } else if (placeholders.length) {
+              top = { title: "Remove placeholder text", task: `Replace or remove this placeholder text. Do not invent names, registrations or contact details; ask me if unsure.\n${listFor(placeholders)}` };
+            } else if (gaps.length) {
+              top = { title: gaps[0].title, task: gaps[0].task };
+            } else if (typos.length) {
+              top = { title: "Correct possible spelling mistakes", task: `Check these words and fix only real English (en-GB) mistakes:\n${listFor(typos)}` };
+            } else {
+              const day = Math.floor(Date.parse(reportDate) / 86400000);
+              top = { title: "Manual UX review", task: manualReviews[day % manualReviews.length] };
+            }
+
+            const prompt = [
+              `Improve the CivicGuard demo: ${top.title}.`,
+              "",
+              top.task,
+              "",
+              "Rules: follow .github/copilot-instructions.md. Plain HTML, CSS and vanilla JavaScript only. Make the smallest change that does this one thing.",
+              "Keep the landing page and single-portal views, the responsive mobile layout, report submission, priority sorting, the council queue, voice features, boiler guide, JSON preview and PDF export working.",
+              "Keep AI output labelled as a simulation and make no unverified legal, compliance or CBH integration claims.",
+              "Test in a browser at desktop and 375px widths, then summarise what changed."
+            ].join("\n");
+
+            const table = (items, extraHeader, extra) => items.length
+              ? [`| Location | Found | ${extraHeader} |`, "|---|---|---|",
+                  ...items.slice(0, 15).map((item) => `| ${code(item.where)} | ${code(item.text)} | ${code(extra(item))} |`),
+                  ...(items.length > 15 ? [`\n…and ${items.length - 15} more.`] : [])].join("\n")
+              : "✅ None found.";
 
             const body = [
-              `**Rapor tarihi (Europe/London): ${reportDate}**`,
-              `**İncelenen dosya:** \`index.html\` · **Commit:** \`${context.sha.slice(0, 7)}\``,
+              `**Report date (Europe/London):** ${reportDate} · **Commit:** ${code(context.sha.slice(0, 7))}`,
+              `**Files inspected:** ${[...files].map(code).join(", ")}`,
               "",
-              "> Bu rapor, dosya içeriğinde anahtar ifade ve yapı işaretlerini tarayan statik bir kontrolün sonucudur. Hukuki değerlendirme, WCAG uygunluk sertifikası veya güncel rakip ürün araştırması değildir; olumlu görünen işaretler de tek başına uyumluluk kanıtı sayılmaz.",
+              "> Automated static checks. This is not a browser test, accessibility certification or legal review.",
               "",
-              "## Tespit Edilen Eksikler",
-              ...findings.map((finding) => `- ${finding}`),
+              "## 1. Placeholders, typos and links",
+              "### Placeholder text",
+              table(placeholders, "Type", (item) => item.text.startsWith("[") ? "bracketed" : "marker"),
+              "### Broken image and asset links",
+              table(brokenLinks, "Problem", (item) => item.reason),
+              "### Possible typos (en-GB, English text only)",
+              spellStatus === "ran" ? table(typos, "In", (item) => item.context) : "⚠️ The spell checker did not run; see the workflow log.",
               "",
-              "### Rakip kıyaslaması için doğrulanacak başlıklar",
-              "- Merkezi iş emri/varlık verisi, yüklenici ağı ve ekip yönlendirme.",
-              "- SLA ve performans raporları, kiracı iletişimi, mobil saha iş akışı ve entegrasyon seçenekleri.",
-              "- Fixflo ve Plentific özellikleri yalnızca güncel resmi ürün belgeleri incelendikten sonra karşılaştırılmalıdır.",
+              "## 2. UX for CBH housing officers and mobile tenants",
+              ...["Housing officers", "Tenants"].flatMap((audience) => [
+                `### ${audience}`,
+                ...uxChecks.filter((check) => check.audience === audience)
+                  .map((check) => `- [${check.done ? "x" : " "}] **${check.title}**: ${check.why}`)
+              ]),
               "",
-              "## Belediyeye Satışı Güçlendirecek 3 Yeni Özellik Önerisi",
-              proposalSections,
+              "Ticked items mean a matching signal was found in the code; still verify them in a browser.",
               "",
-              "### Kontrol kaynakları",
-              "- [CBH Repairs](https://cbhomes.org.uk/you-and-your-home/repairs-improvements/repairs/)",
-              "- [CBH Damp and Mould / Awaab's Law](https://cbhomes.org.uk/you-and-your-home/repairs-improvements/damp-and-mould/)",
-              "- [Housing Ombudsman](https://www.housing-ombudsman.org.uk/landlords-info/)",
-              "- [WCAG 2.1 Recommendation](https://www.w3.org/TR/WCAG21/)",
-              "- [Fixflo](https://www.fixflo.com/) · [Plentific](https://www.plentific.com/)",
+              "## 3. Ready-to-Paste VS Code Copilot Prompt",
+              `**Today's top improvement:** ${top.title}`,
               "",
-              "⚠️ Bu rapor yalnızca bilgi ve onay amaçlıdır. Canlı sistemde hiçbir değişiklik yapılmamıştır."
+              "Use the copy button on the block below, then paste it into Copilot Chat in Agent mode.",
+              "",
+              "````text",
+              prompt,
+              "````"
             ].join("\n");
 
             const issue = await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              title: `📊 Günlük Ürün Geliştirme ve Rakip Analiz Raporu - ${reportDate}`,
+              title: `📊 Morning Advisor: ${top.title} (${reportDate})`,
               body
             });
-            core.info(`Rapor issue oluşturuldu: ${issue.data.html_url}`);
+            core.info(`Issue created: ${issue.data.html_url}`);

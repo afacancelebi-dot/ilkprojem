@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Executive overview of the CivicGuard browser-only housing compliance demonstration.">
   <meta name="theme-color" content="#0B1F3A">
-  <link rel="icon" type="image/svg+xml" href="/public/civicguard-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="civicguard-icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -42,9 +42,9 @@
     .badges { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .badge { padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--mint); font-size: 8pt; }
     .badge strong { display: block; color: var(--navy); }
-    .leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .leaders { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .leader { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; padding: 11px; border: 1px solid var(--line); border-radius: 6px; }
-    .photo { display: grid; width: 62px; height: 62px; place-items: center; border: 1px dashed var(--green); background: var(--mint); color: var(--navy); font-size: 7pt; text-align: center; }
+    .photo { display: grid; width: 62px; height: 62px; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; font-size: 15pt; font-weight: 800; }
     .leader h3 { margin: 0; font-size: 9pt; }
     .leader p { margin: 3px 0; color: #505A5F; font-size: 7pt; overflow-wrap: anywhere; }
     .footer { margin-top: 15px; padding-top: 9px; border-top: 1px solid var(--line); color: #505A5F; font-size: 7pt; }
@@ -68,18 +68,18 @@
 </head>
 <body>
   <nav class="toolbar" aria-label="Brochure actions">
-    <a href="/">Back to CivicGuard demo</a>
+    <a href="../index.html">Back to CivicGuard demo</a>
     <button type="button" onclick="window.print()">Download executive PDF brochure</button>
   </nav>
   <main class="page">
     <header class="hero">
       <div>
-        <img class="logo" src="/public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
+        <img class="logo" src="civicguard-logo.svg" alt="CivicGuard Housing Compliance">
         <p class="eyebrow">Executive overview · UK social housing</p>
         <h1>Protecting Tenants.<br>Shielding Councils.</h1>
         <p class="value">Awaab’s Law compliance and disrepair risk prevention for UK social housing.</p>
       </div>
-      <img class="shield" src="/public/civicguard-icon.svg" alt="">
+      <img class="shield" src="civicguard-icon.svg" alt="">
     </header>
     <p class="demo-banner">Browser-only prototype. Not connected to CBH or any council. Sample reports, timers and workflows are fictional illustrations, not legal advice or compliance determinations.</p>
 
@@ -114,18 +114,14 @@
       <h2 id="leadershipTitle">Leadership &amp; contact</h2>
       <div class="leaders">
         <article class="leader">
-          <div class="photo">[Photo Placeholder]</div>
-          <div><h3>[Director Name]</h3><p>Managing Director / Executive Lead</p><p><a href="mailto:director@civicguard.co.uk">director@civicguard.co.uk</a></p></div>
-        </article>
-        <article class="leader">
-          <div class="photo">[Photo Placeholder]</div>
-          <div><h3>[Sales &amp; Partnerships Lead Name]</h3><p>Head of Sales &amp; Council Partnerships</p><p><a href="mailto:partnerships@civicguard.co.uk">partnerships@civicguard.co.uk</a></p></div>
+          <div class="photo" aria-hidden="true">AC</div>
+          <div><h3>Founder &amp; Product Lead</h3><p>CivicGuard Housing Compliance</p><p><a href="mailto:director@civicguard.co.uk">director@civicguard.co.uk</a></p></div>
         </article>
       </div>
     </section>
     <footer class="footer">
       <strong>CivicGuard Housing Compliance</strong> · <a href="https://civicguard.co.uk">civicguard.co.uk</a> · Colchester, Essex, United Kingdom<br>
-      Contracting legal entity / company number: [Confirm before publication] · ICO registration: [Confirm status] · Cyber Essentials: [Status to verify] · HACT alignment: [Not verified]<br>
+      Pre-incorporation / Pilot Phase — UK Entity, ICO Registration &amp; Cyber Essentials scheduled prior to live tenant data processing. HACT alignment: not yet verified.<br>
       Demo only; not connected to CBH, and not a statutory compliance assessment. Do not enter real resident information. The proposed UK data-residency statement must not be used until hosting and suppliers are verified.
     </footer>
   </main>

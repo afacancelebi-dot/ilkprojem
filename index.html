@@ -7,7 +7,7 @@
     <meta name="description" content="A browser-only CivicGuard housing compliance demonstration for UK social housing teams. Illustrative only; not connected to Colchester Borough Homes.">
     <meta name="theme-color" content="#0B1F3A">
     <link rel="canonical" href="https://civicguard.co.uk/">
-    <link rel="icon" type="image/svg+xml" href="/public/civicguard-icon.svg">
+    <link rel="icon" type="image/svg+xml" href="public/civicguard-icon.svg">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="CivicGuard Housing Compliance">
     <meta property="og:title" content="CivicGuard | Protecting Tenants. Shielding Councils.">
@@ -17,8 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/landingPortal.css">
-    <script src="/LandingPortal.js" defer></script>
+    <link rel="stylesheet" href="landingPortal.css">
     <style>
         :root {
             font-size: 18px;
@@ -124,8 +123,9 @@
         .risk-preview strong { color: var(--navy); }
         .risk-value { display: flex; align-items: center; gap: 9px; font-weight: 800; }
         .risk-number { color: var(--blue); font-size: 1.2rem; }
-        .high-risk-label { display: none; margin-top: 9px; padding: 9px 11px; border-radius: 4px; background: #FCE8E6; color: #7A271A; font-size: .9rem; font-weight: 700; }
-        .high-risk-label.visible { display: block; }
+        .risk-band-label { margin-top: 9px; padding: 9px 11px; border-radius: 4px; background: #ECFDF5; color: #005A30; font-size: .9rem; font-weight: 700; }
+        .risk-band-label.high { background: #FCE8E6; color: #7A271A; }
+        .risk-band-label.medium { background: #FFF3E8; color: #7C2D12; }
         .primary-button { width: 100%; margin-top: 16px; padding: 12px 16px; border: 0; border-radius: 4px; background: #00703C; color: #fff; font-weight: 700; }
         .primary-button:hover { background: #16325C; }
         .file-control { padding: 9px; font-size: .82rem; }
@@ -143,7 +143,8 @@
         .ticket-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .ticket-ref { color: var(--navy); font-size: .93rem; font-weight: 800; }
         .ticket-location { margin-top: 2px; color: var(--muted); font-size: .76rem; }
-        .score-badge { flex: 0 0 auto; padding: 5px 8px; border-radius: 4px; background: var(--canvas); color: var(--navy); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .score-badge { flex: 0 1 auto; max-width: 55%; padding: 5px 8px; border-radius: 4px; background: var(--canvas); color: var(--navy); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .score-badge.low { background: #ECFDF5; color: #005A30; }
         .score-badge.high { background: #FCE8E6; color: #7A271A; }
         .score-badge.medium { background: #FFF3E8; color: #7C2D12; }
         .ticket-category { margin: 9px 0 4px; color: #263f58; font-size: .86rem; font-weight: 750; }
@@ -175,7 +176,7 @@
         .active-repair-step.complete .active-repair-marker { border-color: var(--green); background: var(--green); color: #fff; }
         .active-repair-step.current .active-repair-marker { border-color: var(--green); color: var(--green); box-shadow: 0 0 0 3px #ECFDF5; }
         #tenantView #riskPreview,
-        #tenantView #highRiskLabel,
+        #tenantView #riskBandLabel,
         #tenantView #riskScoreHint,
         #tenantView #riskStatutoryTimeline { display: none !important; }
         .dispatch-badge { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: #ECFDF5; color: #005A30; font-size: .82rem; }
@@ -258,9 +259,9 @@
         .corporate-view h3 { font-size: 1.05rem; }
         .corporate-view p { max-width: 65ch; color: var(--muted); }
         .corporate-view p:last-child { margin-bottom: 0; }
-        .corporate-grid, .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .corporate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .team-card { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
-        .photo-placeholder { display: grid; width: 72px; height: 72px; flex: 0 0 72px; place-items: center; border: 1px dashed var(--muted); border-radius: 50%; background: var(--canvas); color: var(--muted); font-size: .72rem; text-align: center; }
+        .initials-avatar { display: grid; width: 72px; height: 72px; flex: 0 0 72px; place-items: center; border-radius: 50%; background: var(--green); color: #fff; font-size: 1.35rem; font-weight: 800; }
         .team-card h4 { margin: 0; color: var(--navy); font-size: 1rem; }
         .team-card p { margin: 4px 0 0; font-size: .84rem; }
         .team-card a { color: var(--green); font-weight: 600; overflow-wrap: anywhere; }
@@ -371,7 +372,7 @@
             .card { padding: 16px; }
             .ticket-actions { align-items: flex-start; flex-direction: column; }
             .certificate-fields { grid-template-columns: 1fr; gap: 7px; }
-            .corporate-footer-grid, .corporate-grid, .team-grid { grid-template-columns: 1fr; }
+            .corporate-footer-grid, .corporate-grid { grid-template-columns: 1fr; }
             .brochure-card { align-items: stretch; flex-direction: column; }
             .corporate-cta { width: 100%; }
             .audit-modal { padding: 13px; }
@@ -436,117 +437,128 @@
     </style>
 </head>
 <body>
-<main class="shell">
+<main class="shell portal-landing">
     <header class="topbar">
         <div class="brand">
-            <img class="brand-logo" src="/public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
+            <img class="brand-logo" src="public/civicguard-logo.svg" alt="CivicGuard Housing Compliance">
         </div>
+        <nav class="site-nav" aria-label="Page sections" data-i18n-aria-label="siteNavLabel">
+            <a href="#overview" data-i18n="navOverview">Overview</a>
+            <a href="#portals" data-i18n="navPortals">Role Portals</a>
+            <a href="#pilot" data-i18n="navPilot">90-Day Pilot</a>
+        </nav>
         <div class="top-actions">
             <button class="utility-button language-button" id="languageToggle" type="button" aria-label="Switch language">
                 EN / TR <span class="language-current" id="languageCurrent">EN</span>
             </button>
-            <button class="utility-button reset-button" id="resetButton" type="button" data-i18n="reset">Reset demo</button>
+            <button class="utility-button reset-button" id="resetButton" type="button" data-i18n="reset" hidden>Reset demo</button>
+            <a class="demo-cta" href="#tenant" data-i18n="launchDemo">Launch Interactive Demo</a>
         </div>
     </header>
 
-    <section class="cg-landing-wrapper" id="landingPortal" aria-labelledby="landingSlide1Title" hidden>
-        <section class="cg-hero-slider" aria-label="CivicGuard overview" data-i18n-aria-label="landingHeroLabel">
-            <div class="cg-slides">
-                <article class="cg-slide active" role="group" aria-roledescription="slide" aria-label="Slide 1 of 4" data-i18n-aria-label="landingSlideGroup1">
-                    <span class="cg-badge" data-i18n="landingSlide1Badge">INDEPENDENT PROTOTYPE · NOT AFFILIATED WITH CCH</span>
-                    <h1 class="cg-slide-title" id="landingSlide1Title" data-i18n="landingSlide1Title">Explore 9-Language Housing Reports</h1>
-                    <p class="cg-slide-desc" data-i18n="landingSlide1Desc">This prototype shows voice input and optional visual guides. It is not a live CCH service. Its effect on staff workload has not been measured.</p>
-                    <a class="cg-hero-cta" href="#tenant" data-i18n="landingSlide1Cta">Explore the Tenant Prototype ↓</a>
-                </article>
-                <article class="cg-slide" role="group" aria-roledescription="slide" aria-label="Slide 2 of 4" data-i18n-aria-label="landingSlideGroup2" aria-hidden="true">
-                    <span class="cg-badge" data-i18n="landingSlide2Badge">VOICE &amp; PHOTO GUIDANCE · PROTOTYPE</span>
-                    <h2 class="cg-slide-title" id="landingSlide2Title" data-i18n="landingSlide2Title">Describe a Housing Problem in Your Language</h2>
-                    <p class="cg-slide-desc" data-i18n="landingSlide2Desc">Try voice input, photo uploads and an optional boiler guide in nine languages. Photos are not analysed, and the prototype does not diagnose faults.</p>
-                    <a class="cg-hero-cta" href="#tenant" data-i18n="landingSlide2Cta">Open the Tenant View →</a>
-                </article>
-                <article class="cg-slide" role="group" aria-roledescription="slide" aria-label="Slide 3 of 4" data-i18n-aria-label="landingSlideGroup3" aria-hidden="true">
-                    <span class="cg-badge" data-i18n="landingSlide3Badge">SAMPLE PRIORITIES · NO LIVE PROPERTY HISTORY</span>
-                    <h2 class="cg-slide-title" id="landingSlide3Title" data-i18n="landingSlide3Title">Repair Priority and Risk Analysis</h2>
-                    <p class="cg-slide-desc" data-i18n="landingSlide3Desc">Risk scores and timers use sample data. The prototype does not check property history, detect repeat faults or assess legal compliance.</p>
-                    <a class="cg-hero-cta" href="#officer" data-i18n="landingSlide3Cta">Open the Officer View →</a>
-                </article>
-                <article class="cg-slide" role="group" aria-roledescription="slide" aria-label="Slide 4 of 4" data-i18n-aria-label="landingSlideGroup4" aria-hidden="true">
-                    <span class="cg-badge" data-i18n="landingSlide4Badge">SAMPLE WORK ROUTING · NO LEGAL ADVICE</span>
-                    <h2 class="cg-slide-title" id="landingSlide4Title" data-i18n="landingSlide4Title">Explore Sample Work and Records</h2>
-                    <p class="cg-slide-desc" data-i18n="landingSlide4Desc">See sample team assignments and timestamps. The prototype does not dispatch live jobs, verify contractors or guarantee legal protection or outcomes.</p>
-                    <a class="cg-hero-cta" href="#operative" data-i18n="landingSlide4Cta">Explore Field and Corporate Views →</a>
-                </article>
-            </div>
-            <div class="cg-slider-controls">
-                <button class="cg-nav-arrow" type="button" data-slide-prev aria-label="Previous slide" data-i18n-aria-label="landingPreviousSlide">‹</button>
-                <div class="cg-dots" role="group" aria-label="Choose a slide" data-i18n-aria-label="landingChooseSlide">
-                    <button class="cg-dot active" type="button" data-slide-index="0" aria-label="Slide 1" data-i18n-aria-label="landingSlideNumber1" aria-pressed="true"></button>
-                    <button class="cg-dot" type="button" data-slide-index="1" aria-label="Slide 2" data-i18n-aria-label="landingSlideNumber2" aria-pressed="false"></button>
-                    <button class="cg-dot" type="button" data-slide-index="2" aria-label="Slide 3" data-i18n-aria-label="landingSlideNumber3" aria-pressed="false"></button>
-                    <button class="cg-dot" type="button" data-slide-index="3" aria-label="Slide 4" data-i18n-aria-label="landingSlideNumber4" aria-pressed="false"></button>
+    <div id="landingPortal">
+        <section class="hero" id="overview" aria-labelledby="heroTitle">
+            <div>
+                <p class="hero-eyebrow" data-i18n="heroEyebrow">Independent prototype · Not affiliated with CBH</p>
+                <h1 id="heroTitle" tabindex="-1" data-i18n="heroTitle">Protecting Tenants. Shielding Councils.</h1>
+                <p class="hero-lead" data-i18n="heroLead">A demonstration of how housing teams could hear every resident, see urgent hazards sooner and keep a clear record of what happened.</p>
+                <ul class="hero-features">
+                    <li data-i18n="heroFeatureVoice">9-language voice triage</li>
+                    <li data-i18n="heroFeatureAwaab">Awaab's Law compliance timers</li>
+                    <li data-i18n="heroFeatureAudit">Ombudsman Audit Shield records</li>
+                </ul>
+                <div class="hero-actions">
+                    <a class="hero-cta" href="#tenant" data-i18n="heroPrimaryCta">Explore Live Prototype</a>
+                    <a class="hero-cta secondary" href="#pilot" data-i18n="heroSecondaryCta">90-Day Pilot Overview</a>
                 </div>
-                <button class="cg-nav-arrow" type="button" data-slide-next aria-label="Next slide" data-i18n-aria-label="landingNextSlide">›</button>
             </div>
+            <aside class="preview-card" aria-label="Simulated case preview" data-i18n-aria-label="previewLabel">
+                <p class="preview-eyebrow" data-i18n="previewLabel">Simulated case preview</p>
+                <div class="preview-risk">
+                    <span class="preview-score">18/25</span>
+                    <div>
+                        <strong data-i18n="previewRisk">HIGH RISK</strong>
+                        <span data-i18n="previewTimer">Awaab's Law 24h Timer Active</span>
+                    </div>
+                </div>
+                <dl class="preview-translation">
+                    <dt data-i18n="previewOriginalLabel">Tenant (Ukrainian)</dt>
+                    <dd lang="uk">«Опалення не працює, а в моєї трирічної дитини астма».</dd>
+                    <dt data-i18n="previewTranslationLabel">Technical English (sample translation)</dt>
+                    <dd lang="en">Total loss of heating. Child under 5 with a respiratory condition in the property; urgent attendance requested.</dd>
+                </dl>
+                <div class="preview-footer">
+                    <span class="hact-badge">HACT API Ready</span>
+                    <span data-i18n="previewHactNote">Demo JSON preview only · HACT conformance not yet verified</span>
+                </div>
+            </aside>
         </section>
-        <section class="cg-portals-section" aria-labelledby="landingPortalsHeading">
-            <header class="cg-section-header">
-                <h2 id="landingPortalsHeading" data-i18n="landingPortalsHeading">Choose a portal</h2>
-                <p data-i18n="landingPortalsIntro">Select a role to explore its demonstration view.</p>
-            </header>
-            <div class="cg-portals-grid">
-                <a class="cg-portal-card" href="#tenant">
-                    <span class="cg-card-tag" data-i18n="portalTenantTag">FOR RESIDENTS</span>
-                    <h3 class="cg-card-title" data-i18n="tenantTab">Tenant view</h3>
-                    <span class="cg-card-subtitle" data-i18n="portalTenantSubtitle">Voice input and guides</span>
-                    <p class="cg-card-desc" data-i18n="portalTenantDesc">Try voice input, photo uploads and optional guides. Reports stay in this browser and are not sent to CCH.</p>
-                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
-                </a>
-                <a class="cg-portal-card" href="#officer">
-                    <span class="cg-card-tag" data-i18n="portalOfficerTag">FOR COUNCIL OFFICERS</span>
-                    <h3 class="cg-card-title" data-i18n="dashboardTab">Council officer dashboard</h3>
-                    <span class="cg-card-subtitle" data-i18n="portalOfficerSubtitle">Sample case review</span>
-                    <p class="cg-card-desc" data-i18n="portalOfficerDesc">Review sample reports and risk scores. There is no live property history or repeat-fault detection.</p>
-                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
-                </a>
-                <a class="cg-portal-card" href="#operative">
-                    <span class="cg-card-tag" data-i18n="portalOperativeTag">FOR FIELD OPERATIVES</span>
-                    <h3 class="cg-card-title" data-i18n="fieldTab">Field operative view</h3>
-                    <span class="cg-card-subtitle" data-i18n="portalOperativeSubtitle">Sample work assignments</span>
-                    <p class="cg-card-desc" data-i18n="portalOperativeDesc">View sample assignments and updates. No live jobs are dispatched and contractors are not verified.</p>
-                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
-                </a>
-                <a class="cg-portal-card" href="#corporate">
-                    <span class="cg-card-tag" data-i18n="portalCorporateTag">CORPORATE INFORMATION</span>
-                    <h3 class="cg-card-title" data-i18n="corporateTab">Corporate</h3>
-                    <span class="cg-card-subtitle" data-i18n="portalCorporateSubtitle">Scope and limitations</span>
-                    <p class="cg-card-desc" data-i18n="portalCorporateDesc">See what the prototype includes and what is unverified. It is not legal advice or a compliance assessment.</p>
-                    <span class="cg-card-btn" data-i18n="portalOpen">Open portal →</span>
-                </a>
-            </div>
-        </section>
-    </section>
 
-    <nav class="cg-portal-navbar" id="portalNavbar" aria-label="Portal navigation" hidden>
-        <a href="#" id="portalBackLink" data-i18n="backMainPortal">← Back to Main Portal</a>
-        <div class="cg-portal-navbar-links">
-            <a href="#tenant" data-i18n="tenantTab">Tenant view</a>
-            <a href="#officer" data-i18n="dashboardTab">Council officer dashboard</a>
-            <a href="#operative" data-i18n="fieldTab">Field operative view</a>
-            <a href="#corporate" data-i18n="corporateTab">Corporate</a>
-        </div>
-    </nav>
+        <section class="landing-section" id="portals" aria-labelledby="portalsHeading">
+            <h2 id="portalsHeading" data-i18n="landingPortalsHeading">Choose a portal</h2>
+            <p data-i18n="landingPortalsIntro">Choose a role to explore the prototype. All records and activity are examples.</p>
+            <div class="portal-grid">
+                <a class="portal-card" href="#tenant">
+                    <h3 data-i18n="tenantTab">Tenant View</h3>
+                    <p data-i18n="portalTenantDesc">Try voice input, photo uploads and optional guides. Reports stay in this browser and are not sent to CBH.</p>
+                    <span data-i18n="portalOpen">Open Portal →</span>
+                </a>
+                <a class="portal-card" href="#officer">
+                    <h3 data-i18n="dashboardTab">Council Officer Dashboard</h3>
+                    <p data-i18n="portalOfficerDesc">Review sample reports and risk scores. There is no live property history or repeat-fault detection.</p>
+                    <span data-i18n="portalOpen">Open Portal →</span>
+                </a>
+                <a class="portal-card" href="#operative">
+                    <h3 data-i18n="fieldTab">Field Operative View</h3>
+                    <p data-i18n="portalOperativeDesc">View sample assignments and updates. No live jobs are dispatched and contractors are not verified.</p>
+                    <span data-i18n="portalOpen">Open Portal →</span>
+                </a>
+                <a class="portal-card" href="#corporate">
+                    <h3 data-i18n="corporateTab">Corporate &amp; Compliance</h3>
+                    <p data-i18n="portalCorporateDesc">See what the prototype includes and what is unverified. It is not legal advice or a compliance assessment.</p>
+                    <span data-i18n="portalOpen">Open Portal →</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="landing-section" id="pilot" aria-labelledby="pilotHeading">
+            <h2 id="pilotHeading" data-i18n="pilotOverviewHeading">90-Day Pilot Overview</h2>
+            <p data-i18n="pilotOverviewIntro">A proposed outline for discussion. No pilot has been agreed with CBH or any council.</p>
+            <ol class="pilot-grid">
+                <li>
+                    <span class="pilot-days" data-i18n="pilotPhase1Days">Days 1–30</span>
+                    <h3 data-i18n="pilotPhase1Title">Discovery and governance</h3>
+                    <p data-i18n="pilotPhase1Desc">Agree repair workflows and success measures, then complete information-governance, security and accessibility reviews.</p>
+                </li>
+                <li>
+                    <span class="pilot-days" data-i18n="pilotPhase2Days">Days 31–60</span>
+                    <h3 data-i18n="pilotPhase2Title">Supervised trial</h3>
+                    <p data-i18n="pilotPhase2Desc">Test with officers and operatives using fictional data. Live tenant data only after registrations, certification and data-processing terms are in place.</p>
+                </li>
+                <li>
+                    <span class="pilot-days" data-i18n="pilotPhase3Days">Days 61–90</span>
+                    <h3 data-i18n="pilotPhase3Title">Evaluation and decision</h3>
+                    <p data-i18n="pilotPhase3Desc">Review triage time, language uptake and record quality against the agreed measures, then decide whether to continue.</p>
+                </li>
+            </ol>
+        </section>
+        <p class="landing-disclaimer" data-i18n="landingDisclaimer">Demonstration only: not a live service, not legal advice and not connected to CBH. Scores, timers and translations are simulated.</p>
+    </div>
+
+    <div class="portal-header">
+        <button class="utility-button" id="backHomeButton" type="button" data-i18n="backHome">← Back to Home</button>
+        <nav class="tab-bar" role="tablist" aria-label="Demo views">
+            <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" tabindex="0" data-view="tenant" data-i18n="tenantTab">Tenant View</button>
+            <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" tabindex="-1" data-view="dashboard" data-i18n="dashboardTab">Council Officer Dashboard</button>
+            <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" tabindex="-1" data-view="field" data-i18n="fieldTab">Field Operative View</button>
+            <button class="tab-button" id="corporateTab" type="button" role="tab" aria-selected="false" aria-controls="corporateView" tabindex="-1" data-view="corporate" data-i18n="corporateTab">Corporate &amp; Compliance</button>
+        </nav>
+    </div>
 
     <div class="pilot-banner" role="note">
         <span class="dot" aria-hidden="true"></span>
         <div><strong data-i18n="pilotTitle">Pilot demonstration environment</strong> — <span data-i18n="pilotReady">Illustrative prototype · not connected to CBH</span></div>
     </div>
-
-    <nav class="tab-bar" role="tablist" aria-label="Demo views">
-        <button class="tab-button" id="tenantTab" type="button" role="tab" aria-selected="true" aria-controls="tenantView" tabindex="0" data-view="tenant" data-i18n="tenantTab">Tenant view</button>
-        <button class="tab-button" id="dashboardTab" type="button" role="tab" aria-selected="false" aria-controls="dashboardView" tabindex="-1" data-view="dashboard" data-i18n="dashboardTab">Council officer dashboard</button>
-        <button class="tab-button" id="fieldTab" type="button" role="tab" aria-selected="false" aria-controls="fieldView" tabindex="-1" data-view="field" data-i18n="fieldTab">Field operative view</button>
-        <button class="tab-button" id="corporateTab" type="button" role="tab" aria-selected="false" aria-controls="corporateView" tabindex="-1" data-view="corporate" data-i18n="corporateTab">Corporate</button>
-    </nav>
 
     <section class="role-transition" id="roleTransition" aria-labelledby="roleTransitionHeading" hidden>
         <h2 class="visually-hidden" id="roleTransitionHeading"></h2>
@@ -598,14 +610,14 @@
                     <label class="field-label" for="voiceLanguage" data-i18n="guideLanguageLabel">Your language (guide &amp; voice report)</label>
                     <select class="field-control" id="voiceLanguage" aria-describedby="guideLanguageHint">
                         <option value="en-GB">English - British English (en-GB)</option>
-                        <option value="tr-TR">Turkish (tr-TR)</option>
-                        <option value="pl-PL">Polish (pl-PL)</option>
-                        <option value="uk-UA">Ukrainian (uk-UA)</option>
-                        <option value="ru-RU">Russian (ru-RU)</option>
-                        <option value="ro-RO">Romanian (ro-RO)</option>
-                        <option value="pt-PT">Portuguese (pt-PT)</option>
-                        <option value="hi-IN">Hindi (hi-IN)</option>
-                        <option value="ar-SA">Arabic (ar-SA)</option>
+                        <option value="tr-TR">Türkçe - Turkish (tr-TR)</option>
+                        <option value="pl-PL">Polski - Polish (pl-PL)</option>
+                        <option value="uk-UA">Українська - Ukrainian (uk-UA)</option>
+                        <option value="ru-RU">Русский - Russian (ru-RU)</option>
+                        <option value="ro-RO">Română - Romanian (ro-RO)</option>
+                        <option value="pt-PT">Português - Portuguese (pt-PT)</option>
+                        <option value="hi-IN">हिन्दी - Hindi (hi-IN)</option>
+                        <option value="ar-SA">العربية - Arabic (ar-SA)</option>
                     </select>
                     <p class="field-hint" id="guideLanguageHint" data-i18n="guideLanguageHint">Choose your language first. Guide text, narration, and voice reports use this setting. English uses en-GB where your browser has that voice.</p>
                 </div>
@@ -680,8 +692,8 @@
                     <strong data-i18n="riskScore">Indicative risk score</strong>
                     <span class="risk-value"><span class="risk-number" id="riskScore">12</span><span>/ 25</span></span>
                 </div>
-                <div class="high-risk-label" id="highRiskLabel" role="status" data-i18n="highRiskLabel" hidden>High risk - Awaab's Law 24h / 7d timer activated</div>
-                <p class="field-hint" id="riskScoreHint" data-i18n="riskScoreHint" hidden>Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.</p>
+                <div class="risk-band-label medium" id="riskBandLabel" role="status" hidden>Elevated risk - 7-day inspection window</div>
+                <p class="field-hint" id="riskScoreHint" data-i18n="riskScoreHint" hidden>Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ are high risk, 8–14 elevated and 0–7 routine.</p>
                 <div id="riskStatutoryTimeline" hidden></div>
                 <button class="primary-button" type="submit" data-i18n="submitReport">Submit repair report</button>
             </form>
@@ -859,17 +871,11 @@
         </section>
         <div class="corporate-grid">
             <section class="corporate-card" aria-labelledby="corporateTeamHeading">
-                <h3 id="corporateTeamHeading" data-i18n="corporateTeamHeading">Leadership team</h3>
-                <div class="team-grid">
-                    <article class="team-card">
-                        <div class="photo-placeholder" data-i18n="photoPlaceholder">[Photo Placeholder]</div>
-                        <div><h4 data-i18n="directorPlaceholder">[Director Name]</h4><p data-i18n="directorRole">Managing Director | CivicGuard Housing Compliance</p><p><a href="mailto:director@civicguard.co.uk">director@civicguard.co.uk</a></p></div>
-                    </article>
-                    <article class="team-card">
-                        <div class="photo-placeholder" data-i18n="photoPlaceholder">[Photo Placeholder]</div>
-                        <div><h4 data-i18n="salesPlaceholder">[Sales &amp; Partnerships Lead Name]</h4><p data-i18n="salesRole">Head of Sales &amp; Council Partnerships | CivicGuard Housing Compliance</p><p><a href="mailto:partnerships@civicguard.co.uk">partnerships@civicguard.co.uk</a></p></div>
-                    </article>
-                </div>
+                <h3 id="corporateTeamHeading" data-i18n="corporateTeamHeading">Leadership</h3>
+                <article class="team-card">
+                    <div class="initials-avatar" aria-hidden="true">AC</div>
+                    <div><h4 data-i18n="founderTitle">Founder &amp; Product Lead</h4><p data-i18n="founderOrg">CivicGuard Housing Compliance</p><p><a href="mailto:director@civicguard.co.uk">director@civicguard.co.uk</a></p></div>
+                </article>
             </section>
             <section class="corporate-card" aria-labelledby="corporateSocialHeading">
                 <h3 id="corporateSocialHeading" data-i18n="corporateSocialHeading">Social media</h3>
@@ -883,7 +889,7 @@
                 <h3 id="corporateBrochureHeading" data-i18n="corporateBrochureHeading">Executive brochure</h3>
                 <p data-i18n="corporateBrochureCopy">Read or print the executive overview of the CivicGuard demonstration.</p>
             </div>
-            <a class="corporate-cta" href="/public/brochure.html" data-i18n="corporateBrochureLink">Download executive PDF</a>
+            <a class="corporate-cta" href="public/brochure.html" data-i18n="corporateBrochureLink">Download executive PDF</a>
         </section>
     </section>
 
@@ -891,10 +897,8 @@
     <footer class="corporate-footer" aria-labelledby="corporateFooterHeading">
         <h2 id="corporateFooterHeading" data-i18n="corporateFooterHeading">Corporate and regulatory information</h2>
         <div class="corporate-footer-grid">
-            <p><strong data-i18n="companyNumberLabel">Company registration number</strong><br><span data-i18n="companyNumberValue">[Confirm contracting legal entity and registration number before publication]</span></p>
-            <p><strong data-i18n="icoLabel">ICO data protection registration</strong><br><span data-i18n="icoValue">[Registration number / status to be confirmed]</span></p>
-            <p><strong data-i18n="cyberLabel">Cyber Essentials</strong><br><span data-i18n="cyberValue">Readiness or certification status: [To be verified]</span></p>
-            <p><strong data-i18n="hactLabel">HACT data standard</strong><br><span data-i18n="hactValue">Alignment and interoperability: [To be independently verified]</span></p>
+            <p><strong data-i18n="regulatoryLabel">Regulatory status</strong><br><span data-i18n="regulatoryValue">Pre-incorporation / Pilot Phase — UK Entity, ICO Registration &amp; Cyber Essentials scheduled prior to live tenant data processing.</span></p>
+            <p><strong data-i18n="hactLabel">HACT data standard</strong><br><span data-i18n="hactValue">Alignment and interoperability to be independently verified.</span></p>
         </div>
         <p data-i18n="dataResidencyNote">Proposed production data-residency statement (subject to hosting and supplier verification): “Data processed in the UK in accordance with UK GDPR and the Data Protection Act 2018.” This browser demo stores reports locally; optional speech, translation and externally hosted font resources may process data outside this page. Do not enter real resident information.</p>
     </footer>
@@ -955,64 +959,52 @@
         en: {
             brandSuffix: "Housing Compliance", tagline: "Protecting Tenants. Shielding Councils.",
             secondaryValue: "Awaab’s Law compliance and disrepair risk prevention for UK social housing.",
-            landingHeroLabel: "CivicGuard overview", landingChooseSlide: "Choose a slide",
-            landingSlideGroup1: "Slide 1 of 4", landingSlideGroup2: "Slide 2 of 4",
-            landingSlideGroup3: "Slide 3 of 4", landingSlideGroup4: "Slide 4 of 4",
-            landingSlideNumber1: "Slide 1", landingSlideNumber2: "Slide 2",
-            landingSlideNumber3: "Slide 3", landingSlideNumber4: "Slide 4",
-            landingSlide1Badge: "INDEPENDENT PROTOTYPE · NOT AFFILIATED WITH CCH",
-            landingSlide1Title: "Explore 9-Language Housing Reports",
-            landingSlide1Desc: "This prototype shows voice input and optional visual guides. It is not a live CCH service. Its effect on staff workload has not been measured.",
-            landingSlide1Cta: "Explore the Tenant Prototype ↓",
-            landingSlide2Badge: "VOICE & PHOTO GUIDANCE · PROTOTYPE",
-            landingSlide2Title: "Describe a Housing Problem in Your Language",
-            landingSlide2Desc: "Try voice input, photo uploads and an optional boiler guide in nine languages. Photos are not analysed, and the prototype does not diagnose faults.",
-            landingSlide2Cta: "Open the Tenant View →",
-            landingSlide3Badge: "SAMPLE PRIORITIES · NO LIVE PROPERTY HISTORY",
-            landingSlide3Title: "Repair Priority and Risk Analysis",
-            landingSlide3Desc: "Risk scores and timers use sample data. The prototype does not check property history, detect repeat faults or assess legal compliance.",
-            landingSlide3Cta: "Open the Officer View →",
-            landingSlide4Badge: "SAMPLE WORK ROUTING · NO LEGAL ADVICE",
-            landingSlide4Title: "Explore Sample Work and Records",
-            landingSlide4Desc: "See sample team assignments and timestamps. The prototype does not dispatch live jobs, verify contractors or guarantee legal protection or outcomes.",
-            landingSlide4Cta: "Explore Field and Corporate Views →",
-            landingPreviousSlide: "Previous slide", landingNextSlide: "Next slide",
+            siteNavLabel: "Page sections", navOverview: "Overview", navPortals: "Role Portals", navPilot: "90-Day Pilot",
+            launchDemo: "Launch Interactive Demo", backHome: "← Back to Home",
+            heroEyebrow: "Independent prototype · Not affiliated with CBH",
+            heroTitle: "Protecting Tenants. Shielding Councils.",
+            heroLead: "A demonstration of how housing teams could hear every resident, see urgent hazards sooner and keep a clear record of what happened.",
+            heroFeatureVoice: "9-language voice triage", heroFeatureAwaab: "Awaab's Law compliance timers",
+            heroFeatureAudit: "Ombudsman Audit Shield records",
+            heroPrimaryCta: "Explore Live Prototype", heroSecondaryCta: "90-Day Pilot Overview",
+            previewLabel: "Simulated case preview", previewRisk: "HIGH RISK", previewTimer: "Awaab's Law 24h Timer Active",
+            previewOriginalLabel: "Tenant (Ukrainian)", previewTranslationLabel: "Technical English (sample translation)",
+            previewHactNote: "Demo JSON preview only · HACT conformance not yet verified",
             landingPortalsHeading: "Choose a portal",
             landingPortalsIntro: "Choose a role to explore the prototype. All records and activity are examples.",
-            portalTenantTag: "FOR RESIDENTS", portalTenantSubtitle: "Voice input and guides",
-            portalTenantDesc: "Try voice input, photo uploads and optional guides. Reports stay in this browser and are not sent to CCH.",
-            portalOfficerTag: "FOR COUNCIL OFFICERS", portalOfficerSubtitle: "Sample case review",
+            portalTenantDesc: "Try voice input, photo uploads and optional guides. Reports stay in this browser and are not sent to CBH.",
             portalOfficerDesc: "Review sample reports and risk scores. There is no live property history or repeat-fault detection.",
-            portalOperativeTag: "FOR FIELD OPERATIVES", portalOperativeSubtitle: "Sample work assignments",
             portalOperativeDesc: "View sample assignments and updates. No live jobs are dispatched and contractors are not verified.",
-            portalCorporateTag: "CORPORATE INFORMATION", portalCorporateSubtitle: "Scope and limitations",
             portalCorporateDesc: "See what the prototype includes and what is unverified. It is not legal advice or a compliance assessment.",
-            portalOpen: "Open portal →", backMainPortal: "← Back to Main Portal",
+            portalOpen: "Open Portal →",
+            pilotOverviewHeading: "90-Day Pilot Overview",
+            pilotOverviewIntro: "A proposed outline for discussion. No pilot has been agreed with CBH or any council.",
+            pilotPhase1Days: "Days 1–30", pilotPhase1Title: "Discovery and governance",
+            pilotPhase1Desc: "Agree repair workflows and success measures, then complete information-governance, security and accessibility reviews.",
+            pilotPhase2Days: "Days 31–60", pilotPhase2Title: "Supervised trial",
+            pilotPhase2Desc: "Test with officers and operatives using fictional data. Live tenant data only after registrations, certification and data-processing terms are in place.",
+            pilotPhase3Days: "Days 61–90", pilotPhase3Title: "Evaluation and decision",
+            pilotPhase3Desc: "Review triage time, language uptake and record quality against the agreed measures, then decide whether to continue.",
+            landingDisclaimer: "Demonstration only: not a live service, not legal advice and not connected to CBH. Scores, timers and translations are simulated.",
             corporateFooterHeading: "Corporate and regulatory information",
-            corporateTab: "Corporate",
+            corporateTab: "Corporate & Compliance",
             corporateAboutHeading: "About CivicGuard",
             corporateAboutCopy: "CivicGuard is a browser-based demonstration of a potential housing repairs workflow for UK councils and housing associations. It is not a live service and is not connected to CBH.",
-            corporateTeamHeading: "Leadership team",
-            photoPlaceholder: "[Photo Placeholder]",
-            directorPlaceholder: "[Director Name]",
-            directorRole: "Managing Director | CivicGuard Housing Compliance",
-            salesPlaceholder: "[Sales & Partnerships Lead Name]",
-            salesRole: "Head of Sales & Council Partnerships | CivicGuard Housing Compliance",
+            corporateTeamHeading: "Leadership",
+            founderTitle: "Founder & Product Lead", founderOrg: "CivicGuard Housing Compliance",
             corporateSocialHeading: "Social media",
             corporateSocialIntro: "Proposed handles only; availability and account ownership have not been verified.",
             corporateBrochureHeading: "Executive brochure",
             corporateBrochureCopy: "Read or print the executive overview of the CivicGuard demonstration.",
             corporateBrochureLink: "Download executive PDF",
-            companyNumberLabel: "Company registration number",
-            companyNumberValue: "[Confirm contracting legal entity and registration number before publication]",
-            icoLabel: "ICO data protection registration", icoValue: "[Registration number / status to be confirmed]",
-            cyberLabel: "Cyber Essentials", cyberValue: "Readiness or certification status: [To be verified]",
-            hactLabel: "HACT data standard", hactValue: "Alignment and interoperability: [To be independently verified]",
+            regulatoryLabel: "Regulatory status",
+            regulatoryValue: "Pre-incorporation / Pilot Phase — UK Entity, ICO Registration & Cyber Essentials scheduled prior to live tenant data processing.",
+            hactLabel: "HACT data standard", hactValue: "Alignment and interoperability to be independently verified.",
             dataResidencyNote: "Proposed production data-residency statement (subject to hosting and supplier verification): “Data processed in the UK in accordance with UK GDPR and the Data Protection Act 2018.” This browser demo stores reports locally; optional speech, translation and externally hosted font resources may process data outside this page. Do not enter real resident information.",
             reset: "Reset demo", pilotTitle: "Pilot demonstration environment",
-            pilotReady: "Illustrative prototype · not connected to CBH", tenantTab: "Tenant view",
-            dashboardTab: "Council officer dashboard",
-            fieldTab: "Field operative view", activeRepairs: "Active repairs",
+            pilotReady: "Illustrative prototype · not connected to CBH", tenantTab: "Tenant View",
+            dashboardTab: "Council Officer Dashboard",
+            fieldTab: "Field Operative View", activeRepairs: "Active repairs",
             activeNote: "Open reports in this demo", awaabAlerts: "Awaab's Law alerts",
             alertNote: "High-risk cases · demo timer activated", ombudsmanScore: "Ombudsman shield score",
             simulatedMetric: "Illustrative pilot metric", compensationRisk: "Prevented compensation risk",
@@ -1086,8 +1078,9 @@
             voiceBadge: "🎙️ Voice translated", showOriginal: "View original transcript", hideOriginal: "Hide original transcript",
             descriptionPlaceholder: "Write what happened, where it is, and when it started...", photoLabel: "Photo evidence (optional)",
             photoHint: "Images are compressed in your browser and remain on this device. Avoid faces or personal documents.",
-            riskScore: "Indicative risk score", riskScoreHint: "Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ trigger the demo high-risk badge and timers.",
+            riskScore: "Indicative risk score", riskScoreHint: "            Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ are high risk, 8–14 elevated and 0–7 routine.",
             highRiskLabel: "High risk - Awaab's Law 24h / 7d timer activated",
+                        elevatedRiskLabel: "Elevated risk - 7-day inspection window", routineRiskLabel: "Routine priority",
             submitReport: "Submit repair report", tenantQueueHeading: "My demo reports",
             tenantQueueIntro: "Fictional local records for this demonstration.", dashboardHeading: "Housing compliance overview",
             dashboardIntro: "Prioritised fictional cases, risk timers and audit trail tools.", export: "Export demo register",
@@ -1199,59 +1192,47 @@
         tr: {
             brandSuffix: "Konut Uyumluluğu", tagline: "Kiracıları Korur. Belediyelere Kalkan Olur.",
             secondaryValue: "Birleşik Krallık sosyal konutları için Awaab Yasası uyumu ve onarım ihtilafı riskinin önlenmesi.",
-            landingHeroLabel: "CivicGuard genel bakışı", landingChooseSlide: "Bir slayt seçin",
-            landingSlideGroup1: "4 slayttan 1'i", landingSlideGroup2: "4 slayttan 2'si",
-            landingSlideGroup3: "4 slayttan 3'ü", landingSlideGroup4: "4 slayttan 4'ü",
-            landingSlideNumber1: "1. slayt", landingSlideNumber2: "2. slayt",
-            landingSlideNumber3: "3. slayt", landingSlideNumber4: "4. slayt",
-            landingSlide1Badge: "BAĞIMSIZ PROTOTİP · CCH İLE BAĞLANTISI YOK",
-            landingSlide1Title: "9 Dilde Konut Sorunu Bildirimini Deneyin",
-            landingSlide1Desc: "Bu prototip sesli bildirim ve isteğe bağlı görsel rehber örnekleri sunar. CCH'nin canlı hizmeti değildir. Personel iş yüküne etkisi ölçülmemiştir.",
-            landingSlide1Cta: "Kiracı Görünümünü Aç ↓",
-            landingSlide2Badge: "SES VE FOTOĞRAF REHBERİ · PROTOTİP",
-            landingSlide2Title: "Konut Sorununu Kendi Dilinizde Anlatın",
-            landingSlide2Desc: "Dokuz dilde sesli bildirim, fotoğraf yükleme ve isteğe bağlı kombi rehberini deneyin. Fotoğraflar analiz edilmez; arıza teşhisi yapılmaz.",
-            landingSlide2Cta: "Kiracı Görünümünü Aç →",
-            landingSlide3Badge: "ÖRNEK ÖNCELİKLER · CANLI MÜLK GEÇMİŞİ YOK",
-            landingSlide3Title: "Arıza Önceliği ve Risk Analizi",
-            landingSlide3Desc: "Risk puanları ve sayaçlar örnek verilerle gösterilir. Prototip geçmiş kayıtları kontrol etmez, tekrar eden arızaları tespit etmez veya yasal uyumluluğu değerlendirmez.",
-            landingSlide3Cta: "Görevli Görünümünü Aç →",
-            landingSlide4Badge: "ÖRNEK İŞ YÖNLENDİRME · HUKUKİ TAVSİYE DEĞİLDİR",
-            landingSlide4Title: "Örnek İş Atamalarını ve Kayıtları Görün",
-            landingSlide4Desc: "Örnek ekip atamalarını ve tarih-saat bilgilerini inceleyin. Prototip canlı iş atamaz, yüklenicileri doğrulamaz veya hukuki koruma ya da sonuç garantisi vermez.",
-            landingSlide4Cta: "Saha ve Kurumsal Görünümleri Aç →",
-            landingPreviousSlide: "Önceki slayt", landingNextSlide: "Sonraki slayt",
+            siteNavLabel: "Sayfa bölümleri", navOverview: "Genel Bakış", navPortals: "Rol Portalları", navPilot: "90 Günlük Pilot",
+            launchDemo: "Etkileşimli Demoyu Başlat", backHome: "← Ana Sayfaya Dön",
+            heroEyebrow: "Bağımsız prototip · CBH ile bağlantısı yoktur",
+            heroTitle: "Kiracıları Korur. Belediyelere Kalkan Olur.",
+            heroLead: "Konut ekiplerinin her kiracıyı nasıl duyabileceğini, acil tehlikeleri nasıl daha erken görebileceğini ve olanların net kaydını nasıl tutabileceğini gösteren bir demo.",
+            heroFeatureVoice: "9 dilde sesli ön değerlendirme", heroFeatureAwaab: "Awaab's Law uyum sayaçları",
+            heroFeatureAudit: "Ombudsman Denetim Kalkanı kayıtları",
+            heroPrimaryCta: "Canlı Prototipi Keşfet", heroSecondaryCta: "90 Günlük Pilot Özeti",
+            previewLabel: "Simüle vaka önizlemesi", previewRisk: "YÜKSEK RİSK", previewTimer: "Awaab's Law 24 saat sayacı etkin",
+            previewOriginalLabel: "Kiracı (Ukraynaca)", previewTranslationLabel: "Teknik İngilizce (örnek çeviri)",
+            previewHactNote: "Yalnızca demo JSON önizlemesi · HACT uyumu henüz doğrulanmadı",
             landingPortalsHeading: "Bir portal seçin",
             landingPortalsIntro: "Prototipi keşfetmek için rol seçin. Tüm kayıtlar ve etkinlikler örnektir.",
-            portalTenantTag: "KİRACILAR İÇİN", portalTenantSubtitle: "Sesli giriş ve rehberler",
-            portalTenantDesc: "Sesli bildirimi, fotoğraf yüklemeyi ve isteğe bağlı rehberleri deneyin. Bildirimler bu tarayıcıda kalır; CCH'ye gönderilmez.",
-            portalOfficerTag: "BELEDİYE GÖREVLİLERİ İÇİN", portalOfficerSubtitle: "Örnek vaka incelemesi",
+            portalTenantDesc: "Sesli bildirimi, fotoğraf yüklemeyi ve isteğe bağlı rehberleri deneyin. Bildirimler bu tarayıcıda kalır; CBH'ye gönderilmez.",
             portalOfficerDesc: "Örnek bildirimleri ve risk puanlarını inceleyin. Canlı mülk geçmişi veya tekrar arıza tespiti yoktur.",
-            portalOperativeTag: "SAHA GÖREVLİLERİ İÇİN", portalOperativeSubtitle: "Örnek iş atamaları",
             portalOperativeDesc: "Örnek atamaları ve güncellemeleri görün. Canlı iş atanmaz, yüklenici yetkinliği doğrulanmaz.",
-            portalCorporateTag: "KURUMSAL BİLGİLER", portalCorporateSubtitle: "Kapsam ve sınırlamalar",
             portalCorporateDesc: "Prototipin içeriğini ve doğrulanmamış noktaları inceleyin. Hukuki tavsiye veya uyumluluk değerlendirmesi değildir.",
-            portalOpen: "Portalı aç →", backMainPortal: "← Ana Portala Dön",
+            portalOpen: "Portalı Aç →",
+            pilotOverviewHeading: "90 Günlük Pilot Özeti",
+            pilotOverviewIntro: "Görüşme amaçlı öneri taslağıdır. CBH veya herhangi bir belediye ile üzerinde anlaşılmış bir pilot yoktur.",
+            pilotPhase1Days: "1–30. günler", pilotPhase1Title: "Keşif ve yönetişim",
+            pilotPhase1Desc: "Onarım iş akışları ve başarı ölçütleri belirlenir; bilgi yönetişimi, güvenlik ve erişilebilirlik incelemeleri tamamlanır.",
+            pilotPhase2Days: "31–60. günler", pilotPhase2Title: "Gözetimli deneme",
+            pilotPhase2Desc: "Görevliler ve saha ekipleriyle kurgusal verilerle test edilir. Gerçek kiracı verisi yalnızca kayıtlar, sertifikasyon ve veri işleme koşulları tamamlandıktan sonra kullanılır.",
+            pilotPhase3Days: "61–90. günler", pilotPhase3Title: "Değerlendirme ve karar",
+            pilotPhase3Desc: "Ön değerlendirme süresi, dil kullanımı ve kayıt kalitesi ölçütlere göre incelenir; ardından devam kararı verilir.",
+            landingDisclaimer: "Yalnızca gösterim amaçlıdır: canlı hizmet veya hukuki tavsiye değildir ve CBH'ye bağlı değildir. Puanlar, sayaçlar ve çeviriler simülasyondur.",
             corporateFooterHeading: "Kurumsal ve mevzuat bilgileri",
-            corporateTab: "Kurumsal",
+            corporateTab: "Kurumsal ve Uyum",
             corporateAboutHeading: "CivicGuard hakkında",
             corporateAboutCopy: "CivicGuard, Birleşik Krallık belediyeleri ve konut kuruluşları için olası bir konut onarım iş akışının tarayıcı tabanlı gösterimidir. Canlı bir hizmet değildir ve CBH'ye bağlı değildir.",
-            corporateTeamHeading: "Yönetim ekibi",
-            photoPlaceholder: "[Photo Placeholder]",
-            directorPlaceholder: "[Director Name]",
-            directorRole: "Managing Director | CivicGuard Housing Compliance",
-            salesPlaceholder: "[Sales & Partnerships Lead Name]",
-            salesRole: "Head of Sales & Council Partnerships | CivicGuard Housing Compliance",
+            corporateTeamHeading: "Yönetim",
+            founderTitle: "Kurucu ve Ürün Lideri", founderOrg: "CivicGuard Housing Compliance",
             corporateSocialHeading: "Sosyal medya",
             corporateSocialIntro: "Yalnızca önerilen hesap adlarıdır; uygunluk ve hesap sahipliği doğrulanmamıştır.",
             corporateBrochureHeading: "Yönetici broşürü",
             corporateBrochureCopy: "CivicGuard gösteriminin yönetici özetini okuyun veya yazdırın.",
             corporateBrochureLink: "Yönetici PDF'sini indir",
-            companyNumberLabel: "Şirket kayıt numarası",
-            companyNumberValue: "[Yayınlamadan önce sözleşme tarafı tüzel kişiliği ve numarasını doğrulayın]",
-            icoLabel: "ICO veri koruma kaydı", icoValue: "[Kayıt numarası / durumu doğrulanmalı]",
-            cyberLabel: "Cyber Essentials", cyberValue: "Hazırlık veya sertifika durumu: [Doğrulanmalı]",
-            hactLabel: "HACT veri standardı", hactValue: "Uyum ve birlikte çalışabilirlik: [Bağımsız doğrulama gerekli]",
+            regulatoryLabel: "Mevzuat durumu",
+            regulatoryValue: "Kuruluş öncesi / Pilot aşaması — Gerçek kiracı verisi işlenmeden önce Birleşik Krallık tüzel kişiliği, ICO kaydı ve Cyber Essentials planlanmıştır.",
+            hactLabel: "HACT veri standardı", hactValue: "Uyum ve birlikte çalışabilirlik bağımsız olarak doğrulanacaktır.",
             dataResidencyNote: "Önerilen üretim veri yerleşimi beyanı (barındırma ve tedarikçi doğrulamasına tabidir): “Veriler, UK GDPR ve Data Protection Act 2018 uyarınca Birleşik Krallık'ta işlenir.” Bu tarayıcı demosu bildirimleri yerel olarak saklar; isteğe bağlı konuşma, çeviri ve harici font kaynakları verileri bu sayfanın dışında işleyebilir. Gerçek kiracı bilgisi girmeyin.",
             reset: "Demoyu sıfırla", pilotTitle: "Pilot gösterim ortamı",
             pilotReady: "Örnek prototip · CBH'ye bağlı değildir", tenantTab: "Kiracı Ekranı",
@@ -1330,8 +1311,9 @@
             voiceBadge: "🎙️ Sesli çevrildi", showOriginal: "Özgün transkripti görüntüle", hideOriginal: "Özgün transkripti gizle",
             descriptionPlaceholder: "Sorunu, nerede olduğunu ve ne zaman başladığını yazın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
             photoHint: "Görseller tarayıcınızda sıkıştırılır ve bu cihazda kalır. Yüz veya kişisel belge eklemeyin.",
-            riskScore: "Örnek Risk Puanı", riskScoreHint: "Sorun kategorisi ve hane hassasiyetine göre hesaplanan demo tahminidir. Kayıtların önceliklendirilmesini göstermek içindir; resmi değerlendirme değildir. 15 ve üzeri puan demo yüksek risk etiketini ve sayaçları etkinleştirir.",
+            riskScore: "Örnek Risk Puanı", riskScoreHint: "Sorun kategorisi ve hane hassasiyetine göre hesaplanan demo tahminidir. Kayıtların önceliklendirilmesini göstermek içindir; resmi değerlendirme değildir. 15+ yüksek risk (Awaab's Law sayaçları), 8–14 artmış risk (7 günlük inceleme), 0–7 rutin öncelik olarak gösterilir.",
             highRiskLabel: "YÜKSEK RİSK - AWAAB'S LAW 24 SAAT/7 GÜN SAYACI ETKİN",
+            elevatedRiskLabel: "Artmış risk - 7 günlük inceleme süresi", routineRiskLabel: "Rutin öncelik",
             submitReport: "Arıza Bildirimi Gönder", tenantQueueHeading: "Demo Bildirimlerim",
             tenantQueueIntro: "Bu gösterim için oluşturulmuş yerel örnek kayıtlar.", dashboardHeading: "Konut uyumluluğu özeti",
             dashboardIntro: "Önceliklendirilmiş örnek kayıtlar, risk sayaçları ve denetim araçları.", export: "Demo kayıtlarını dışa aktar",
@@ -1510,9 +1492,9 @@
             riskDistribution: "Risk and priority distribution",
             categoryBreakdown: "Case category breakdown",
             chartNote: "All values are simulated. Risk-score bands are not statutory hazard classifications.",
-            urgentBand: "Urgent (demo)",
-            significantBand: "Important (demo)",
-            routineBand: "Routine",
+            urgentBand: "High risk (15+)",
+            significantBand: "Elevated (8–14)",
+            routineBand: "Routine (0–7)",
             dampCategory: "Damp, mould and condensation",
             heatingCategory: "Heating, boiler and hot water",
             plumbingCategory: "Plumbing, leaks and drainage",
@@ -1539,9 +1521,9 @@
             riskDistribution: "Risk ve Öncelik Dağılımı",
             categoryBreakdown: "Vaka Kategorileri Dağılımı",
             chartNote: "Tüm değerler simülasyondur. Risk puanı grupları yasal tehlike sınıflandırması değildir.",
-            urgentBand: "Acil (demo)",
-            significantBand: "Önemli (demo)",
-            routineBand: "Rutin",
+            urgentBand: "Yüksek risk (15+)",
+            significantBand: "Artmış (8–14)",
+            routineBand: "Rutin (0–7)",
             dampCategory: "Rutubet, Küf ve Yoğuşma",
             heatingCategory: "Kombi, Isıtma ve Sıcak Su",
             plumbingCategory: "Su Kaçağı, Tesisat ve Giderler",
@@ -1683,6 +1665,7 @@
     }
     function syncReportLanguageTexts() {
         const reportText = getReportTranslation();
+        applyTenantLanguage();
         document.querySelectorAll("[data-report-category]").forEach(element => {
             const category = element.dataset.reportCategory;
             if (reportText.categories[category]) element.textContent = reportText.categories[category];
@@ -1697,6 +1680,10 @@
         document.getElementById("quickFixGuide").dir = reportText.dir;
         document.getElementById("listenGuideButton").textContent =
             guideSpeechActive ? reportText.boilerGuide.stopBtn : reportText.boilerGuide.listenBtn;
+        const notice = document.getElementById("speechPackNotice");
+        if (!notice.hidden) notice.textContent = reportText.boilerGuide.noVoiceAlert;
+        syncVoiceLabels();
+        renderSubmissionConfirmation();
     }
     function escapeHtml(value) {
         return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
@@ -1714,9 +1701,10 @@
             card.hidden = true;
             return;
         }
-        const category = categoryNames[report.category];
+        const categoryKey = { leak: "plumbing", communal: "external" }[report.category] || report.category;
         document.getElementById("reportConfirmationReference").textContent = report.id;
-        document.getElementById("reportConfirmationCategory").textContent = category ? category[language] : report.category;
+        document.getElementById("reportConfirmationCategory").textContent =
+            getReportTranslation().categories[categoryKey] || report.category;
         const status = getWorkflowStatus(report);
         const currentStep = status === "new" ? 0 : (status === "assigned" ? 1 : (status === "resolved" ? -1 : 2));
         card.querySelectorAll("[data-repair-step]").forEach((step, index) => {
@@ -1851,8 +1839,6 @@
         const hashByView = { tenant: "tenant", dashboard: "officer", field: "operative", corporate: "corporate" };
         document.querySelector(".shell").classList.toggle("portal-landing", !hasPanelView);
         document.getElementById("landingPortal").hidden = hasPanelView;
-        document.getElementById("portalNavbar").hidden = !hasPanelView;
-        document.body.classList.toggle("has-portal-navbar", hasPanelView);
         if (updateUrl) {
             const nextHash = hasPanelView ? `#${hashByView[view]}` : "";
             if (window.location.hash !== nextHash) {
@@ -1888,15 +1874,28 @@
         updateRoleFlow();
     }
     const portalViewsByHash = { tenant: "tenant", officer: "dashboard", operative: "field", corporate: "corporate" };
-    function syncViewToHash() {
+    const landingSections = ["overview", "portals", "pilot"];
+    function syncViewToHash(event) {
         const hash = window.location.hash.slice(1);
-        if (hash && !portalViewsByHash[hash]) {
+        const view = portalViewsByHash[hash] || null;
+        const cameFromLanding = !document.getElementById("landingPortal").hidden;
+        if (hash && !view && !landingSections.includes(hash)) {
             window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
         }
-        setView(portalViewsByHash[hash] || null, false);
+        setView(view, false);
+        if (landingSections.includes(hash)) {
+            document.getElementById(hash).scrollIntoView();
+        } else if (event && view && cameFromLanding) {
+            window.scrollTo(0, 0);
+            document.querySelector('.tab-button[aria-selected="true"]').focus({ preventScroll: true });
+        }
     }
     window.addEventListener("hashchange", syncViewToHash);
-    window.addEventListener("civicguard:portalhome", () => setView(null));
+    document.getElementById("backHomeButton").addEventListener("click", () => {
+        setView(null);
+        window.scrollTo(0, 0);
+        document.getElementById("heroTitle").focus({ preventScroll: true });
+    });
     function updateRoleFlow() {
         const tenantStep = document.getElementById("tenantRoleStep");
         const councilStep = document.getElementById("councilRoleStep");
@@ -1906,7 +1905,7 @@
         document.getElementById("roleTransition").hidden = !staffViewActive;
         document.getElementById("resetButton").hidden = !staffViewActive;
         document.getElementById("riskPreview").hidden = !isTenantView;
-        document.getElementById("highRiskLabel").hidden = !isTenantView;
+        document.getElementById("riskBandLabel").hidden = !isTenantView;
         document.getElementById("riskScoreHint").hidden = !isTenantView;
         document.getElementById("riskStatutoryTimeline").hidden = !isTenantView;
         if (isStaffView) {
@@ -1932,7 +1931,9 @@
     function updateRiskPreview() {
         const score = calculateRisk(document.getElementById("category").value, selectedVulnerabilities());
         document.getElementById("riskScore").textContent = score;
-        document.getElementById("highRiskLabel").classList.toggle("visible", score >= 15);
+        const bandLabel = document.getElementById("riskBandLabel");
+        bandLabel.textContent = riskBandText(score);
+        bandLabel.className = `risk-band-label ${riskClass(score)}`;
         document.getElementById("riskStatutoryTimeline").innerHTML = getStatutoryTimelineMarkup();
         updateQuickFixGuide();
     }
@@ -1964,6 +1965,574 @@
         "pt-PT": "Portuguese", "hi-IN": "Hindi", "ar-SA": "Arabic", "tr-TR": "Turkish", "pl-PL": "Polish",
         tr: "Turkish", en: "English", pl: "Polish", ar: "Arabic"
     };
+    // Tenant portal strings per voice/guide language. en-GB and tr-TR fall back to `translations`.
+    const tenantLocales = {
+        "en-GB": {
+            svgPressureGauge: "Pressure gauge", svgVisualOnly: "Visual reference only", svgGreen: "Green: 1.0-1.5 bar*",
+            svgCheckManual: "*Check your boiler manual", photoPreviewAlt: "Selected photo preview"
+        },
+        "tr-TR": {
+            svgPressureGauge: "Basınç göstergesi", svgVisualOnly: "Yalnızca görsel referans", svgGreen: "Yeşil: 1,0-1,5 bar*",
+            svgCheckManual: "*Kombi kılavuzuna bakın", photoPreviewAlt: "Seçilen fotoğraf önizlemesi"
+        },
+        "pl-PL": {
+            reportHeading: "Zgłoś problem mieszkaniowy",
+            reportIntro: "Wyślij zgłoszenie naprawy i śledź jego status.",
+            guideLanguageLabel: "Twój język (instrukcja i zgłoszenie głosowe)",
+            guideLanguageHint: "Najpierw wybierz język. Używają go formularz, instrukcja, lektor i zgłoszenia głosowe.",
+            propertyAddressLabel: "Adres nieruchomości (wymagany)",
+            propertyAddressPlaceholder: "Wpisz pełny adres",
+            postcodeLabel: "Kod pocztowy (wymagany)",
+            postcodePlaceholder: "np. CO1 1AA",
+            residentNameLabel: "Imię i nazwisko (opcjonalnie)",
+            residentNamePlaceholder: "Opcjonalnie",
+            contactDetailsHint: "Imię jest opcjonalne. Używaj fikcyjnych danych; informacje zostają w tej przeglądarce.",
+            categoryLabel: "Kategoria",
+            areaLabel: "Dzielnica / okolica",
+            guideAvailabilityNote: "Dla ogrzewania, bojlera i ciepłej wody dostępna jest opcjonalna instrukcja wizualna i głosowa. Inne problemy można zgłosić od razu.",
+            openGuide: "Otwórz instrukcję wizualną i głosową",
+            vulnerabilityLabel: "Szczególne potrzeby domowników",
+            voiceButton: "🎙️ Nagraj zgłoszenie głosowe",
+            voiceStopButton: "⏹ Zatrzymaj nagrywanie",
+            simulateVoiceButton: "▶ Wstaw przykładowe zgłoszenie głosowe",
+            voiceConsent: "Zgadzam się na rozpoznawanie mowy w przeglądarce; dźwięk może być przetwarzany przez przeglądarkę lub jej dostawcę.",
+            translationApiConsent: "Opcjonalnie: po zaznaczeniu cały zapis mowy może zostać wysłany do MyMemory, zewnętrznej usługi tłumaczeniowej. Nie podawaj danych osobowych; bez zaznaczenia powstaje tylko lokalne streszczenie.",
+            originalTranscript: "Oryginalny zapis (język lokatora)",
+            voiceTranslationHint: "Sprawdź angielskie streszczenie przed wysłaniem. Oryginał zostaje zachowany; MyMemory jest opcjonalne.",
+            voiceTranslatedDescription: "Streszczenie po angielsku (dla urzędu i ekip)",
+            descriptionLabel: "Opis problemu",
+            descriptionPlaceholder: "Napisz, co się stało, gdzie i od kiedy...",
+            photoLabel: "Zdjęcie (opcjonalnie)",
+            photoHint: "Zdjęcia są kompresowane w przeglądarce i zostają na tym urządzeniu. Unikaj twarzy i dokumentów.",
+            photoPreviewAlt: "Podgląd wybranego zdjęcia",
+            riskScore: "Orientacyjna ocena ryzyka",
+            riskScoreHint: "Szacunek demonstracyjny, nie jest oficjalną oceną. 15+ to wysokie ryzyko, 8–14 podwyższone, 0–7 rutynowe.",
+            submitReport: "Wyślij zgłoszenie naprawy",
+            reportConfirmationTitle: "Status mojej naprawy",
+            reportConfirmationReference: "Numer zgłoszenia",
+            reportConfirmationCategory: "Kategoria",
+            activeRepairStepsLabel: "Status naprawy",
+            repairStepReceived: "Zgłoszenie przyjęte",
+            repairStepAssigned: "Przydzielono ekipę",
+            repairStepUnderway: "Naprawa w toku",
+            guideDialogTitle: "Opcjonalna kontrola kotła",
+            guideConsentHeading: "Zanim zobaczysz opcjonalną kontrolę",
+            guideConsentMessage: "Ta prototypowa instrukcja nie została zatwierdzona przez CBH. Jest dobrowolna i obejmuje tylko oględziny, nie naprawy. Możesz ją pominąć i zgłosić problem. Nie wysyła ani nie anuluje zgłoszenia czy wizyty i nie oznacza rezygnacji z Twoich praw. Przerwij, jeśli coś wydaje się niebezpieczne.",
+            guideConsentCheckbox: "Chcę zobaczyć tę opcjonalną instrukcję.",
+            continueGuide: "Przejdź do instrukcji",
+            problemSolved: "Myślę, że instrukcja pomogła (demo)",
+            stillNeedHelpButton: "Nadal potrzebuję pomocy — wróć do zgłoszenia",
+            calloutDemoNote: "Tylko prototyp; przed użyciem wymagana jest zgoda CBH. Twoja opinia nie zmienia żadnej wizyty.",
+            close: "Zamknij",
+            guideHeatingAlt: "Ilustracja manometru kotła, tylko do identyfikacji.",
+            svgPressureGauge: "Manometr", svgVisualOnly: "Tylko podgląd", svgGreen: "Zielony: 1,0-1,5 bar*",
+            svgCheckManual: "*Sprawdź instrukcję kotła",
+            voiceSimulated: "Wstawiono przykładowe zgłoszenie głosowe w wybranym języku i jego angielskie tłumaczenie.",
+            voiceCaptured: "Zapisano nagranie. Sprawdź angielskie streszczenie przed wysłaniem.",
+            voiceTranslationLocalOnly: "Pokazano lokalne streszczenie po angielsku; nic nie wysłano do MyMemory.",
+            voiceTranslating: "Tłumaczenie na angielski…",
+            voiceTranslationApiSuccess: "Tłumaczenie jest gotowe. Sprawdź je przed wysłaniem.",
+            voiceTranslationFallback: "Brak połączenia z MyMemory; pokazano lokalne streszczenie. Sprawdź oryginał.",
+            voiceConsentRequired: "Przed użyciem mikrofonu zaznacz zgodę na przetwarzanie mowy.",
+            voiceUnsupported: "Ta przeglądarka nie obsługuje rozpoznawania mowy. Użyj przykładowego zgłoszenia.",
+            voiceListening: "Słucham… możesz mówić dalej po przerwach.",
+            voiceDenied: "Brak dostępu do mikrofonu. Zezwól na dostęp lub użyj przykładowego zgłoszenia.",
+            voiceError: "Nie udało się uruchomić nagrywania. Sprawdź mikrofon lub użyj przykładowego zgłoszenia.",
+            speechUnavailable: "Odtwarzanie mowy jest niedostępne w tej przeglądarce.",
+            speechPlaybackError: "Nie udało się odtworzyć instrukcji. Sprawdź ustawienia dźwięku i spróbuj ponownie.",
+            guideConsentRequired: "Najpierw wybierz wyświetlenie opcjonalnej instrukcji.",
+            selfHelpThanks: "Dziękujemy. Opinia zapisana tylko w demo; formularz bez zmian i żadna wizyta nie została anulowana.",
+            stillNeedHelp: "Formularz bez zmian. Uzupełnij i wyślij, jeśli nadal potrzebujesz pomocy CBH.",
+            addSuccess: "Zgłoszenie demonstracyjne dodano i zapisano w tej przeglądarce.",
+            addressRequiredError: "Wpisz adres nieruchomości.",
+            postcodeRequiredError: "Wpisz prawidłowy brytyjski kod pocztowy.",
+            imageTypeError: "Wybierz plik graficzny.",
+            imageSizeError: "Zdjęcie może mieć maksymalnie 10 MB.",
+            imageError: "Nie udało się przetworzyć zdjęcia. Wybierz inne."
+        },
+        "uk-UA": {
+            reportHeading: "Повідомити про проблему з житлом",
+            reportIntro: "Надішліть заявку на ремонт і стежте за її статусом.",
+            guideLanguageLabel: "Ваша мова (інструкція та голосова заявка)",
+            guideLanguageHint: "Спочатку виберіть мову. Її використовують форма, інструкція, озвучення та голосові заявки.",
+            propertyAddressLabel: "Адреса житла (обов'язково)",
+            propertyAddressPlaceholder: "Введіть повну адресу",
+            postcodeLabel: "Поштовий індекс (обов'язково)",
+            postcodePlaceholder: "напр. CO1 1AA",
+            residentNameLabel: "Ім'я мешканця (необов'язково)",
+            residentNamePlaceholder: "Необов'язково",
+            contactDetailsHint: "Ім'я необов'язкове. Використовуйте вигадані дані; інформація залишається в цьому браузері.",
+            categoryLabel: "Категорія",
+            areaLabel: "Район",
+            guideAvailabilityNote: "Для опалення, котла та гарячої води є необов'язкова візуальна та аудіоінструкція. Про інші проблеми можна повідомити одразу.",
+            openGuide: "Відкрити візуальну та аудіоінструкцію",
+            vulnerabilityLabel: "Ознаки вразливості в родині",
+            voiceButton: "🎙️ Записати голосову заявку",
+            voiceStopButton: "⏹ Зупинити запис",
+            simulateVoiceButton: "▶ Заповнити зразок голосової заявки",
+            voiceConsent: "Я погоджуюся на розпізнавання мовлення в браузері; аудіо може оброблятися браузером або постачальником.",
+            translationApiConsent: "Необов'язково: якщо позначено, увесь текст мовлення може бути надісланий до MyMemory, зовнішньої служби перекладу. Не називайте особисті дані; без позначки створюється лише локальне резюме.",
+            originalTranscript: "Оригінальний текст (мова мешканця)",
+            voiceTranslationHint: "Перевірте англійське резюме перед надсиланням. Оригінал зберігається; MyMemory необов'язковий.",
+            voiceTranslatedDescription: "Резюме англійською (для ради та бригад)",
+            descriptionLabel: "Опис проблеми",
+            descriptionPlaceholder: "Напишіть, що сталося, де і коли почалося...",
+            photoLabel: "Фото (необов'язково)",
+            photoHint: "Фото стискаються в браузері та залишаються на цьому пристрої. Уникайте облич і документів.",
+            photoPreviewAlt: "Перегляд вибраного фото",
+            riskScore: "Орієнтовна оцінка ризику",
+            riskScoreHint: "Демонстраційна оцінка, не є офіційною. 15+ — високий ризик, 8–14 — підвищений, 0–7 — плановий.",
+            submitReport: "Надіслати заявку на ремонт",
+            reportConfirmationTitle: "Статус мого ремонту",
+            reportConfirmationReference: "Номер заявки",
+            reportConfirmationCategory: "Категорія",
+            activeRepairStepsLabel: "Статус ремонту",
+            repairStepReceived: "Заявку отримано",
+            repairStepAssigned: "Бригаду призначено",
+            repairStepUnderway: "Ремонт триває",
+            guideDialogTitle: "Додаткова перевірка котла",
+            guideConsentHeading: "Перед переглядом додаткової перевірки",
+            guideConsentMessage: "Цю прототипну інструкцію не затверджено CBH. Вона добровільна та охоплює лише візуальну перевірку, а не ремонт. Ви можете пропустити її та повідомити про проблему. Вона не надсилає й не скасовує заявку чи візит і не означає відмову від ваших прав. Зупиніться, якщо щось здається небезпечним.",
+            guideConsentCheckbox: "Я хочу переглянути цю інструкцію.",
+            continueGuide: "Перейти до інструкції",
+            problemSolved: "Думаю, інструкція допомогла (демо)",
+            stillNeedHelpButton: "Потрібна допомога — продовжити заявку",
+            calloutDemoNote: "Лише прототип; перед використанням потрібне схвалення CBH. Ваш відгук не змінює жодного візиту.",
+            close: "Закрити",
+            guideHeatingAlt: "Ілюстрація манометра котла, лише для впізнавання.",
+            svgPressureGauge: "Манометр", svgVisualOnly: "Лише для прикладу", svgGreen: "Зелена: 1,0-1,5 бар*",
+            svgCheckManual: "*Перевірте інструкцію котла",
+            voiceSimulated: "Заповнено зразок голосової заявки вибраною мовою та її переклад англійською.",
+            voiceCaptured: "Текст записано. Перевірте англійське резюме перед надсиланням.",
+            voiceTranslationLocalOnly: "Показано локальне резюме англійською; до MyMemory нічого не надіслано.",
+            voiceTranslating: "Переклад англійською…",
+            voiceTranslationApiSuccess: "Переклад готовий. Перевірте його перед надсиланням.",
+            voiceTranslationFallback: "MyMemory недоступний; показано локальне резюме. Перевірте оригінал.",
+            voiceConsentRequired: "Перед використанням мікрофона підтвердьте згоду на обробку мовлення.",
+            voiceUnsupported: "Розпізнавання мовлення недоступне в цьому браузері. Скористайтеся зразком.",
+            voiceListening: "Слухаю… можете продовжувати після пауз.",
+            voiceDenied: "Доступ до мікрофона заборонено. Дозвольте доступ або скористайтеся зразком.",
+            voiceError: "Не вдалося почати запис. Перевірте мікрофон або скористайтеся зразком.",
+            speechUnavailable: "Відтворення мовлення недоступне в цьому браузері.",
+            speechPlaybackError: "Не вдалося відтворити інструкцію. Перевірте налаштування звуку та спробуйте ще раз.",
+            guideConsentRequired: "Спочатку відкрийте необов'язкову інструкцію.",
+            selfHelpThanks: "Дякуємо. Відгук збережено лише в демо; форму не змінено і жоден візит не скасовано.",
+            stillNeedHelp: "Форму не змінено. Заповніть і надішліть її, якщо вам потрібна допомога CBH.",
+            addSuccess: "Демонстраційну заявку додано та збережено в цьому браузері.",
+            addressRequiredError: "Введіть адресу житла.",
+            postcodeRequiredError: "Введіть правильний поштовий індекс Великої Британії.",
+            imageTypeError: "Виберіть файл зображення.",
+            imageSizeError: "Розмір фото не може перевищувати 10 МБ.",
+            imageError: "Не вдалося обробити фото. Виберіть інше."
+        },
+        "ru-RU": {
+            reportHeading: "Сообщить о проблеме с жильём",
+            reportIntro: "Отправьте заявку на ремонт и следите за её статусом.",
+            guideLanguageLabel: "Ваш язык (инструкция и голосовая заявка)",
+            guideLanguageHint: "Сначала выберите язык. Его используют форма, инструкция, озвучка и голосовые заявки.",
+            propertyAddressLabel: "Адрес жилья (обязательно)",
+            propertyAddressPlaceholder: "Введите полный адрес",
+            postcodeLabel: "Почтовый индекс (обязательно)",
+            postcodePlaceholder: "напр. CO1 1AA",
+            residentNameLabel: "Имя жильца (необязательно)",
+            residentNamePlaceholder: "Необязательно",
+            contactDetailsHint: "Имя необязательно. Используйте вымышленные данные; информация остаётся в этом браузере.",
+            categoryLabel: "Категория",
+            areaLabel: "Район",
+            guideAvailabilityNote: "Для отопления, котла и горячей воды есть необязательная визуальная и аудиоинструкция. О других проблемах можно сообщить сразу.",
+            openGuide: "Открыть визуальную и аудиоинструкцию",
+            vulnerabilityLabel: "Признаки уязвимости в семье",
+            voiceButton: "🎙️ Записать голосовую заявку",
+            voiceStopButton: "⏹ Остановить запись",
+            simulateVoiceButton: "▶ Заполнить пример голосовой заявки",
+            voiceConsent: "Я согласен на распознавание речи в браузере; аудио может обрабатываться браузером или поставщиком.",
+            translationApiConsent: "Необязательно: если отмечено, весь текст речи может быть отправлен в MyMemory, внешний сервис перевода. Не называйте личные данные; без отметки создаётся только локальное резюме.",
+            originalTranscript: "Оригинальный текст (язык жильца)",
+            voiceTranslationHint: "Проверьте английское резюме перед отправкой. Оригинал сохраняется; MyMemory необязателен.",
+            voiceTranslatedDescription: "Резюме на английском (для совета и бригад)",
+            descriptionLabel: "Описание проблемы",
+            descriptionPlaceholder: "Напишите, что случилось, где и когда началось...",
+            photoLabel: "Фото (необязательно)",
+            photoHint: "Фото сжимаются в браузере и остаются на этом устройстве. Избегайте лиц и документов.",
+            photoPreviewAlt: "Предпросмотр выбранного фото",
+            riskScore: "Ориентировочная оценка риска",
+            riskScoreHint: "Демонстрационная оценка, не является официальной. 15+ — высокий риск, 8–14 — повышенный, 0–7 — плановый.",
+            submitReport: "Отправить заявку на ремонт",
+            reportConfirmationTitle: "Статус моего ремонта",
+            reportConfirmationReference: "Номер заявки",
+            reportConfirmationCategory: "Категория",
+            activeRepairStepsLabel: "Статус ремонта",
+            repairStepReceived: "Заявка получена",
+            repairStepAssigned: "Бригада назначена",
+            repairStepUnderway: "Ремонт выполняется",
+            guideDialogTitle: "Дополнительная проверка котла",
+            guideConsentHeading: "Перед просмотром дополнительной проверки",
+            guideConsentMessage: "Эта прототипная инструкция не одобрена CBH. Она добровольна и охватывает только визуальную проверку, а не ремонт. Вы можете пропустить её и сообщить о проблеме. Она не отправляет и не отменяет заявку или визит и не означает отказ от ваших прав. Остановитесь, если что-то кажется небезопасным.",
+            guideConsentCheckbox: "Я хочу посмотреть эту инструкцию.",
+            continueGuide: "Перейти к инструкции",
+            problemSolved: "Думаю, инструкция помогла (демо)",
+            stillNeedHelpButton: "Нужна помощь — продолжить заявку",
+            calloutDemoNote: "Только прототип; до использования требуется одобрение CBH. Ваш отзыв не меняет ни одного визита.",
+            close: "Закрыть",
+            guideHeatingAlt: "Иллюстрация манометра котла, только для опознавания.",
+            svgPressureGauge: "Манометр", svgVisualOnly: "Только для примера", svgGreen: "Зелёная: 1,0-1,5 бар*",
+            svgCheckManual: "*См. инструкцию котла",
+            voiceSimulated: "Заполнен пример голосовой заявки на выбранном языке и её перевод на английский.",
+            voiceCaptured: "Текст записан. Проверьте английское резюме перед отправкой.",
+            voiceTranslationLocalOnly: "Показано локальное резюме на английском; в MyMemory ничего не отправлено.",
+            voiceTranslating: "Перевод на английский…",
+            voiceTranslationApiSuccess: "Перевод готов. Проверьте его перед отправкой.",
+            voiceTranslationFallback: "MyMemory недоступен; показано локальное резюме. Проверьте оригинал.",
+            voiceConsentRequired: "Перед использованием микрофона подтвердите согласие на обработку речи.",
+            voiceUnsupported: "Распознавание речи недоступно в этом браузере. Используйте пример.",
+            voiceListening: "Слушаю… можно продолжать после пауз.",
+            voiceDenied: "Доступ к микрофону запрещён. Разрешите доступ или используйте пример.",
+            voiceError: "Не удалось начать запись. Проверьте микрофон или используйте пример.",
+            speechUnavailable: "Воспроизведение речи недоступно в этом браузере.",
+            speechPlaybackError: "Не удалось воспроизвести инструкцию. Проверьте настройки звука и повторите.",
+            guideConsentRequired: "Сначала откройте необязательную инструкцию.",
+            selfHelpThanks: "Спасибо. Отзыв сохранён только в демо; форма не изменена и ни один визит не отменён.",
+            stillNeedHelp: "Форма не изменена. Заполните и отправьте её, если вам нужна помощь CBH.",
+            addSuccess: "Демонстрационная заявка добавлена и сохранена в этом браузере.",
+            addressRequiredError: "Введите адрес жилья.",
+            postcodeRequiredError: "Введите действительный почтовый индекс Великобритании.",
+            imageTypeError: "Выберите файл изображения.",
+            imageSizeError: "Размер фото не должен превышать 10 МБ.",
+            imageError: "Не удалось обработать фото. Выберите другое."
+        },
+        "ro-RO": {
+            reportHeading: "Raportează o problemă a locuinței",
+            reportIntro: "Trimite o cerere de reparație și urmărește starea ei.",
+            guideLanguageLabel: "Limba ta (ghid și raport vocal)",
+            guideLanguageHint: "Alege mai întâi limba. Formularul, ghidul, narațiunea și rapoartele vocale o folosesc.",
+            propertyAddressLabel: "Adresa locuinței (obligatoriu)",
+            propertyAddressPlaceholder: "Introdu adresa completă",
+            postcodeLabel: "Cod poștal (obligatoriu)",
+            postcodePlaceholder: "ex. CO1 1AA",
+            residentNameLabel: "Numele locatarului (opțional)",
+            residentNamePlaceholder: "Opțional",
+            contactDetailsHint: "Numele este opțional. Folosește date fictive; informațiile rămân în acest browser.",
+            categoryLabel: "Categorie",
+            areaLabel: "Zonă / cartier",
+            guideAvailabilityNote: "Pentru încălzire, centrală și apă caldă există un ghid vizual și audio opțional. Alte probleme pot fi raportate direct.",
+            openGuide: "Deschide ghidul vizual și audio",
+            vulnerabilityLabel: "Indicatori de vulnerabilitate în gospodărie",
+            voiceButton: "🎙️ Înregistrează raport vocal",
+            voiceStopButton: "⏹ Oprește înregistrarea",
+            simulateVoiceButton: "▶ Completează un raport vocal exemplu",
+            voiceConsent: "Sunt de acord cu recunoașterea vocală din browser; sunetul poate fi procesat de browser sau de furnizor.",
+            translationApiConsent: "Opțional: dacă bifezi, transcrierea completă poate fi trimisă la MyMemory, un serviciu extern de traducere. Evită datele personale; fără bifă se creează doar un rezumat local.",
+            originalTranscript: "Transcriere originală (limba locatarului)",
+            voiceTranslationHint: "Verifică rezumatul în engleză înainte de trimitere. Originalul este păstrat; MyMemory este opțional.",
+            voiceTranslatedDescription: "Rezumat în engleză (pentru consiliu și echipe)",
+            descriptionLabel: "Descrierea problemei",
+            descriptionPlaceholder: "Scrie ce s-a întâmplat, unde și de când...",
+            photoLabel: "Fotografie (opțional)",
+            photoHint: "Imaginile sunt comprimate în browser și rămân pe acest dispozitiv. Evită fețele și documentele.",
+            photoPreviewAlt: "Previzualizarea fotografiei selectate",
+            riskScore: "Scor orientativ de risc",
+            riskScoreHint: "Estimare demonstrativă, nu o evaluare oficială. 15+ risc ridicat, 8–14 crescut, 0–7 de rutină.",
+            submitReport: "Trimite cererea de reparație",
+            reportConfirmationTitle: "Starea reparației mele",
+            reportConfirmationReference: "Referință",
+            reportConfirmationCategory: "Categorie",
+            activeRepairStepsLabel: "Starea reparației",
+            repairStepReceived: "Raport primit",
+            repairStepAssigned: "Echipă alocată",
+            repairStepUnderway: "Reparație în curs",
+            guideDialogTitle: "Verificări opționale ale centralei",
+            guideConsentHeading: "Înainte de verificările opționale",
+            guideConsentMessage: "Acest ghid prototip nu a fost aprobat de CBH. Este voluntar și acoperă doar verificări vizuale, nu reparații. Îl poți sări și raporta problema. Nu trimite și nu anulează un raport sau o programare și nu înseamnă renunțare la drepturile tale. Oprește-te dacă ceva pare nesigur.",
+            guideConsentCheckbox: "Aleg să văd acest ghid opțional.",
+            continueGuide: "Continuă la ghid",
+            problemSolved: "Cred că ghidul a ajutat (demo)",
+            stillNeedHelpButton: "Am nevoie de ajutor — continuă raportul",
+            calloutDemoNote: "Doar prototip; este necesară aprobarea CBH. Feedbackul tău nu schimbă nicio programare.",
+            close: "Închide",
+            guideHeatingAlt: "Ilustrație a manometrului centralei, doar pentru identificare.",
+            svgPressureGauge: "Manometru", svgVisualOnly: "Doar orientativ", svgGreen: "Verde: 1,0-1,5 bar*",
+            svgCheckManual: "*Consultă manualul centralei",
+            voiceSimulated: "A fost completat un raport vocal exemplu în limba aleasă și traducerea în engleză.",
+            voiceCaptured: "Transcriere salvată. Verifică rezumatul în engleză înainte de trimitere.",
+            voiceTranslationLocalOnly: "Se afișează un rezumat local în engleză; nimic nu a fost trimis la MyMemory.",
+            voiceTranslating: "Se traduce în engleză…",
+            voiceTranslationApiSuccess: "Traducerea este gata. Verific-o înainte de trimitere.",
+            voiceTranslationFallback: "MyMemory nu răspunde; se afișează un rezumat local. Verifică originalul.",
+            voiceConsentRequired: "Confirmă consimțământul pentru procesarea vocii înainte de a folosi microfonul.",
+            voiceUnsupported: "Recunoașterea vocală nu este disponibilă în acest browser. Folosește exemplul.",
+            voiceListening: "Ascult… poți continua după pauze.",
+            voiceDenied: "Accesul la microfon a fost refuzat. Permite accesul sau folosește exemplul.",
+            voiceError: "Înregistrarea nu a pornit. Verifică microfonul sau folosește exemplul.",
+            speechUnavailable: "Redarea vocală nu este disponibilă în acest browser.",
+            speechPlaybackError: "Ghidul nu a putut fi redat. Verifică setările audio și încearcă din nou.",
+            guideConsentRequired: "Alege mai întâi să vezi ghidul opțional.",
+            selfHelpThanks: "Mulțumim. Feedbackul este salvat doar în demo; formularul este neschimbat și nicio programare nu a fost anulată.",
+            stillNeedHelp: "Formularul este neschimbat. Completează-l și trimite-l dacă ai nevoie de ajutorul CBH.",
+            addSuccess: "Raportul demonstrativ a fost adăugat și salvat în acest browser.",
+            addressRequiredError: "Introdu adresa locuinței.",
+            postcodeRequiredError: "Introdu un cod poștal britanic valid.",
+            imageTypeError: "Alege un fișier imagine.",
+            imageSizeError: "Imaginea trebuie să aibă cel mult 10 MB.",
+            imageError: "Imaginea nu a putut fi procesată. Alege alta."
+        },
+        "pt-PT": {
+            reportHeading: "Comunicar um problema na habitação",
+            reportIntro: "Envie um pedido de reparação e acompanhe o estado.",
+            guideLanguageLabel: "O seu idioma (guia e relato por voz)",
+            guideLanguageHint: "Escolha primeiro o idioma. O formulário, o guia, a narração e os relatos por voz usam-no.",
+            propertyAddressLabel: "Morada do imóvel (obrigatório)",
+            propertyAddressPlaceholder: "Introduza a morada completa",
+            postcodeLabel: "Código postal (obrigatório)",
+            postcodePlaceholder: "ex. CO1 1AA",
+            residentNameLabel: "Nome do residente (opcional)",
+            residentNamePlaceholder: "Opcional",
+            contactDetailsHint: "O nome é opcional. Use dados fictícios; a informação fica neste navegador.",
+            categoryLabel: "Categoria",
+            areaLabel: "Zona / bairro",
+            guideAvailabilityNote: "Para aquecimento, caldeira e água quente há um guia visual e áudio opcional. Os outros problemas podem ser comunicados diretamente.",
+            openGuide: "Abrir guia visual e áudio",
+            vulnerabilityLabel: "Indicadores de vulnerabilidade no agregado",
+            voiceButton: "🎙️ Gravar relato por voz",
+            voiceStopButton: "⏹ Parar gravação",
+            simulateVoiceButton: "▶ Preencher relato por voz de exemplo",
+            voiceConsent: "Aceito o reconhecimento de voz do navegador; o áudio pode ser processado pelo navegador ou fornecedor.",
+            translationApiConsent: "Opcional: se assinalar, a transcrição completa pode ser enviada para o MyMemory, um serviço de tradução externo. Evite dados pessoais; sem assinalar, é criado apenas um resumo local.",
+            originalTranscript: "Transcrição original (idioma do inquilino)",
+            voiceTranslationHint: "Reveja o resumo em inglês antes de enviar. O original é guardado; o MyMemory é opcional.",
+            voiceTranslatedDescription: "Resumo em inglês (para a autarquia e equipas)",
+            descriptionLabel: "Descrição do problema",
+            descriptionPlaceholder: "Escreva o que aconteceu, onde e desde quando...",
+            photoLabel: "Fotografia (opcional)",
+            photoHint: "As imagens são comprimidas no navegador e ficam neste dispositivo. Evite rostos e documentos.",
+            photoPreviewAlt: "Pré-visualização da fotografia selecionada",
+            riskScore: "Pontuação de risco indicativa",
+            riskScoreHint: "Estimativa de demonstração, não é uma avaliação oficial. 15+ risco alto, 8–14 elevado, 0–7 rotina.",
+            submitReport: "Enviar pedido de reparação",
+            reportConfirmationTitle: "Estado da minha reparação",
+            reportConfirmationReference: "Referência",
+            reportConfirmationCategory: "Categoria",
+            activeRepairStepsLabel: "Estado da reparação",
+            repairStepReceived: "Pedido recebido",
+            repairStepAssigned: "Equipa atribuída",
+            repairStepUnderway: "Reparação em curso",
+            guideDialogTitle: "Verificações opcionais da caldeira",
+            guideConsentHeading: "Antes de ver as verificações opcionais",
+            guideConsentMessage: "Este guia protótipo não foi aprovado pela CBH. É voluntário e abrange apenas verificações visuais, não reparações. Pode ignorá-lo e comunicar o problema. Não envia nem cancela um pedido ou marcação e não implica renúncia aos seus direitos. Pare se algo parecer inseguro.",
+            guideConsentCheckbox: "Quero ver este guia opcional.",
+            continueGuide: "Continuar para o guia",
+            problemSolved: "Acho que o guia ajudou (demo)",
+            stillNeedHelpButton: "Ainda preciso de ajuda — continuar o pedido",
+            calloutDemoNote: "Apenas protótipo; é necessária aprovação da CBH. A sua opinião não altera nenhuma marcação.",
+            close: "Fechar",
+            guideHeatingAlt: "Ilustração do manómetro da caldeira, apenas para identificação.",
+            svgPressureGauge: "Manómetro", svgVisualOnly: "Apenas indicativo", svgGreen: "Verde: 1,0-1,5 bar*",
+            svgCheckManual: "*Consulte o manual da caldeira",
+            voiceSimulated: "Foi preenchido um relato por voz de exemplo no idioma escolhido e a tradução em inglês.",
+            voiceCaptured: "Transcrição registada. Reveja o resumo em inglês antes de enviar.",
+            voiceTranslationLocalOnly: "É mostrado um resumo local em inglês; nada foi enviado para o MyMemory.",
+            voiceTranslating: "A traduzir para inglês…",
+            voiceTranslationApiSuccess: "A tradução está pronta. Reveja-a antes de enviar.",
+            voiceTranslationFallback: "Não foi possível contactar o MyMemory; é mostrado um resumo local. Reveja o original.",
+            voiceConsentRequired: "Confirme o consentimento para processamento de voz antes de usar o microfone.",
+            voiceUnsupported: "O reconhecimento de voz não está disponível neste navegador. Use o exemplo.",
+            voiceListening: "A ouvir… pode continuar após pausas.",
+            voiceDenied: "Acesso ao microfone recusado. Permita o acesso ou use o exemplo.",
+            voiceError: "Não foi possível iniciar a gravação. Verifique o microfone ou use o exemplo.",
+            speechUnavailable: "A reprodução de voz não está disponível neste navegador.",
+            speechPlaybackError: "Não foi possível reproduzir o guia. Verifique o áudio e tente novamente.",
+            guideConsentRequired: "Escolha primeiro ver o guia opcional.",
+            selfHelpThanks: "Obrigado. A opinião fica apenas na demo; o formulário não mudou e nenhuma marcação foi cancelada.",
+            stillNeedHelp: "O formulário não mudou. Preencha e envie se ainda precisar da ajuda da CBH.",
+            addSuccess: "Pedido de demonstração adicionado e guardado neste navegador.",
+            addressRequiredError: "Introduza a morada do imóvel.",
+            postcodeRequiredError: "Introduza um código postal britânico válido.",
+            imageTypeError: "Escolha um ficheiro de imagem.",
+            imageSizeError: "A imagem não pode exceder 10 MB.",
+            imageError: "Não foi possível processar a imagem. Escolha outra."
+        },
+        "hi-IN": {
+            reportHeading: "आवास की समस्या दर्ज करें",
+            reportIntro: "मरम्मत का अनुरोध भेजें और उसकी स्थिति देखें।",
+            guideLanguageLabel: "आपकी भाषा (गाइड और वॉइस रिपोर्ट)",
+            guideLanguageHint: "पहले अपनी भाषा चुनें। फ़ॉर्म, गाइड, आवाज़ और वॉइस रिपोर्ट इसी भाषा में होंगे।",
+            propertyAddressLabel: "घर का पता (ज़रूरी)",
+            propertyAddressPlaceholder: "पूरा पता लिखें",
+            postcodeLabel: "पोस्टकोड (ज़रूरी)",
+            postcodePlaceholder: "जैसे CO1 1AA",
+            residentNameLabel: "निवासी का नाम (वैकल्पिक)",
+            residentNamePlaceholder: "वैकल्पिक",
+            contactDetailsHint: "नाम वैकल्पिक है। काल्पनिक जानकारी दें; जानकारी इसी ब्राउज़र में रहती है।",
+            categoryLabel: "श्रेणी",
+            areaLabel: "इलाक़ा",
+            guideAvailabilityNote: "हीटिंग, बॉयलर और गर्म पानी के लिए वैकल्पिक चित्र और ऑडियो गाइड है। अन्य समस्याएँ सीधे दर्ज करें।",
+            openGuide: "चित्र और ऑडियो गाइड खोलें",
+            vulnerabilityLabel: "घर में संवेदनशील सदस्य",
+            voiceButton: "🎙️ वॉइस रिपोर्ट रिकॉर्ड करें",
+            voiceStopButton: "⏹ रिकॉर्डिंग रोकें",
+            simulateVoiceButton: "▶ नमूना वॉइस रिपोर्ट भरें",
+            voiceConsent: "मैं ब्राउज़र की आवाज़ पहचान के लिए सहमत हूँ; ऑडियो ब्राउज़र या प्रदाता द्वारा संसाधित हो सकता है।",
+            translationApiConsent: "वैकल्पिक: चुनने पर पूरा लिखित पाठ बाहरी अनुवाद सेवा MyMemory को भेजा जा सकता है। निजी जानकारी न बोलें; न चुनने पर केवल स्थानीय सारांश बनता है।",
+            originalTranscript: "मूल पाठ (किरायेदार की भाषा)",
+            voiceTranslationHint: "भेजने से पहले अंग्रेज़ी सारांश जाँचें। मूल पाठ सुरक्षित रहता है; MyMemory वैकल्पिक है।",
+            voiceTranslatedDescription: "अंग्रेज़ी सारांश (काउंसिल और टीम के लिए)",
+            descriptionLabel: "समस्या का विवरण",
+            descriptionPlaceholder: "लिखें क्या हुआ, कहाँ और कब से...",
+            photoLabel: "फ़ोटो (वैकल्पिक)",
+            photoHint: "फ़ोटो ब्राउज़र में छोटी की जाती हैं और इसी डिवाइस पर रहती हैं। चेहरे और दस्तावेज़ न दिखाएँ।",
+            photoPreviewAlt: "चुनी गई फ़ोटो का पूर्वावलोकन",
+            riskScore: "सांकेतिक जोखिम स्कोर",
+            riskScoreHint: "यह डेमो अनुमान है, आधिकारिक आकलन नहीं। 15+ उच्च, 8–14 बढ़ा हुआ, 0–7 सामान्य।",
+            submitReport: "मरम्मत का अनुरोध भेजें",
+            reportConfirmationTitle: "मेरी मरम्मत की स्थिति",
+            reportConfirmationReference: "संदर्भ संख्या",
+            reportConfirmationCategory: "श्रेणी",
+            activeRepairStepsLabel: "मरम्मत की स्थिति",
+            repairStepReceived: "रिपोर्ट मिल गई",
+            repairStepAssigned: "टीम तय हुई",
+            repairStepUnderway: "मरम्मत जारी है",
+            guideDialogTitle: "वैकल्पिक बॉयलर जांच",
+            guideConsentHeading: "वैकल्पिक जांच देखने से पहले",
+            guideConsentMessage: "इस प्रोटोटाइप गाइड को CBH ने मंज़ूरी नहीं दी है। यह स्वैच्छिक है और केवल देखकर जांच के लिए है, मरम्मत के लिए नहीं। आप इसे छोड़कर समस्या दर्ज कर सकते हैं। यह कोई रिपोर्ट या अपॉइंटमेंट न भेजता है, न रद्द करता है, और आपके अधिकार नहीं छोड़ता। कुछ असुरक्षित लगे तो रुकें।",
+            guideConsentCheckbox: "मैं यह वैकल्पिक गाइड देखना चाहता/चाहती हूँ।",
+            continueGuide: "गाइड पर आगे बढ़ें",
+            problemSolved: "लगता है गाइड से मदद मिली (डेमो)",
+            stillNeedHelpButton: "अभी भी मदद चाहिए — रिपोर्ट जारी रखें",
+            calloutDemoNote: "केवल प्रोटोटाइप; उपयोग से पहले CBH की मंज़ूरी ज़रूरी है। आपकी राय से कोई अपॉइंटमेंट नहीं बदलता।",
+            close: "बंद करें",
+            guideHeatingAlt: "बॉयलर प्रेशर गेज का चित्र, केवल पहचान के लिए।",
+            svgPressureGauge: "प्रेशर गेज", svgVisualOnly: "केवल देखने के लिए", svgGreen: "हरा: 1.0-1.5 बार*",
+            svgCheckManual: "*बॉयलर मैनुअल देखें",
+            voiceSimulated: "चुनी गई भाषा में नमूना वॉइस रिपोर्ट और उसका अंग्रेज़ी अनुवाद भर दिया गया है।",
+            voiceCaptured: "पाठ दर्ज हो गया। भेजने से पहले अंग्रेज़ी सारांश जाँचें।",
+            voiceTranslationLocalOnly: "स्थानीय अंग्रेज़ी सारांश दिखाया गया है; MyMemory को कुछ नहीं भेजा गया।",
+            voiceTranslating: "अंग्रेज़ी में अनुवाद हो रहा है…",
+            voiceTranslationApiSuccess: "अंग्रेज़ी अनुवाद तैयार है। भेजने से पहले जाँचें।",
+            voiceTranslationFallback: "MyMemory से संपर्क नहीं हुआ; स्थानीय सारांश दिखाया गया है। मूल पाठ जाँचें।",
+            voiceConsentRequired: "माइक्रोफ़ोन से पहले आवाज़ संसाधन की सहमति दें।",
+            voiceUnsupported: "इस ब्राउज़र में आवाज़ पहचान उपलब्ध नहीं है। नमूना बटन का उपयोग करें।",
+            voiceListening: "सुन रहा है… रुकने के बाद भी बोलते रहें।",
+            voiceDenied: "माइक्रोफ़ोन की अनुमति नहीं मिली। अनुमति दें या नमूना बटन का उपयोग करें।",
+            voiceError: "रिकॉर्डिंग शुरू नहीं हुई। माइक्रोफ़ोन जाँचें या नमूना बटन का उपयोग करें।",
+            speechUnavailable: "इस ब्राउज़र में आवाज़ चलाना उपलब्ध नहीं है।",
+            speechPlaybackError: "गाइड नहीं चल सकी। ऑडियो सेटिंग जाँचकर फिर कोशिश करें।",
+            guideConsentRequired: "पहले वैकल्पिक गाइड देखना चुनें।",
+            selfHelpThanks: "धन्यवाद। आपकी राय केवल इस डेमो में दर्ज है; फ़ॉर्म नहीं बदला और कोई अपॉइंटमेंट रद्द नहीं हुआ।",
+            stillNeedHelp: "आपका फ़ॉर्म वैसा ही है। CBH की मदद चाहिए तो भरकर भेजें।",
+            addSuccess: "डेमो रिपोर्ट जोड़ी गई और इस ब्राउज़र में सहेजी गई।",
+            addressRequiredError: "घर का पता लिखें।",
+            postcodeRequiredError: "सही यूके पोस्टकोड लिखें।",
+            imageTypeError: "कोई इमेज फ़ाइल चुनें।",
+            imageSizeError: "इमेज 10 MB या उससे छोटी होनी चाहिए।",
+            imageError: "इमेज संसाधित नहीं हो सकी। दूसरी चुनें।"
+        },
+        "ar-SA": {
+            reportHeading: "الإبلاغ عن مشكلة في السكن",
+            reportIntro: "أرسل طلب إصلاح وتابع حالته.",
+            guideLanguageLabel: "لغتك (الدليل والبلاغ الصوتي)",
+            guideLanguageHint: "اختر لغتك أولاً. يستخدمها النموذج والدليل والقراءة الصوتية والبلاغات الصوتية.",
+            propertyAddressLabel: "عنوان العقار (مطلوب)",
+            propertyAddressPlaceholder: "أدخل العنوان الكامل",
+            postcodeLabel: "الرمز البريدي (مطلوب)",
+            postcodePlaceholder: "مثال CO1 1AA",
+            residentNameLabel: "اسم الساكن (اختياري)",
+            residentNamePlaceholder: "اختياري",
+            contactDetailsHint: "الاسم اختياري. استخدم بيانات وهمية؛ تبقى المعلومات في هذا المتصفح.",
+            categoryLabel: "الفئة",
+            areaLabel: "المنطقة / الحي",
+            guideAvailabilityNote: "يتوفر دليل مرئي وصوتي اختياري للتدفئة والغلاية والماء الساخن. يمكن الإبلاغ عن المشاكل الأخرى مباشرة.",
+            openGuide: "فتح الدليل المرئي والصوتي",
+            vulnerabilityLabel: "مؤشرات الفئات الضعيفة في المنزل",
+            voiceButton: "🎙️ تسجيل بلاغ صوتي",
+            voiceStopButton: "⏹ إيقاف التسجيل",
+            simulateVoiceButton: "▶ تعبئة نموذج بلاغ صوتي",
+            voiceConsent: "أوافق على التعرف على الكلام في المتصفح؛ قد يعالج المتصفح أو مزوده الصوت.",
+            translationApiConsent: "اختياري: عند التحديد قد يُرسل النص الكامل إلى MyMemory، وهي خدمة ترجمة خارجية. تجنب ذكر البيانات الشخصية؛ وبدون التحديد يُنشأ ملخص محلي فقط.",
+            originalTranscript: "النص الأصلي (بلغة المستأجر)",
+            voiceTranslationHint: "راجع الملخص الإنجليزي قبل الإرسال. يُحفظ النص الأصلي؛ استخدام MyMemory اختياري.",
+            voiceTranslatedDescription: "ملخص بالإنجليزية (للمجلس والفرق الميدانية)",
+            descriptionLabel: "وصف المشكلة",
+            descriptionPlaceholder: "اكتب ما حدث وأين ومتى بدأ...",
+            photoLabel: "صورة (اختياري)",
+            photoHint: "تُضغط الصور في المتصفح وتبقى على هذا الجهاز. تجنب الوجوه والمستندات الشخصية.",
+            photoPreviewAlt: "معاينة الصورة المختارة",
+            riskScore: "درجة الخطر الإرشادية",
+            riskScoreHint: "تقدير تجريبي وليس تقييماً رسمياً. 15+ خطر مرتفع، 8–14 متزايد، 0–7 اعتيادي.",
+            submitReport: "إرسال طلب الإصلاح",
+            reportConfirmationTitle: "حالة إصلاحي",
+            reportConfirmationReference: "الرقم المرجعي",
+            reportConfirmationCategory: "الفئة",
+            activeRepairStepsLabel: "حالة الإصلاح",
+            repairStepReceived: "تم استلام البلاغ",
+            repairStepAssigned: "تم تعيين الفريق",
+            repairStepUnderway: "الإصلاح جارٍ",
+            guideDialogTitle: "فحوصات الغلاية الاختيارية",
+            guideConsentHeading: "قبل عرض الفحوصات الاختيارية",
+            guideConsentMessage: "لم تعتمد CBH هذا الدليل التجريبي. وهو اختياري ويشمل الفحص بالنظر فقط وليس الإصلاح. يمكنك تخطيه والإبلاغ عن المشكلة. لا يرسل ولا يلغي أي بلاغ أو موعد ولا يعد تنازلاً عن حقوقك. توقف إذا بدا أي شيء غير آمن.",
+            guideConsentCheckbox: "أختار عرض هذا الدليل الاختياري.",
+            continueGuide: "المتابعة إلى الدليل",
+            problemSolved: "أعتقد أن الدليل ساعدني (تجريبي)",
+            stillNeedHelpButton: "ما زلت بحاجة إلى المساعدة — متابعة البلاغ",
+            calloutDemoNote: "نموذج أولي فقط؛ يلزم اعتماد CBH قبل الاستخدام. ملاحظتك لا تغير أي موعد.",
+            close: "إغلاق",
+            guideHeatingAlt: "رسم لمقياس ضغط الغلاية، للتعرف عليه فقط.",
+            svgPressureGauge: "مقياس الضغط", svgVisualOnly: "للتوضيح فقط", svgGreen: "الأخضر: 1.0-1.5 بار",
+            svgCheckManual: "راجع دليل الغلاية",
+            voiceSimulated: "تمت تعبئة نموذج بلاغ صوتي باللغة المختارة مع ترجمته إلى الإنجليزية.",
+            voiceCaptured: "تم التقاط النص. راجع الملخص الإنجليزي قبل الإرسال.",
+            voiceTranslationLocalOnly: "يظهر ملخص إنجليزي محلي؛ لم يُرسل أي نص إلى MyMemory.",
+            voiceTranslating: "جارٍ الترجمة إلى الإنجليزية…",
+            voiceTranslationApiSuccess: "الترجمة جاهزة. راجعها قبل الإرسال.",
+            voiceTranslationFallback: "تعذر الوصول إلى MyMemory؛ يظهر ملخص محلي. راجع النص الأصلي.",
+            voiceConsentRequired: "يرجى تأكيد الموافقة على معالجة الكلام قبل استخدام الميكروفون.",
+            voiceUnsupported: "التعرف على الكلام غير متاح في هذا المتصفح. استخدم زر النموذج.",
+            voiceListening: "جارٍ الاستماع… تابع الحديث بعد التوقف.",
+            voiceDenied: "رُفض الوصول إلى الميكروفون. اسمح بالوصول أو استخدم زر النموذج.",
+            voiceError: "تعذر بدء التسجيل. تحقق من الميكروفون أو استخدم زر النموذج.",
+            speechUnavailable: "تشغيل الصوت غير متاح في هذا المتصفح.",
+            speechPlaybackError: "تعذر تشغيل الدليل. تحقق من إعدادات الصوت وحاول مجدداً.",
+            guideConsentRequired: "اختر أولاً عرض الدليل الاختياري.",
+            selfHelpThanks: "شكراً. سُجلت ملاحظتك في العرض التجريبي فقط؛ لم يتغير النموذج ولم يُلغ أي موعد.",
+            stillNeedHelp: "لم يتغير النموذج. أكمله وأرسله إذا كنت لا تزال بحاجة إلى مساعدة CBH.",
+            addSuccess: "تمت إضافة البلاغ التجريبي وحفظه في هذا المتصفح.",
+            addressRequiredError: "أدخل عنوان العقار.",
+            postcodeRequiredError: "أدخل رمزاً بريدياً بريطانياً صحيحاً.",
+            imageTypeError: "اختر ملف صورة.",
+            imageSizeError: "يجب ألا يتجاوز حجم الصورة 10 ميغابايت.",
+            imageError: "تعذرت معالجة الصورة. اختر صورة أخرى."
+        }
+    };
+    function tenantT(key) {
+        const select = document.getElementById("voiceLanguage");
+        const locale = select ? select.value : "en-GB";
+        const base = locale === "tr-TR" ? translations.tr : translations.en;
+        return (tenantLocales[locale] && tenantLocales[locale][key]) || base[key] || translations.en[key] || key;
+    }
+    function applyTenantLanguage() {
+        const locale = document.getElementById("voiceLanguage").value;
+        const roots = [document.getElementById("tenantView"), document.getElementById("guideDialog")];
+        roots.forEach(root => {
+            root.lang = locale;
+            root.dir = reportTranslations[locale].dir;
+            root.querySelectorAll("[data-i18n]").forEach(element => {
+                element.textContent = tenantT(element.dataset.i18n);
+            });
+            root.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+                element.placeholder = tenantT(element.dataset.i18nPlaceholder);
+            });
+            root.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
+                element.setAttribute("aria-label", tenantT(element.dataset.i18nAriaLabel));
+            });
+        });
+        document.getElementById("photoPreview").alt = tenantT("photoPreviewAlt");
+        if (voiceRecognition) document.getElementById("voiceButton").textContent = tenantT("voiceStopButton");
+        const status = document.getElementById("voiceStatus");
+        if (status.textContent && status.dataset.statusKey) status.textContent = tenantT(status.dataset.statusKey);
+    }
+    function setVoiceStatus(key) {
+        const status = document.getElementById("voiceStatus");
+        status.dataset.statusKey = key;
+        status.textContent = tenantT(key);
+    }
     const exampleVoiceReports = {
         "en-GB": {
             original: "There is damp and black mould on the bedroom wall. Water is also leaking from the pipe below the window.",
@@ -2017,10 +2586,10 @@
                 <text x="119" y="52" font-size="12" fill="#005A30">1.5</text><text x="157" y="96" font-size="12" fill="#505A5F">2.5</text>
                 <text x="88" y="111" font-size="13" font-weight="700" fill="#0B1F3A">bar</text>
                 <rect x="220" y="43" width="250" height="92" rx="10" fill="#FFFFFF" stroke="#B1B4B6"/>
-                <text x="242" y="70" font-size="16" font-weight="700" fill="#0B1F3A">Pressure gauge</text>
-                <text x="242" y="91" font-size="13" fill="#505A5F">Visual reference only</text>
-                <text x="242" y="112" font-size="13" fill="#005A30">Green: 1.0-1.5 bar*</text>
-                <text x="242" y="127" font-size="10" fill="#505A5F">*Check your boiler manual</text>
+                <text x="242" y="70" font-size="16" font-weight="700" fill="#0B1F3A">{svgPressureGauge}</text>
+                <text x="242" y="91" font-size="13" fill="#505A5F">{svgVisualOnly}</text>
+                <text x="242" y="112" font-size="13" fill="#005A30">{svgGreen}</text>
+                <text x="242" y="127" font-size="10" fill="#505A5F">{svgCheckManual}</text>
             </svg>`,
             steps: {
                 "en-GB": ["Look at the pressure gauge only. 1.0 to 1.5 bar is an illustrative reference; your boiler manual takes priority.", "Do not operate the filling valve or open the boiler. If there is an error or the reading is outside your manual's range, report it."],
@@ -2227,15 +2796,18 @@
         const voiceLanguage = document.getElementById("voiceLanguage").value;
         const steps = guide.steps[voiceLanguage];
         if (!steps) {
-            showNotice(t("speechPlaybackError"));
+            showNotice(tenantT("speechPlaybackError"));
             launcher.hidden = true;
             if (dialog.open) dialog.close();
             return;
         }
         stopGuideSpeech();
         launcher.hidden = false;
-        document.getElementById("guideVisual").innerHTML =
-            guide.svg.replace("<svg ", `<svg aria-label="${escapeHtml(t(guide.altKey))}" `);
+        const visual = document.getElementById("guideVisual");
+        visual.dir = "ltr";
+        visual.innerHTML = guide.svg
+            .replace("<svg ", `<svg aria-label="${escapeHtml(tenantT(guide.altKey))}" `)
+            .replace(/\{(svg[A-Za-z]+)\}/g, (match, key) => escapeHtml(tenantT(key)));
         const guideSteps = document.getElementById("guideSteps");
         guideSteps.lang = voiceLanguage;
         guideSteps.innerHTML = steps.map(step => `<li>${escapeHtml(step)}</li>`).join("");
@@ -2243,7 +2815,7 @@
     async function listenToQuickGuide() {
         const speech = window.speechSynthesis;
         if (!speech || typeof window.SpeechSynthesisUtterance !== "function") {
-            showNotice(t("speechUnavailable"));
+            showNotice(tenantT("speechUnavailable"));
             return;
         }
         if (guideSpeechActive || speech.speaking || speech.pending) {
@@ -2254,7 +2826,7 @@
         const voiceLanguage = document.getElementById("voiceLanguage").value;
         const guide = quickFixGuides[category];
         if (!guide || !guide.steps[voiceLanguage]) {
-            showNotice(t("speechPlaybackError"));
+            showNotice(tenantT("speechPlaybackError"));
             return;
         }
         const requestId = ++guideSpeechRequest;
@@ -2283,14 +2855,14 @@
                     if (event.error !== "canceled" && event.error !== "interrupted") {
                         guideSpeechActive = false;
                         button.textContent = getReportTranslation().boilerGuide.listenBtn;
-                        showNotice(t("speechPlaybackError"));
+                        showNotice(tenantT("speechPlaybackError"));
                     }
                 };
                 if (index === steps.length - 1) {
                     utterance.onend = () => {
                         if (requestId !== guideSpeechRequest) return;
                         guideSpeechActive = false;
-                        button.textContent = t("listenGuide");
+                        button.textContent = getReportTranslation().boilerGuide.listenBtn;
                     };
                 }
                 speech.speak(utterance);
@@ -2298,15 +2870,15 @@
         } catch (error) {
             if (requestId !== guideSpeechRequest) return;
             guideSpeechActive = false;
-            button.textContent = t("listenGuide");
-            showNotice(t("speechPlaybackError"));
+            button.textContent = getReportTranslation().boilerGuide.listenBtn;
+            showNotice(tenantT("speechPlaybackError"));
         }
     }
     function recordSelfHelpResolution() {
         if (!quickFixGuides[document.getElementById("category").value] ||
             !document.getElementById("guideConsent").checked ||
             document.getElementById("quickFixGuide").hidden) {
-            showNotice(t("guideConsentRequired"));
+            showNotice(tenantT("guideConsentRequired"));
             return;
         }
         preventedCallouts += 1;
@@ -2317,11 +2889,11 @@
         }
         closeQuickGuide();
         renderReports(false);
-        showNotice(t("selfHelpThanks"), "success");
+        showNotice(tenantT("selfHelpThanks"), "success");
     }
     function continueReportingAfterGuide() {
         closeQuickGuide();
-        showNotice(t("stillNeedHelp"));
+        showNotice(tenantT("stillNeedHelp"));
     }
     function getVoiceLanguageName(voiceLanguage) {
         return voiceLanguageNames[voiceLanguage] || voiceLanguage || "Unknown";
@@ -2331,13 +2903,15 @@
         const hasTranscript = Boolean(originalField.value.trim());
         const description = document.getElementById("description");
         document.getElementById("descriptionLabel").textContent = hasTranscript
-            ? t("voiceTranslatedDescription")
-            : t("descriptionLabel");
+            ? tenantT("voiceTranslatedDescription")
+            : tenantT("descriptionLabel");
         document.getElementById("originalTranscriptLabel").textContent = hasTranscript
-            ? `${t("originalTranscript")} — ${getVoiceLanguageName(originalField.dataset.language)} (${originalField.dataset.language})`
-            : t("originalTranscript");
+            ? `${tenantT("originalTranscript")} (${originalField.dataset.language})`
+            : tenantT("originalTranscript");
         originalField.lang = originalField.dataset.language || "";
-        description.lang = hasTranscript ? "en-GB" : document.documentElement.lang;
+        originalField.dir = "auto";
+        description.lang = hasTranscript ? "en-GB" : document.getElementById("voiceLanguage").value;
+        description.dir = "auto";
     }
     function translateVoiceTranscript(transcript, voiceLanguage) {
         if (voiceLanguage === "en-GB") return transcript;
@@ -2475,26 +3049,26 @@
         description.value = localSummary;
         syncVoiceLabels();
         if (voiceLanguage === "en-GB") {
-            document.getElementById("voiceStatus").textContent = t("voiceCaptured");
+            setVoiceStatus("voiceCaptured");
             return;
         }
         if (!document.getElementById("translationApiConsent").checked) {
-            document.getElementById("voiceStatus").textContent = t("voiceTranslationLocalOnly");
+            setVoiceStatus("voiceTranslationLocalOnly");
             return;
         }
-        document.getElementById("voiceStatus").textContent = t("voiceTranslating");
+        setVoiceStatus("voiceTranslating");
         try {
             const translated = await translateWithMyMemory(original, voiceLanguage);
             if (requestId !== voiceTranslationRequest || originalField.value.trim() !== original ||
                 originalField.dataset.language !== voiceLanguage ||
                 !document.getElementById("translationApiConsent").checked) return;
             description.value = translated;
-            document.getElementById("voiceStatus").textContent = t("voiceTranslationApiSuccess");
+            setVoiceStatus("voiceTranslationApiSuccess");
         } catch (error) {
             if (requestId !== voiceTranslationRequest || originalField.value.trim() !== original ||
                 originalField.dataset.language !== voiceLanguage) return;
             description.value = localSummary;
-            document.getElementById("voiceStatus").textContent = t("voiceTranslationFallback");
+            setVoiceStatus("voiceTranslationFallback");
         }
         syncVoiceLabels();
     }
@@ -2506,10 +3080,11 @@
         document.getElementById("voiceLanguage").value = voiceLanguage;
         originalField.value = original;
         originalField.dataset.language = voiceLanguage;
+        originalField.dataset.sample = String(statusKey === "voiceSimulated");
         document.getElementById("voiceTranscriptPanel").classList.add("visible");
         document.getElementById("description").value =
             englishTranslation || translateVoiceTranscript(original, voiceLanguage);
-        document.getElementById("voiceStatus").textContent = t(statusKey);
+        setVoiceStatus(statusKey);
         syncVoiceLabels();
     }
     function startVoiceReport() {
@@ -2520,13 +3095,13 @@
             return;
         }
         if (!document.getElementById("voiceConsent").checked) {
-            document.getElementById("voiceStatus").textContent = t("voiceConsentRequired");
+            setVoiceStatus("voiceConsentRequired");
             document.getElementById("voiceConsent").focus();
             return;
         }
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-            document.getElementById("voiceStatus").textContent = t("voiceUnsupported");
+            setVoiceStatus("voiceUnsupported");
             return;
         }
         const voiceLanguage = document.getElementById("voiceLanguage").value;
@@ -2539,8 +3114,8 @@
         recognition.continuous = true;
         recognition.interimResults = true;
         recognition.onstart = () => {
-            document.getElementById("voiceButton").textContent = t("voiceStopButton");
-            document.getElementById("voiceStatus").textContent = t("voiceListening");
+            document.getElementById("voiceButton").textContent = tenantT("voiceStopButton");
+            setVoiceStatus("voiceListening");
         };
         recognition.onresult = event => {
             let interimTranscript = "";
@@ -2560,9 +3135,10 @@
             const originalField = document.getElementById("originalTranscript");
             originalField.value = liveTranscript;
             originalField.dataset.language = voiceLanguage;
+            originalField.dataset.sample = "false";
             document.getElementById("voiceTranscriptPanel").classList.add("visible");
             document.getElementById("description").value = translateVoiceTranscript(liveTranscript, voiceLanguage);
-            document.getElementById("voiceStatus").textContent = t("voiceListening");
+            setVoiceStatus("voiceListening");
             syncVoiceLabels();
         };
         recognition.onerror = event => {
@@ -2570,11 +3146,10 @@
             recognitionFailed = fatalErrors.includes(event.error);
             if (!recognitionFailed) return;
             recognition.manualStop = true;
-            document.getElementById("voiceButton").textContent = t("voiceButton");
-            document.getElementById("voiceStatus").textContent =
-                event.error === "not-allowed" || event.error === "service-not-allowed"
-                    ? t("voiceDenied")
-                    : t("voiceError");
+            document.getElementById("voiceButton").textContent = tenantT("voiceButton");
+            setVoiceStatus(event.error === "not-allowed" || event.error === "service-not-allowed"
+                ? "voiceDenied"
+                : "voiceError");
         };
         recognition.onend = () => {
             if (voiceRecognition !== recognition) return;
@@ -2586,18 +3161,18 @@
                     } catch (error) {
                         voiceRecognition = null;
                         recognition.manualStop = false;
-                        document.getElementById("voiceButton").textContent = t("voiceButton");
-                        document.getElementById("voiceStatus").textContent = t("voiceError");
+                        document.getElementById("voiceButton").textContent = tenantT("voiceButton");
+                        setVoiceStatus("voiceError");
                     }
                 }, 150);
                 return;
             }
             voiceRecognition = null;
             recognition.manualStop = false;
-            document.getElementById("voiceButton").textContent = t("voiceButton");
+            document.getElementById("voiceButton").textContent = tenantT("voiceButton");
             const transcript = document.getElementById("originalTranscript").value.trim();
             if (!recognitionFailed && transcript) {
-                document.getElementById("voiceStatus").textContent = t("voiceCaptured");
+                setVoiceStatus("voiceCaptured");
                 translateRecognizedTranscript(transcript, voiceLanguage);
             }
         };
@@ -2605,8 +3180,8 @@
             recognition.start();
         } catch (error) {
             voiceRecognition = null;
-            document.getElementById("voiceButton").textContent = t("voiceButton");
-            document.getElementById("voiceStatus").textContent = t("voiceError");
+            document.getElementById("voiceButton").textContent = tenantT("voiceButton");
+            setVoiceStatus("voiceError");
         }
     }
     function simulateVoiceReport() {
@@ -2623,11 +3198,15 @@
         }
         document.getElementById("originalTranscript").value = "";
         delete document.getElementById("originalTranscript").dataset.language;
+        delete document.getElementById("originalTranscript").dataset.sample;
         document.getElementById("voiceTranscriptPanel").classList.remove("visible");
         document.getElementById("voiceStatus").textContent = "";
         syncVoiceLabels();
     }
-    function riskClass(score) { return score >= 15 ? "high" : (score >= 10 ? "medium" : "low"); }
+    function riskClass(score) { return score >= 15 ? "high" : (score >= 8 ? "medium" : "low"); }
+    function riskBandText(score) {
+        return t({ high: "highRiskLabel", medium: "elevatedRiskLabel", low: "routineRiskLabel" }[riskClass(score)]);
+    }
     function getCountdown(deadline, expiredText = t("deadlinePassed"), leftText = t("timerLeft")) {
         const remaining = deadline - Date.now();
         if (remaining <= 0) return { expired: true, text: expiredText };
@@ -2834,7 +3413,7 @@
             ? `<span class="meta-chip timer high">${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)} · 7d ${escapeHtml(t("timerLabel").toLowerCase())}</span>`
             : "";
         const scoreBadge = showVoiceOriginal
-            ? `<span class="score-badge ${score >= 15 ? "high" : (score >= 10 ? "medium" : "")}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(t(level))}</span>`
+            ? `<span class="score-badge ${level}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(riskBandText(score))}</span>`
             : "";
         const ticketMeta = showVoiceOriginal
             ? `<div class="ticket-meta">
@@ -2934,7 +3513,7 @@
         const filteredReports = reports.filter(report => {
             const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
             const team = getAssignedTeam(report);
-            const priority = score >= 15 ? "high" : (score >= 10 ? "medium" : "low");
+            const priority = riskClass(score);
             return (categoryFilter === "all" || report.category === categoryFilter) &&
                 (areaFilter === "all" || report.area === areaFilter) &&
                 (priorityFilter === "all" || priority === priorityFilter) &&
@@ -3048,9 +3627,9 @@
         document.getElementById("dashboardChartNote").textContent = uiText("chartNote");
         const scoreFor = report => Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const risks = [
-            { label:uiText("urgentBand"), color:"#D4351C", count:reports.filter(report => scoreFor(report) >= 15).length },
-            { label:uiText("significantBand"), color:"#F47738", count:reports.filter(report => scoreFor(report) >= 10 && scoreFor(report) < 15).length },
-            { label:uiText("routineBand"), color:"#00703C", count:reports.filter(report => scoreFor(report) < 10).length }
+            { label:uiText("urgentBand"), color:"#D4351C", count:reports.filter(report => riskClass(scoreFor(report)) === "high").length },
+            { label:uiText("significantBand"), color:"#F47738", count:reports.filter(report => riskClass(scoreFor(report)) === "medium").length },
+            { label:uiText("routineBand"), color:"#00703C", count:reports.filter(report => riskClass(scoreFor(report)) === "low").length }
         ];
         const categories = [
             { label:uiText("dampCategory"), color:"#0B1F3A", count:reports.filter(report => report.category === "damp").length },
@@ -3107,7 +3686,7 @@
                 <div class="certificate-field"><span>${escapeHtml(t("category"))} / ${escapeHtml(t("area"))}</span><strong>${escapeHtml(category)} · ${escapeHtml(report.area)}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("workCodeLabel"))}</span><strong>[${escapeHtml(categoryNames[report.category] ? categoryNames[report.category].code : "unmapped")}]</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("assignedTeamLabel"))}</span><strong>${escapeHtml(getTeamLabel(assignedTeam))}</strong></div>
-                <div class="certificate-field"><span>${escapeHtml(t("score"))}</span><strong>${score} / 25 · ${escapeHtml(t(riskClass(score)))}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("score"))}</span><strong>${score} / 25 · ${escapeHtml(riskBandText(score))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("status"))}</span><strong>${escapeHtml(t(workflowStatusLabels[workflowStatus]))}</strong></div>
                 ${lastActivity ? `<div class="certificate-field"><span>${escapeHtml(t("lastUpdated"))}</span><strong>${escapeHtml(getActorLabel(lastActivity.actor))} · ${escapeHtml(new Date(lastActivity.at).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>` : ""}
                 <div class="certificate-field"><span>${escapeHtml(t("timerLabel"))}</span><strong>${escapeHtml(remaining.text)}</strong></div>
@@ -3126,6 +3705,7 @@
         document.getElementById("auditBackdrop").classList.remove("open");
     }
     async function compressImage(file) {
+        const t = tenantT;
         if (!file.type.startsWith("image/")) throw new Error(t("imageTypeError"));
         if (file.size > 10 * 1024 * 1024) throw new Error(t("imageSizeError"));
         const objectUrl = URL.createObjectURL(file);
@@ -3264,9 +3844,18 @@
     reports = savedState.reports;
     language = savedState.language;
     preventedCallouts = savedState.preventedCallouts;
+    function followInterfaceLanguage() {
+        const select = document.getElementById("voiceLanguage");
+        const next = language === "tr" ? "tr-TR" : "en-GB";
+        const previous = language === "tr" ? "en-GB" : "tr-TR";
+        if (select.value !== previous) return;
+        select.value = next;
+        select.dispatchEvent(new Event("change"));
+    }
     document.getElementById("languageToggle").addEventListener("click", () => {
         language = language === "en" ? "tr" : "en";
         applyLanguage();
+        followInterfaceLanguage();
     });
     document.getElementById("resetButton").addEventListener("click", resetDemo);
     document.getElementById("voiceButton").addEventListener("click", startVoiceReport);
@@ -3354,7 +3943,7 @@
             preview.classList.remove("visible");
             preview.style.display = "none";
             preview.hidden = true;
-            showNotice(error.message || t("imageError"));
+            showNotice(error.message || tenantT("imageError"));
         }
     });
     document.getElementById("propertyAddress").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
@@ -3366,13 +3955,13 @@
         const propertyAddress = addressField.value.trim();
         const postcode = postcodeField.value.trim().replace(/\s+/g, " ").toUpperCase();
         if (!propertyAddress) {
-            addressField.setCustomValidity(t("addressRequiredError"));
+            addressField.setCustomValidity(tenantT("addressRequiredError"));
             addressField.reportValidity();
             return;
         }
         addressField.setCustomValidity("");
         if (!/^(?:GIR 0AA|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})$/i.test(postcode)) {
-            postcodeField.setCustomValidity(t("postcodeRequiredError"));
+            postcodeField.setCustomValidity(tenantT("postcodeRequiredError"));
             postcodeField.reportValidity();
             return;
         }
@@ -3389,7 +3978,7 @@
             try {
                 photo = await compressImage(file);
             } catch (error) {
-                showNotice(error.message || t("imageError"));
+                showNotice(error.message || tenantT("imageError"));
                 return;
             }
         }
@@ -3417,7 +4006,7 @@
         document.getElementById("photoPreview").hidden = true;
         updateRiskPreview();
         renderSubmissionConfirmation();
-        showNotice(t("addSuccess"), "success");
+        showNotice(tenantT("addSuccess"), "success");
     });
     document.getElementById("dashboardTickets").addEventListener("click", handleQueueClick);
     document.getElementById("fieldTickets").addEventListener("click", handleQueueClick);
@@ -3429,8 +4018,13 @@
     });
     document.getElementById("voiceLanguage").addEventListener("change", () => {
         stopGuideSpeech();
+        if (voiceRecognition) startVoiceReport();
+        const originalField = document.getElementById("originalTranscript");
+        const previousSample = originalField.dataset.sample === "true" && exampleVoiceReports[originalField.dataset.language];
+        const sampleUntouched = previousSample && document.getElementById("description").value === previousSample.english;
         syncReportLanguageTexts();
         updateQuickFixGuide();
+        if (sampleUntouched) simulateVoiceReport();
     });
     document.addEventListener("keydown", event => {
         if (event.key === "Escape" && document.getElementById("auditBackdrop").classList.contains("open")) closeAudit();
@@ -3444,6 +4038,7 @@
         }
     }
     applyLanguage();
+    followInterfaceLanguage();
     syncViewToHash();
     window.setInterval(() => renderReports(false), 60 * 1000);
 </script>
