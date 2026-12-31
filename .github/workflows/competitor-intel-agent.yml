@@ -1,0 +1,133 @@
+name: Weekly Competitor Intelligence
+
+on:
+  schedule:
+    # 08:30 UK time in both GMT and BST; scheduled runs can start late.
+    - cron: '30 8 * * 3'
+      timezone: 'Europe/London'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  create-weekly-competitor-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository read-only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check public sources and create the weekly issue
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const vendors = [
+              {
+                name: "Plentific",
+                url: "https://www.plentific.com/",
+                terms: /repair|maintenance|work order/i,
+                question: "Can the supplier demonstrate nine-language voice reporting, browser limitations, duplicate-location review and the specific hazard workflows in the proposed deployment?"
+              },
+              {
+                name: "Totalmobile",
+                url: "https://www.totalmobile.com/sectors/housing-management-software/",
+                terms: /housing|maintenance|scheduling/i,
+                question: "How are multilingual intake, property history, hazard deadlines and mobile operative updates configured and priced for this buyer?"
+              },
+              {
+                name: "Civica Cx",
+                url: "https://www.civica.com/en-gb/product-pages/social-housing-software/",
+                terms: /housing|repairs|customer/i,
+                question: "Which reporting languages, speech features, repeat-case rules and statutory hazard workflows are included in the proposed Cx configuration?"
+              },
+              {
+                name: "Beam Up Ltd (Beam Casework)",
+                url: "https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/237607550153089",
+                terms: /casework|translation|housing/i,
+                question: "The listed service focuses on housing and employment casework; confirm the buyer's intended Beam Up product and whether it covers repairs and hazard workflows before comparing."
+              }
+            ];
+            const clean = (html) => html.replace(/<[^>]*>/g, " ")
+              .replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&")
+              .replace(/&#39;|&apos;/gi, "'").replace(/&quot;/gi, '"')
+              .replace(/\s+/g, " ").trim();
+            const quote = (text) => text.replace(/[@<>[\]`*_\\]/g, "").slice(0, 400);
+            async function checkVendor(vendor) {
+              try {
+                const response = await fetch(vendor.url, { signal: AbortSignal.timeout(20000) });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const html = await response.text();
+                const paragraphs = [...html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+                  .map((match) => clean(match[1])).filter((text) => vendor.terms.test(text));
+                return { ...vendor, available: true, excerpt: paragraphs[0] || "" };
+              } catch (error) {
+                core.warning(`Source unavailable: ${vendor.name}: ${error.message}`);
+                return { ...vendor, available: false, excerpt: "" };
+              }
+            }
+            const checked = await Promise.all(vendors.map(checkVendor));
+            const parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date());
+            const part = (name) => parts.find((item) => item.type === name).value;
+            const reportDate = `${part("year")}-${part("month")}-${part("day")}`;
+            const vendorSections = checked.flatMap((vendor) => [
+              `### ${vendor.name}`,
+              `- Source / Kaynak: [public product or service page](${vendor.url}) — ${vendor.available ? "reachable / erişilebilir" : "**unavailable / erişilemedi**"}.`,
+              ...(vendor.excerpt ? [`- Extract / Alıntı: > ${quote(vendor.excerpt)}`]
+                : [vendor.available ? "- No matching paragraph extracted; inspect the page manually / Eşleşen paragraf çıkarılamadı; sayfayı elle inceleyin."
+                  : "- No current source evidence retrieved; do not make a comparative claim / Güncel kaynak alınamadı; karşılaştırmalı iddiada bulunmayın."]),
+              `- Verification question: ${vendor.question}`,
+              "- Gap status / Eksiklik durumu: **not established / doğrulanmadı**. An absent mention is not proof that a feature is missing.",
+              ""
+            ]);
+            const body = [
+              `**Week / Hafta:** ${reportDate} (Europe/London) · **Commit:** ${context.sha.slice(0, 7)}`,
+              "",
+              "> Weekly deterministic source check and sales prompts, not AI-generated research. Vendor pages may be incomplete or change; validate every comparison with the supplier and buyer.",
+              "> Haftalık sabit kaynak kontrolü ve satış sorularıdır; yapay zekâ araştırması değildir. Rakip sayfaları eksik veya değişmiş olabilir; karşılaştırmaları doğrulayın.",
+              "",
+              "## Yönetici özeti / Executive summary",
+              "- **TR:** Ürün eksikliği kanıtlanmadıkça rakiplerin özellikleri yokmuş gibi sunmayın. Aşağıdaki kaynakları ve ürün sürümlerini müşteriyle doğrulayın.",
+              "- **EN:** Do not claim a competitor lacks a capability without evidence. Validate the sources and product versions with the buyer.",
+              "- Compare the buyer's required outcomes, integration scope, operational evidence and total cost rather than unsupported feature exclusivity.",
+              "- Özelliklerin yalnızca CivicGuard'a ait olduğunu varsaymak yerine müşterinin hedeflerini, entegrasyon kapsamını, operasyonel kanıtı ve toplam maliyeti karşılaştırın.",
+              "",
+              "## Public vendor evidence and open questions / Kamusal rakip verileri ve açık sorular",
+              ...vendorSections,
+              "## CivicGuard demo positioning / CivicGuard demo konumlandırması",
+              "- **Nine-language tenant journey:** the demo offers nine language selections and sample reports. Live speech recognition depends on browser support and permission; translations and production accessibility require validation.",
+              "- **9 dilli kiracı deneyimi:** demo dil seçimi ve örnek bildirim sunar. Gerçek ses tanıma tarayıcı ve izne bağlıdır; çeviri ve erişilebilirlik doğrulanmalıdır.",
+              "- **Awaab's Law 24-hour timer:** an illustrative demo timer, not proof of statutory compliance. Actual legal obligations depend on hazard classification and current rules.",
+              "- **24 saat sayacı:** örnek demo sayacıdır, mevzuata uyumluluk kanıtı değildir; gerçek yükümlülükler tehlike sınıfına ve güncel kurallara bağlıdır.",
+              "- **Repeat-Fault radar:** local address or neighbourhood matches flag possible cases for review; they do not prove a repeat fault or use a live property history.",
+              "- **Tekrar arıza radarı:** yerel adres veya mahalle eşleşmeleri inceleme içindir; tekrarlayan arızayı doğrulamaz ve canlı mülk geçmişine bağlı değildir.",
+              "- **£21,000/year:** an indicative proposed price, not an approved price or an automatic direct-award entitlement. Check full contract value, tax, procurement route and applicable rules with the authority.",
+              "- **£21.000/yıl:** varsayımsal teklif tutarıdır; onaylı fiyat veya otomatik doğrudan alım hakkı değildir. Toplam sözleşme bedelini ve ihale yolunu kurumla doğrulayın.",
+              "",
+              "## Haftalık satış planı / Weekly sales plan",
+              "1. Ask CBH to prioritise language access, repair triage, repeat-case investigation and evidence requirements; document the current baseline.",
+              "2. Request a like-for-like supplier demonstration against the same scenarios and record supported, unsupported and unverified items separately.",
+              "3. Offer a scoped, measured prototype discussion; make no live integration, SMS delivery, compliance certification or savings guarantee.",
+              "4. Agree procurement and security review with the contracting authority before quoting any award route.",
+              "",
+              "1. CBH ile dil erişimi, onarım sınıflandırması, tekrar kayıt incelemesi ve kanıt ihtiyaçlarını önceliklendirin.",
+              "2. Her tedarikçiden aynı senaryolarla demo isteyin; doğrulanmış, desteklenmeyen ve bilinmeyen noktaları ayrı kaydedin.",
+              "3. Ölçülebilir prototip görüşmesi önerin; canlı entegrasyon, SMS teslimi, uyumluluk sertifikası veya tasarruf garantisi vermeyin.",
+              "4. Herhangi bir ihale yöntemi önermeden önce kurumla güvenlik ve satın alma incelemesi yapın.",
+              "",
+              "## Regulatory reference / Mevzuat kaynağı",
+              "- [GOV.UK: Awaab's Law Phase 2 guidance](https://www.gov.uk/government/publications/awaabs-law-phase-2-guidance-for-social-housing-landlords/awaabs-law-phase-2-guidance-for-social-landlords)",
+              "- [GOV.UK: Direct award guidance](https://www.gov.uk/government/publications/procurement-act-2023-guidance-documents-define-phase/direct-award-html)"
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🔎 Competitor Intelligence / Rakip Analizi (${reportDate})`,
+              body
+            });
+            core.info(`Issue created: ${issue.data.html_url}`);
