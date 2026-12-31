@@ -1,0 +1,212 @@
+name: Daily Site Health Tester
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 07:30 UK time in both GMT and BST; GitHub may start scheduled runs late.
+    - cron: '30 7 * * *'
+      timezone: 'Europe/London'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  site-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository read-only
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        id: node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and Chromium
+        id: install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Test the local site on desktop and iPhone viewport
+        id: site_test
+        env:
+          BASE_URL: http://127.0.0.1:4173/
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/site-health-report.json
+          FORCE_COLOR: '0'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/site-health-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in {1..30}; do
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "Local server stopped unexpectedly."
+              cat "$RUNNER_TEMP/site-health-server.log"
+              exit 1
+            fi
+            if curl -fsS "$BASE_URL" > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "Local server did not become ready."
+            cat "$RUNNER_TEMP/site-health-server.log"
+            exit 1
+          fi
+          npx playwright test tests/site-health.spec.js --reporter=line,json --trace=retain-on-failure --screenshot=only-on-failure
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-health-results
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Create the Turkish quality report
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          CHECKOUT_RESULT: ${{ steps.checkout.outcome }}
+          NODE_RESULT: ${{ steps.node.outcome }}
+          INSTALL_RESULT: ${{ steps.install.outcome }}
+          TEST_RESULT: ${{ steps.site_test.outcome }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require("fs");
+            const reportPath = "test-results/site-health-report.json";
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const clean = (value, limit = 800) => String(value || "")
+              .replace(/\x1b\[[0-9;]*m/g, "")
+              .replace(/`/g, "'")
+              .replace(/@/g, "@\u200b")
+              .replace(/\r/g, "")
+              .slice(0, limit);
+            const passed = [];
+            const failed = [];
+            const setup = [
+              ["Depo indirme", process.env.CHECKOUT_RESULT],
+              ["Node.js kurulumu", process.env.NODE_RESULT],
+              ["Bağımlılıklar ve Chromium kurulumu", process.env.INSTALL_RESULT]
+            ];
+            for (const [name, result] of setup) {
+              if (result !== "success") failed.push({ name, detail: `Adım sonucu: ${result || "çalışmadı"}.` });
+            }
+            let report;
+            if (fs.existsSync(reportPath)) {
+              try {
+                report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+              } catch (error) {
+                failed.push({ name: "Test raporu okunamadı", detail: error.message });
+              }
+            } else {
+              failed.push({ name: "Test sonuçları oluşturulmadı", detail: `Test adımı: ${process.env.TEST_RESULT || "çalışmadı"}. Sunucu, kurulum ve çalışma günlüklerini inceleyin.` });
+            }
+            function visit(suites, ancestors = []) {
+              for (const suite of suites || []) {
+                const path = [...ancestors, suite.title].filter(Boolean);
+                for (const spec of suite.specs || []) {
+                  for (const result of spec.tests || []) {
+                    const name = [...path.filter(item => !item.includes("site-health.spec.js")), spec.title].join(" — ");
+                    const attempts = result.results || [];
+                    const last = attempts[attempts.length - 1];
+                    if (result.status === "expected" && last && last.status === "passed") {
+                      passed.push(name);
+                    } else {
+                      const errors = attempts.flatMap(attempt => attempt.errors || [])
+                        .map(error => error.message || error.value || "")
+                        .filter(Boolean);
+                      failed.push({
+                        name,
+                        detail: errors.join("\n") || `Test sonucu: ${result.status || "bilinmiyor"}; son deneme: ${last ? last.status : "çalışmadı"}.`
+                      });
+                    }
+                  }
+                }
+                visit(suite.suites, path);
+              }
+            }
+            if (report) {
+              visit(report.suites);
+              for (const error of report.errors || []) {
+                failed.push({ name: "Test çalıştırıcısı hatası", detail: error.message || error.value || "Ayrıntı yok." });
+              }
+              if (!passed.length && !failed.length) {
+                failed.push({ name: "Hiçbir kontrol çalışmadı", detail: "Playwright raporunda test sonucu bulunamadı." });
+              }
+            }
+            if (process.env.TEST_RESULT !== "success" && !failed.length) {
+              failed.push({ name: "Test adımı tamamlanmadı", detail: `Adım sonucu: ${process.env.TEST_RESULT || "çalışmadı"}.` });
+            }
+            const parts = new Intl.DateTimeFormat("en-GB", {
+              timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit"
+            }).formatToParts(new Date());
+            const part = (name) => parts.find(item => item.type === name).value;
+            const date = `${part("year")}-${part("month")}-${part("day")}`;
+            const failureLines = [];
+            let failureLength = 0;
+            let omittedFailures = 0;
+            for (const item of failed) {
+              const lines = [
+                `### ❌ ${clean(item.name, 250)}`,
+                "```text",
+                clean(item.detail),
+                "```"
+              ];
+              const length = lines.join("\n").length + 1;
+              if (failureLength + length > 48000) {
+                omittedFailures += 1;
+              } else {
+                failureLines.push(...lines);
+                failureLength += length;
+              }
+            }
+            if (omittedFailures) failureLines.push(`❌ ${omittedFailures} hata daha var; ayrıntılar için çalışma günlüklerini inceleyin.`);
+            if (!failed.length) failureLines.push("✅ Bu kontrollerde hata bulunmadı.");
+            const prompt = failed.length ? [
+              "## VS Code Copilot'a yapıştırılacak hazır düzeltme komutu",
+              "```text",
+              "tests/site-health.spec.js dosyasındaki başarısız kontrolleri ve bu GitHub Actions çalışmasının günlüklerini incele.",
+              "Hata nedenlerini doğrula; gerçek ürün hatalarını mevcut tasarımı ve davranışları koruyarak en küçük değişiklikle düzelt.",
+              "Bir test yanlışsa yalnızca gerekçesiyle düzelt. Masaüstü ve iPhone emülasyonunda testleri yeniden çalıştır.",
+              "Gerçek SMS, doğrulanmış kanıt, hukuki uyumluluk veya çalışan bir özellik hakkında kanıtsız iddia oluşturma.",
+              `Başarısız kontroller: ${failed.map(item => clean(item.name, 120)).join("; ").slice(0, 3000)}`,
+              `Çalışma: ${runUrl}`,
+              "```"
+            ] : [];
+            const body = [
+              `**Tarih:** ${date} (Europe/London) · **Commit:** ${context.sha.slice(0, 7)} · [Çalışma günlükleri ve test dosyaları](${runUrl})`,
+              "",
+              "Yerel sunucudaki demo test edildi. iPhone görünümü Chromium emülasyonudur; gerçek iPhone/Safari testi değildir.",
+              "PDF kontrolleri yazdırma çağrısını ve üretilen PDF biçimini doğrular; işletim sisteminin kaydetme penceresini test etmez.",
+              "Yalnızca aşağıdaki kontroller listelenir; diğer düğmelerin veya hizmetlerin çalıştığı varsayılmamalıdır.",
+              "",
+              "## Çalışan kontroller",
+              ...(passed.length ? passed.map(name => `- ✅ ${clean(name, 250)}`) : ["- Doğrulanan kontrol yok."]),
+              "",
+              "## Hatalar ve eksikler",
+              ...failureLines,
+              "",
+              ...prompt
+            ].join("\n");
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Günlük Site Test ve Kalite Kontrol Raporu — ${date}`,
+              body
+            });
+            core.info(`Rapor oluşturuldu: ${issue.data.html_url}`);
