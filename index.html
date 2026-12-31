@@ -79,7 +79,7 @@
         .kpi-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
         .kpi-bar[hidden] { display: none; }
         .kpi-bar.dashboard-mode { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .kpi-card { min-height: 110px; padding: 17px 19px; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 10px; background: var(--surface); box-shadow: 0 3px 12px rgba(16,35,63,.035); }
+        .kpi-card { min-width: 0; min-height: 110px; padding: 17px 19px; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 10px; background: var(--surface); box-shadow: 0 3px 12px rgba(16,35,63,.035); overflow-wrap: anywhere; }
         .kpi-card.critical { border-top-color: var(--red); }
         .kpi-card.compliance { border-top-color: var(--green); }
         .kpi-card.risk { border-top-color: var(--amber); }
@@ -123,13 +123,6 @@
         .check-label { display: flex; align-items: flex-start; gap: 9px; margin: 0; color: var(--ink); font-size: .9rem; font-weight: 500; }
         .check-label { min-height: 44px; align-items: center; }
         .check-label input { width: 16px; height: 16px; flex: 0 0 16px; margin: 2px 0 0; accent-color: var(--blue); }
-        .risk-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; padding: 13px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
-        .risk-preview strong { color: var(--navy); }
-        .risk-value { display: flex; align-items: center; gap: 9px; font-weight: 800; }
-        .risk-number { color: var(--blue); font-size: 1.2rem; }
-        .risk-band-label { margin-top: 9px; padding: 9px 11px; border-radius: 4px; background: #ECFDF5; color: #005A30; font-size: .9rem; font-weight: 700; }
-        .risk-band-label.high { background: #FCE8E6; color: #7A271A; }
-        .risk-band-label.medium { background: #FFF3E8; color: #7C2D12; }
         .primary-button { width: 100%; margin-top: 16px; padding: 12px 16px; border: 0; border-radius: 4px; background: #00703C; color: #fff; font-weight: 700; }
         .primary-button:hover { background: #16325C; }
         .file-control { padding: 9px; font-size: .82rem; }
@@ -187,10 +180,6 @@
         .active-repair-marker { position: relative; z-index: 1; display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid var(--line); border-radius: 50%; background: #fff; color: var(--muted); font-size: .8rem; }
         .active-repair-step.complete .active-repair-marker { border-color: var(--green); background: var(--green); color: #fff; }
         .active-repair-step.current .active-repair-marker { border-color: var(--green); color: var(--green); box-shadow: 0 0 0 3px #ECFDF5; }
-        #tenantView #riskPreview,
-        #tenantView #riskBandLabel,
-        #tenantView #riskScoreHint,
-        #tenantView #riskStatutoryTimeline { display: none !important; }
         .dispatch-badge { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; background: #ECFDF5; color: #005A30; font-size: .82rem; }
         .integration-preview { margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
         .integration-preview summary { color: var(--navy); cursor: pointer; font-size: .82rem; font-weight: 750; }
@@ -309,15 +298,6 @@
         .brochure-card p { margin: 5px 0 0; }
         .corporate-cta { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 4px; background: var(--green); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
         .corporate-cta:hover { background: var(--navy-soft); color: #fff; }
-        .statutory-timeline { margin-top: 15px; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
-        .statutory-timeline-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-        .statutory-timeline h3 { margin: 0; color: var(--navy); font-size: .9rem; }
-        .policy-badge { display: inline-flex; flex: 0 0 auto; padding: 4px 7px; border-radius: 4px; border: 1px solid var(--amber); background: #FFF3E8; color: #7C2D12; font-size: .8rem; font-weight: 700; }
-        .statutory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
-        .statutory-hazard { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
-        .statutory-hazard strong { display: block; color: var(--navy); font-size: .78rem; }
-        .statutory-hazard span { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
-        .statutory-note { margin: 10px 0 0; color: var(--muted); font-size: .72rem; }
         .tenant-timeline-card { margin-top: 18px; }
         .tenant-timeline-card[hidden] { display: none; }
         .timeline-step-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; }
@@ -372,7 +352,7 @@
         .modal-actions .utility-button { margin: 0; }
         @media (max-width: 920px) {
             .container { grid-template-columns: 1fr; }
-            .kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .kpi-bar, .kpi-bar.dashboard-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 600px) {
             :root { font-size: 17px; }
@@ -394,9 +374,7 @@
             .voice-controls { gap: 8px; }
             .report-confirmation dl { grid-template-columns: 1fr; }
             .dispatch-sla-bar { grid-template-columns: 1fr; }
-            .statutory-timeline-header { flex-direction: column; }
-            .policy-badge { flex: 0 1 auto; max-width: 100%; }
-            .statutory-grid, .timeline-step-list { grid-template-columns: 1fr; }
+            .timeline-step-list { grid-template-columns: 1fr; }
             .workflow-toolbar, .workflow-fields { grid-template-columns: 1fr; }
             .workflow-fields .note-field { grid-column: auto; }
             .dashboard-savings { gap: 8px; }
@@ -466,10 +444,6 @@
             .certificate-field { padding: 2mm; break-inside: avoid; }
             .certificate-field span, .certificate-field strong { font-size: 7.5pt; }
             .certificate-compliance { padding: 3mm; font-size: 8pt; }
-            .statutory-timeline { margin-top: 3mm; padding: 3mm; break-inside: avoid; }
-            .statutory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; margin-top: 2mm; }
-            .statutory-hazard { padding: 2mm; break-inside: avoid; }
-            .statutory-hazard strong, .statutory-hazard span, .statutory-note { font-size: 7pt; }
             .certificate-photo { max-height: 38mm; break-inside: avoid; }
             .certificate-note { margin-top: 2mm; font-size: 7pt; }
             body.bundle-print #auditBackdrop { display: none !important; }
@@ -523,13 +497,6 @@
             </div>
             <aside class="preview-card" aria-label="Simulated case preview" data-i18n-aria-label="previewLabel">
                 <p class="preview-eyebrow" data-i18n="previewLabel">Simulated case preview</p>
-                <div class="preview-risk">
-                    <span class="preview-score">18/25</span>
-                    <div>
-                        <strong data-i18n="previewRisk">HIGH RISK</strong>
-                        <span data-i18n="previewTimer">Awaab's Law 24h Timer Active</span>
-                    </div>
-                </div>
                 <dl class="preview-translation">
                     <dt data-i18n="previewOriginalLabel">Tenant (Ukrainian)</dt>
                     <dd lang="uk">«Опалення не працює, а в моєї трирічної дитини астма».</dd>
@@ -651,7 +618,7 @@
             <div class="heading-row">
                 <div>
                     <h1 class="card-title" data-i18n="reportHeading">Report a housing issue</h1>
-                    <p class="card-subtitle" data-i18n="reportIntro">Create a local demo case and see its indicative risk score.</p>
+                    <p class="card-subtitle" data-i18n="reportIntro">Submit a repair report and follow its status.</p>
                 </div>
             </div>
             <form id="reportForm">
@@ -749,13 +716,6 @@
                     </div>
                     <p class="field-hint" data-i18n="photoTriageDisclaimer">Example labels only. No photo analysis or EXIF timestamp verification has been performed; these are not evidence.</p>
                 </div>
-                <div class="risk-preview" id="riskPreview" aria-live="polite" hidden>
-                    <strong data-i18n="riskScore">Indicative risk score</strong>
-                    <span class="risk-value"><span class="risk-number" id="riskScore">12</span><span>/ 25</span></span>
-                </div>
-                <div class="risk-band-label medium" id="riskBandLabel" role="status" hidden>Elevated risk - 7-day inspection window</div>
-                <p class="field-hint" id="riskScoreHint" data-i18n="riskScoreHint" hidden>Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ are high risk, 8–14 elevated and 0–7 routine.</p>
-                <div id="riskStatutoryTimeline" hidden></div>
                 <button class="primary-button" type="submit" data-i18n="submitReport">Submit repair report</button>
             </form>
             <section class="report-confirmation" id="reportConfirmation" role="status" aria-live="polite" aria-atomic="true" hidden>
@@ -1056,7 +1016,7 @@
             heroFeatureVoice: "9-language voice triage", heroFeatureAwaab: "Awaab's Law compliance timers",
             heroFeatureAudit: "Ombudsman Audit Shield records",
             heroPrimaryCta: "Explore Live Prototype", heroSecondaryCta: "90-Day Pilot Overview",
-            previewLabel: "Simulated case preview", previewRisk: "HIGH RISK", previewTimer: "Awaab's Law 24h Timer Active",
+            previewLabel: "Simulated case preview",
             previewOriginalLabel: "Tenant (Ukrainian)", previewTranslationLabel: "Technical English (sample translation)",
             previewHactNote: "Demo JSON preview only · HACT conformance not yet verified",
             landingPortalsHeading: "Choose a portal",
@@ -1167,7 +1127,6 @@
             voiceBadge: "🎙️ Voice translated", showOriginal: "View original transcript", hideOriginal: "Hide original transcript",
             descriptionPlaceholder: "Write what happened, where it is, and when it started...", photoLabel: "Photo evidence (optional)",
             photoHint: "Images are compressed in your browser and remain on this device. Avoid faces or personal documents.",
-            riskScore: "Indicative risk score", riskScoreHint: "            Demo estimate based on the issue category and household vulnerabilities. It illustrates case prioritisation, not an official assessment. Scores of 15+ are high risk, 8–14 elevated and 0–7 routine.",
             highRiskLabel: "High risk - Awaab's Law 24h / 7d timer activated",
                         elevatedRiskLabel: "Elevated risk - 7-day inspection window", routineRiskLabel: "Routine priority",
             submitReport: "Submit repair report", tenantQueueHeading: "My demo reports",
@@ -1289,7 +1248,7 @@
             heroFeatureVoice: "9 dilde sesli ön değerlendirme", heroFeatureAwaab: "Awaab's Law uyum sayaçları",
             heroFeatureAudit: "Ombudsman Denetim Kalkanı kayıtları",
             heroPrimaryCta: "Canlı Prototipi Keşfet", heroSecondaryCta: "90 Günlük Pilot Özeti",
-            previewLabel: "Simüle vaka önizlemesi", previewRisk: "YÜKSEK RİSK", previewTimer: "Awaab's Law 24 saat sayacı etkin",
+            previewLabel: "Simüle vaka önizlemesi",
             previewOriginalLabel: "Kiracı (Ukraynaca)", previewTranslationLabel: "Teknik İngilizce (örnek çeviri)",
             previewHactNote: "Yalnızca demo JSON önizlemesi · HACT uyumu henüz doğrulanmadı",
             landingPortalsHeading: "Bir portal seçin",
@@ -1400,7 +1359,6 @@
             voiceBadge: "🎙️ Sesli çevrildi", showOriginal: "Özgün transkripti görüntüle", hideOriginal: "Özgün transkripti gizle",
             descriptionPlaceholder: "Sorunu, nerede olduğunu ve ne zaman başladığını yazın...", photoLabel: "Fotoğraf kanıtı (isteğe bağlı)",
             photoHint: "Görseller tarayıcınızda sıkıştırılır ve bu cihazda kalır. Yüz veya kişisel belge eklemeyin.",
-            riskScore: "Örnek Risk Puanı", riskScoreHint: "Sorun kategorisi ve hane hassasiyetine göre hesaplanan demo tahminidir. Kayıtların önceliklendirilmesini göstermek içindir; resmi değerlendirme değildir. 15+ yüksek risk (Awaab's Law sayaçları), 8–14 artmış risk (7 günlük inceleme), 0–7 rutin öncelik olarak gösterilir.",
             highRiskLabel: "YÜKSEK RİSK - AWAAB'S LAW 24 SAAT/7 GÜN SAYACI ETKİN",
             elevatedRiskLabel: "Artmış risk - 7 günlük inceleme süresi", routineRiskLabel: "Rutin öncelik",
             submitReport: "Arıza Bildirimi Gönder", tenantQueueHeading: "Demo Bildirimlerim",
@@ -1978,7 +1936,7 @@
         document.getElementById("photoPreview").alt = language === "en" ? "Selected photo preview" : "Seçilen fotoğraf önizlemesi";
         syncVoiceLabels();
         syncReportLanguageTexts();
-        updateRiskPreview();
+        updateCategoryFeatures();
         renderSubmissionConfirmation();
         renderReports();
         updateRoleFlow();
@@ -2060,10 +2018,6 @@
         const staffViewActive = isStaffView;
         document.getElementById("roleTransition").hidden = !staffViewActive;
         document.getElementById("resetButton").hidden = !staffViewActive;
-        document.getElementById("riskPreview").hidden = !isTenantView;
-        document.getElementById("riskBandLabel").hidden = !isTenantView;
-        document.getElementById("riskScoreHint").hidden = !isTenantView;
-        document.getElementById("riskStatutoryTimeline").hidden = !isTenantView;
         if (isStaffView) {
             tenantStep.removeAttribute("aria-current");
             councilStep.setAttribute("aria-current", "step");
@@ -2084,39 +2038,10 @@
     function selectedVulnerabilities() {
         return [...document.querySelectorAll('input[name="vulnerability"]:checked')].map(input => input.value);
     }
-    function updateRiskPreview() {
+    function updateCategoryFeatures() {
         const category = document.getElementById("category").value;
-        const score = calculateRisk(category, selectedVulnerabilities());
         document.getElementById("winterSupportCard").hidden = !["heating", "damp"].includes(category);
-        document.getElementById("riskScore").textContent = score;
-        const bandLabel = document.getElementById("riskBandLabel");
-        bandLabel.textContent = riskBandText(score);
-        bandLabel.className = `risk-band-label ${riskClass(score)}`;
-        document.getElementById("riskStatutoryTimeline").innerHTML = getStatutoryTimelineMarkup();
         updateQuickFixGuide();
-    }
-    function getStatutoryTimelineMarkup() {
-        return `
-            <section class="statutory-timeline" aria-labelledby="statutoryTimelineTitle">
-                <div class="statutory-timeline-header">
-                    <h3 id="statutoryTimelineTitle">${escapeHtml(t("statutoryTimelineTitle"))}</h3>
-                    <span class="policy-badge">${escapeHtml(t("policyBadge"))}</span>
-                </div>
-                <div class="statutory-grid">
-                    <div class="statutory-hazard">
-                        <strong>${escapeHtml(t("emergencyHazard"))} — 24h</strong>
-                        <span>${escapeHtml(t("emergencyResponse"))}</span>
-                    </div>
-                    <div class="statutory-hazard">
-                        <strong>${escapeHtml(t("significantHazard"))}</strong>
-                        <span>${escapeHtml(t("inspectionDeadline"))}</span>
-                        <span>${escapeHtml(t("summaryDeadline"))}</span>
-                        <span>${escapeHtml(t("safetyDeadline"))}</span>
-                        <span>${escapeHtml(t("furtherDeadline"))}</span>
-                    </div>
-                </div>
-                <p class="statutory-note">${escapeHtml(t("statutoryNote"))}</p>
-            </section>`;
     }
     const voiceLanguageNames = {
         "en-GB": "English", "uk-UA": "Ukrainian", "ru-RU": "Russian", "ro-RO": "Romanian",
@@ -2163,8 +2088,6 @@
             photoLabel: "Zdjęcie (opcjonalnie)",
             photoHint: "Zdjęcia są kompresowane w przeglądarce i zostają na tym urządzeniu. Unikaj twarzy i dokumentów.",
             photoPreviewAlt: "Podgląd wybranego zdjęcia",
-            riskScore: "Orientacyjna ocena ryzyka",
-            riskScoreHint: "Szacunek demonstracyjny, nie jest oficjalną oceną. 15+ to wysokie ryzyko, 8–14 podwyższone, 0–7 rutynowe.",
             submitReport: "Wyślij zgłoszenie naprawy",
             reportConfirmationTitle: "Status mojej naprawy",
             reportConfirmationReference: "Numer zgłoszenia",
@@ -2238,8 +2161,6 @@
             photoLabel: "Фото (необов'язково)",
             photoHint: "Фото стискаються в браузері та залишаються на цьому пристрої. Уникайте облич і документів.",
             photoPreviewAlt: "Перегляд вибраного фото",
-            riskScore: "Орієнтовна оцінка ризику",
-            riskScoreHint: "Демонстраційна оцінка, не є офіційною. 15+ — високий ризик, 8–14 — підвищений, 0–7 — плановий.",
             submitReport: "Надіслати заявку на ремонт",
             reportConfirmationTitle: "Статус мого ремонту",
             reportConfirmationReference: "Номер заявки",
@@ -2313,8 +2234,6 @@
             photoLabel: "Фото (необязательно)",
             photoHint: "Фото сжимаются в браузере и остаются на этом устройстве. Избегайте лиц и документов.",
             photoPreviewAlt: "Предпросмотр выбранного фото",
-            riskScore: "Ориентировочная оценка риска",
-            riskScoreHint: "Демонстрационная оценка, не является официальной. 15+ — высокий риск, 8–14 — повышенный, 0–7 — плановый.",
             submitReport: "Отправить заявку на ремонт",
             reportConfirmationTitle: "Статус моего ремонта",
             reportConfirmationReference: "Номер заявки",
@@ -2388,8 +2307,6 @@
             photoLabel: "Fotografie (opțional)",
             photoHint: "Imaginile sunt comprimate în browser și rămân pe acest dispozitiv. Evită fețele și documentele.",
             photoPreviewAlt: "Previzualizarea fotografiei selectate",
-            riskScore: "Scor orientativ de risc",
-            riskScoreHint: "Estimare demonstrativă, nu o evaluare oficială. 15+ risc ridicat, 8–14 crescut, 0–7 de rutină.",
             submitReport: "Trimite cererea de reparație",
             reportConfirmationTitle: "Starea reparației mele",
             reportConfirmationReference: "Referință",
@@ -2463,8 +2380,6 @@
             photoLabel: "Fotografia (opcional)",
             photoHint: "As imagens são comprimidas no navegador e ficam neste dispositivo. Evite rostos e documentos.",
             photoPreviewAlt: "Pré-visualização da fotografia selecionada",
-            riskScore: "Pontuação de risco indicativa",
-            riskScoreHint: "Estimativa de demonstração, não é uma avaliação oficial. 15+ risco alto, 8–14 elevado, 0–7 rotina.",
             submitReport: "Enviar pedido de reparação",
             reportConfirmationTitle: "Estado da minha reparação",
             reportConfirmationReference: "Referência",
@@ -2538,8 +2453,6 @@
             photoLabel: "फ़ोटो (वैकल्पिक)",
             photoHint: "फ़ोटो ब्राउज़र में छोटी की जाती हैं और इसी डिवाइस पर रहती हैं। चेहरे और दस्तावेज़ न दिखाएँ।",
             photoPreviewAlt: "चुनी गई फ़ोटो का पूर्वावलोकन",
-            riskScore: "सांकेतिक जोखिम स्कोर",
-            riskScoreHint: "यह डेमो अनुमान है, आधिकारिक आकलन नहीं। 15+ उच्च, 8–14 बढ़ा हुआ, 0–7 सामान्य।",
             submitReport: "मरम्मत का अनुरोध भेजें",
             reportConfirmationTitle: "मेरी मरम्मत की स्थिति",
             reportConfirmationReference: "संदर्भ संख्या",
@@ -2613,8 +2526,6 @@
             photoLabel: "صورة (اختياري)",
             photoHint: "تُضغط الصور في المتصفح وتبقى على هذا الجهاز. تجنب الوجوه والمستندات الشخصية.",
             photoPreviewAlt: "معاينة الصورة المختارة",
-            riskScore: "درجة الخطر الإرشادية",
-            riskScoreHint: "تقدير تجريبي وليس تقييماً رسمياً. 15+ خطر مرتفع، 8–14 متزايد، 0–7 اعتيادي.",
             submitReport: "إرسال طلب الإصلاح",
             reportConfirmationTitle: "حالة إصلاحي",
             reportConfirmationReference: "الرقم المرجعي",
@@ -3800,14 +3711,13 @@
         const urgentChip = score >= 15
             ? `<span class="meta-chip timer high">${escapeHtml(t("responseTimer"))}: ${escapeHtml(responseRemaining.text)} · 7d ${escapeHtml(t("timerLabel").toLowerCase())}</span>`
             : "";
-        const scoreBadge = showVoiceOriginal
+        const scoreBadge = viewKey === "dashboard"
             ? `<span class="score-badge ${level}">${escapeHtml(t("riskLabel"))} ${score}/25 · ${escapeHtml(riskBandText(score))}</span>`
             : "";
         const ticketMeta = showVoiceOriginal
             ? `<div class="ticket-meta">
                 <span class="meta-chip">${escapeHtml(t("assignedTeamLabel"))}: ${escapeHtml(getTeamLabel(assignedTeam))}</span>
-                <span class="meta-chip ${timerClass}">${escapeHtml(t("timerLabel"))}: ${escapeHtml(timerText)}</span>
-                ${urgentChip}
+                ${viewKey === "dashboard" ? `<span class="meta-chip ${timerClass}">${escapeHtml(t("timerLabel"))}: ${escapeHtml(timerText)}</span>${urgentChip}` : ""}
                 <span class="meta-chip">${escapeHtml(activeStatus)}</span>
             </div>`
             : `<div class="ticket-meta"><span class="meta-chip">${escapeHtml(activeStatus)}</span></div>`;
@@ -3832,7 +3742,7 @@
         const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
             ? `<img class="ticket-photo" src="${escapeHtml(report.photo)}" alt="${escapeHtml(language === "en" ? "Photo evidence" : "Fotoğraf kanıtı")}">`
             : "";
-        const ticketActions = showVoiceOriginal
+        const ticketActions = viewKey === "dashboard"
             ? `<div class="ticket-actions">
                 <button class="small-button audit-button" type="button" data-action="audit" data-report-id="${escapeHtml(report.id)}">${escapeHtml(t("generateCertificate"))}</button>
             </div>`
@@ -4456,10 +4366,9 @@
     });
     document.getElementById("fieldTeam").addEventListener("change", renderFieldCases);
     document.getElementById("category").addEventListener("change", () => {
-        updateRiskPreview();
+        updateCategoryFeatures();
         if (quickFixGuides[document.getElementById("category").value]) openQuickGuide();
     });
-    document.querySelectorAll('input[name="vulnerability"]').forEach(input => input.addEventListener("change", updateRiskPreview));
     document.getElementById("photo").addEventListener("change", async event => {
         const preview = document.getElementById("photoPreview");
         const file = event.target.files[0];
@@ -4551,7 +4460,7 @@
         document.getElementById("photoPreview").hidden = true;
         updatePhotoTriage();
         syncReportLanguageTexts();
-        updateRiskPreview();
+        updateCategoryFeatures();
         renderSubmissionConfirmation();
         showNotice(tenantT("addSuccess"), "success");
     });

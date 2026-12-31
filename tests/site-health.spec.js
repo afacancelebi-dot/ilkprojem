@@ -140,11 +140,23 @@ for (const viewport of viewports) {
             expect(Number(score[1])).toBeGreaterThanOrEqual(15);
         });
 
-        test("Kiracı ekranında 15+ risk puanı görünür", async ({ page }) => {
-            await fillSampleReport(page);
-            await expect(page.locator("#riskScore")).toBeVisible();
-            const score = Number(await page.locator("#riskScore").innerText());
-            expect(score).toBeGreaterThanOrEqual(15);
+        test("Yeni vakada 15+ risk puanı ve 24 saatlik sayaç görünür", async ({ page }) => {
+            const { ticket } = await openSubmittedDashboard(page);
+            const badge = ticket.locator(".score-badge");
+            await expect(badge).toBeVisible();
+            const score = (await badge.innerText()).match(/(\d+)\s*\/\s*25/);
+            expect(score).not.toBeNull();
+            expect(Number(score[1])).toBeGreaterThanOrEqual(15);
+            const responseTimer = ticket.locator(".meta-chip.timer.high").filter({ hasText: "24h response timer" });
+            await expect(responseTimer).toBeVisible();
+            await expect(responseTimer).toContainText(/24h response timer:\s+\d+(?:d|h|m)/);
+            await expect(ticket.locator(".dispatch-sla-target")).toBeVisible();
+            await expect(ticket.locator(".dispatch-sla-target")).toContainText("24-hour");
+            await expect(ticket.locator(".sla-status-chip")).toBeVisible();
+            const cells = ticket.locator(".dispatch-sla-cell");
+            const dispatchedAt = await cells.nth(1).locator("time").getAttribute("datetime");
+            const deadline = await cells.nth(2).locator("time").getAttribute("datetime");
+            expect(Date.parse(deadline) - Date.parse(dispatchedAt)).toBe(24 * 60 * 60 * 1000);
         });
 
         test("Yeni vaka ve dolu HACT JSON önizlemesi", async ({ page }) => {
@@ -197,6 +209,7 @@ for (const viewport of viewports) {
             await page.click("#fieldTab");
             const ticket = page.locator("#fieldTickets .ticket", { hasText: reference });
             await expect(ticket).toHaveCount(1);
+            await expect(ticket.locator(".score-badge, .meta-chip.timer, .dispatch-sla-bar, .audit-button")).toHaveCount(0);
             await expect(ticket.locator(".safety-planning-alert")).toContainText("Big 6");
             await expect(ticket.locator("[data-closure-language]")).toHaveValue("tr-TR");
             await ticket.locator('[data-action="sample-closure"]').click();
