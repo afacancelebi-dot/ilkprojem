@@ -62,15 +62,27 @@ async function checkPdfButton(page, selector, title) {
     await page.locator(selector).click();
     await expect.poll(() => page.evaluate(() => window.siteHealthPrintCalls)).toBe(previousCalls + 1);
     await expect(page.locator("#printDocument")).toContainText(title);
+    const generatedAt = await page.locator("#printDocument > p time").first().getAttribute("datetime");
     await page.emulateMedia({ media: "print" });
     try {
         await expect(page.locator("#printDocument")).toBeVisible();
+        await checkPrintHeader(page, generatedAt);
         const pdf = await page.pdf();
         expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
     } finally {
         await page.emulateMedia({ media: "screen" });
         await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
     }
+}
+
+async function checkPrintHeader(page, generatedAt) {
+    const header = page.locator("#printPageHeader");
+    await expect(header).toBeVisible();
+    await expect(header).toHaveCSS("position", "fixed");
+    await expect(header).toContainText("DEMO / SIMULATION");
+    expect(generatedAt).toBeTruthy();
+    await expect(page.locator("#printGeneratedAt")).toHaveAttribute("datetime", generatedAt);
+    await expect(page.locator("#printGeneratedAt")).not.toBeEmpty();
 }
 
 async function expectNoPageOverflow(page, view) {
@@ -169,6 +181,21 @@ for (const viewport of viewports) {
             expect(payload.property.postcode).toBe(POSTCODE);
         });
 
+        test("Risk ve durum grafikleri yeni vakayla güncelleniyor", async ({ page }) => {
+            await openTenant(page);
+            await page.click("#dashboardTab");
+            const risk = page.locator("#riskDistributionChart svg desc");
+            const status = page.locator("#statusDistributionChart svg desc");
+            const riskBefore = (await risk.textContent()).match(/High risk \(15\+\): (\d+)/);
+            const statusBefore = (await status.textContent()).match(/Assigned: (\d+)/);
+            expect(riskBefore).not.toBeNull();
+            expect(statusBefore).not.toBeNull();
+            await submitSampleReport(page);
+            await page.click("#dashboardTab");
+            await expect(risk).toContainText(`High risk (15+): ${Number(riskBefore[1]) + 1}`);
+            await expect(status).toContainText(`Assigned: ${Number(statusBefore[1]) + 1}`);
+        });
+
         test("Void Simulator yıllık kira hesabı", async ({ page }) => {
             await openTenant(page);
             await page.click("#dashboardTab");
@@ -189,14 +216,19 @@ for (const viewport of viewports) {
             const { ticket, reference } = await openSubmittedDashboard(page);
             await ticket.locator(".audit-button").click();
             await expect(page.locator("#auditDocument")).toContainText(reference);
+            await expect(page.locator("#auditDocument .statutory-timeline")).toBeVisible();
             await checkPdfButton(page, "#auditCourtBundle", "Disrepair Court Bundle");
             await checkPdfButton(page, "#auditBoardSummary", "Weekly Board & TSM Summary");
             const before = await page.evaluate(() => window.siteHealthPrintCalls);
             await page.click("#printAudit");
             await expect.poll(() => page.evaluate(() => window.siteHealthPrintCalls)).toBe(before + 1);
+            const generatedAt = await page.locator("#auditDocument").evaluate(element =>
+                new Date(Number(element.dataset.generatedAt)).toISOString()
+            );
             await page.emulateMedia({ media: "print" });
             try {
                 await expect(page.locator("#auditDocument")).toBeVisible();
+                await checkPrintHeader(page, generatedAt);
                 expect((await page.pdf()).subarray(0, 4).toString()).toBe("%PDF");
             } finally {
                 await page.emulateMedia({ media: "screen" });

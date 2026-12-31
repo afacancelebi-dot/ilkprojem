@@ -44,6 +44,7 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/site-health-report.json
           FORCE_COLOR: '0'
         run: |
+          mkdir -p test-results
           python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/site-health-server.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
@@ -65,7 +66,8 @@ jobs:
             cat "$RUNNER_TEMP/site-health-server.log"
             exit 1
           fi
-          npx playwright test tests/site-health.spec.js --reporter=line,json --trace=retain-on-failure --screenshot=only-on-failure
+          npx playwright test tests/site-health.spec.js --output=test-results/artifacts --reporter=line,json --trace=retain-on-failure --screenshot=only-on-failure
+          test -s "$PLAYWRIGHT_JSON_OUTPUT_NAME" || { echo "Playwright JSON report is missing or empty."; exit 1; }
 
       - name: Upload test results
         if: always()

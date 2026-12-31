@@ -298,6 +298,15 @@
         .brochure-card p { margin: 5px 0 0; }
         .corporate-cta { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 4px; background: var(--green); color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
         .corporate-cta:hover { background: var(--navy-soft); color: #fff; }
+        .statutory-timeline { margin-top: 15px; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
+        .statutory-timeline-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .statutory-timeline h3 { margin: 0; color: var(--navy); font-size: .9rem; }
+        .policy-badge { display: inline-flex; flex: 0 0 auto; padding: 4px 7px; border: 1px solid var(--amber); border-radius: 4px; background: #FFF3E8; color: #7C2D12; font-size: .8rem; font-weight: 700; }
+        .statutory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+        .statutory-hazard { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+        .statutory-hazard strong { display: block; color: var(--navy); font-size: .78rem; }
+        .statutory-hazard span { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
+        .statutory-note { margin: 10px 0 0; color: var(--muted); font-size: .72rem; }
         .tenant-timeline-card { margin-top: 18px; }
         .tenant-timeline-card[hidden] { display: none; }
         .timeline-step-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; }
@@ -350,6 +359,7 @@
         .certificate-note { margin: 13px 0 0; color: var(--muted); font-size: .74rem; }
         .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 16px; }
         .modal-actions .utility-button { margin: 0; }
+        .print-page-header { display: none; }
         @media (max-width: 920px) {
             .container { grid-template-columns: 1fr; }
             .kpi-bar, .kpi-bar.dashboard-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -374,6 +384,9 @@
             .voice-controls { gap: 8px; }
             .report-confirmation dl { grid-template-columns: 1fr; }
             .dispatch-sla-bar { grid-template-columns: 1fr; }
+            .statutory-timeline-header { flex-direction: column; }
+            .policy-badge { flex: 0 1 auto; max-width: 100%; }
+            .statutory-grid { grid-template-columns: 1fr; }
             .timeline-step-list { grid-template-columns: 1fr; }
             .workflow-toolbar, .workflow-fields { grid-template-columns: 1fr; }
             .workflow-fields .note-field { grid-column: auto; }
@@ -405,11 +418,12 @@
                 transition-duration: .01ms !important;
             }
         }
-        .audit-document::before, .audit-document::after { display: none; }
-        @page { size: A4 portrait; margin: 9mm; }
+        @page { size: A4 portrait; margin: 20mm 9mm 9mm; }
         @media print {
             html, body { width: 100%; min-height: 0; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body * { visibility: hidden !important; }
+            .print-page-header, .print-page-header * { visibility: visible !important; }
+            .print-page-header { position: fixed; top: -12mm; left: 0; right: 0; display: block; color: #0B0C0C; font-size: 9pt; font-weight: 800; text-align: center; }
             #auditBackdrop, #auditBackdrop * { visibility: visible !important; }
             #auditBackdrop { position: absolute; inset: 0; display: block !important; padding: 0; background: #fff !important; }
             .audit-modal { width: 100%; max-height: none; overflow: visible; padding: 0; background: #fff; box-shadow: none; }
@@ -423,22 +437,6 @@
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
-            .audit-document::before, .audit-document::after {
-                position: fixed;
-                z-index: 2;
-                left: 0;
-                right: 0;
-                display: block;
-                color: #805711;
-                background: #fff;
-                font-size: 8pt;
-                font-weight: 800;
-                text-align: center;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            .audit-document::before { top: 0; content: "Simulation record – CBH policy configurable"; }
-            .audit-document::after { bottom: 0; content: "Simulation record – CBH policy configurable"; }
             .certificate-header { padding-bottom: 3mm; }
             .certificate-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; margin: 3mm 0; }
             .certificate-field { padding: 2mm; break-inside: avoid; }
@@ -446,6 +444,10 @@
             .certificate-compliance { padding: 3mm; font-size: 8pt; }
             .certificate-photo { max-height: 38mm; break-inside: avoid; }
             .certificate-note { margin-top: 2mm; font-size: 7pt; }
+            .statutory-timeline { margin-top: 3mm; padding: 3mm; break-inside: avoid; }
+            .statutory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm; margin-top: 2mm; }
+            .statutory-hazard { padding: 2mm; break-inside: avoid; }
+            .statutory-hazard strong, .statutory-hazard span, .statutory-note { font-size: 7pt; }
             body.bundle-print #auditBackdrop { display: none !important; }
             body.bundle-print #printDocument, body.bundle-print #printDocument * { visibility: visible !important; }
             body.bundle-print #printDocument { position: absolute; inset: 0; display: block; color: #000; font-size: 9pt; }
@@ -764,6 +766,10 @@
                     <div id="riskDistributionChart"></div>
                 </figure>
                 <figure class="dashboard-chart">
+                    <figcaption id="statusChartCaption">Case status breakdown</figcaption>
+                    <div id="statusDistributionChart"></div>
+                </figure>
+                <figure class="dashboard-chart">
                     <figcaption id="categoryChartCaption">Case category breakdown</figcaption>
                     <div id="categoryBreakdownChart"></div>
                 </figure>
@@ -998,6 +1004,7 @@
     </div>
 </div>
 <div id="printDocument"></div>
+<div class="print-page-header" id="printPageHeader" aria-hidden="true">DEMO / SIMULATION · Generated: <time id="printGeneratedAt"></time></div>
 
 <script>
     "use strict";
@@ -1537,8 +1544,9 @@
             chartsHeading: "Simulated case overview",
             simulatedData: "Simulated council data (demo)",
             riskDistribution: "Risk and priority distribution",
+            statusBreakdown: "Case status breakdown",
             categoryBreakdown: "Case category breakdown",
-            chartNote: "All values are simulated. Risk-score bands are not statutory hazard classifications.",
+            chartNote: "Includes sample cases and locally submitted demo reports. Risk-score bands are not statutory hazard classifications.",
             urgentBand: "High risk (15+)",
             significantBand: "Elevated (8–14)",
             routineBand: "Routine (0–7)",
@@ -1592,8 +1600,9 @@
             chartsHeading: "Simüle vaka özeti",
             simulatedData: "Simüle Belediye Verisi (Demo)",
             riskDistribution: "Risk ve Öncelik Dağılımı",
+            statusBreakdown: "Vaka Durumları Dağılımı",
             categoryBreakdown: "Vaka Kategorileri Dağılımı",
-            chartNote: "Tüm değerler simülasyondur. Risk puanı grupları yasal tehlike sınıflandırması değildir.",
+            chartNote: "Örnek vakaları ve yerel demo bildirimlerini içerir. Risk puanı grupları yasal tehlike sınıflandırması değildir.",
             urgentBand: "Yüksek risk (15+)",
             significantBand: "Artmış (8–14)",
             routineBand: "Rutin (0–7)",
@@ -2042,6 +2051,29 @@
         const category = document.getElementById("category").value;
         document.getElementById("winterSupportCard").hidden = !["heating", "damp"].includes(category);
         updateQuickFixGuide();
+    }
+    function getStatutoryTimelineMarkup() {
+        return `
+            <section class="statutory-timeline" aria-labelledby="statutoryTimelineTitle">
+                <div class="statutory-timeline-header">
+                    <h3 id="statutoryTimelineTitle">${escapeHtml(t("statutoryTimelineTitle"))}</h3>
+                    <span class="policy-badge">${escapeHtml(t("policyBadge"))}</span>
+                </div>
+                <div class="statutory-grid">
+                    <div class="statutory-hazard">
+                        <strong>${escapeHtml(t("emergencyHazard"))} — 24h</strong>
+                        <span>${escapeHtml(t("emergencyResponse"))}</span>
+                    </div>
+                    <div class="statutory-hazard">
+                        <strong>${escapeHtml(t("significantHazard"))}</strong>
+                        <span>${escapeHtml(t("inspectionDeadline"))}</span>
+                        <span>${escapeHtml(t("summaryDeadline"))}</span>
+                        <span>${escapeHtml(t("safetyDeadline"))}</span>
+                        <span>${escapeHtml(t("furtherDeadline"))}</span>
+                    </div>
+                </div>
+                <p class="statutory-note">${escapeHtml(t("statutoryNote"))}</p>
+            </section>`;
     }
     const voiceLanguageNames = {
         "en-GB": "English", "uk-UA": "Ukrainian", "ru-RU": "Russian", "ro-RO": "Romanian",
@@ -3925,6 +3957,7 @@
         document.getElementById("dashboardChartsHeading").textContent = uiText("chartsHeading");
         document.getElementById("simulatedDataBadge").textContent = uiText("simulatedData");
         document.getElementById("riskChartCaption").textContent = uiText("riskDistribution");
+        document.getElementById("statusChartCaption").textContent = uiText("statusBreakdown");
         document.getElementById("categoryChartCaption").textContent = uiText("categoryBreakdown");
         document.getElementById("dashboardChartNote").textContent = uiText("chartNote");
         const scoreFor = report => Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
@@ -3933,6 +3966,12 @@
             { label:uiText("significantBand"), color:"#F47738", count:reports.filter(report => riskClass(scoreFor(report)) === "medium").length },
             { label:uiText("routineBand"), color:"#00703C", count:reports.filter(report => riskClass(scoreFor(report)) === "low").length }
         ];
+        const statusColors = { new: "#16325C", assigned: "#00703C", in_progress: "#0B1F3A", waiting: "#F47738", resolved: "#505A5F" };
+        const statuses = workflowStatuses.map(status => ({
+            label: t(workflowStatusLabels[status]),
+            color: statusColors[status],
+            count: reports.filter(report => getWorkflowStatus(report) === status).length
+        }));
         const categories = [
             { label:uiText("dampCategory"), color:"#0B1F3A", count:reports.filter(report => report.category === "damp").length },
             { label:uiText("heatingCategory"), color:"#00703C", count:reports.filter(report => report.category === "heating").length },
@@ -3945,6 +3984,9 @@
         document.getElementById("riskDistributionChart").innerHTML = buildDashboardBarChart(
             "riskDistributionSvg", uiText("riskDistribution"), uiText("chartNote"), risks
         );
+        document.getElementById("statusDistributionChart").innerHTML = buildDashboardBarChart(
+            "statusDistributionSvg", uiText("statusBreakdown"), uiText("chartNote"), statuses
+        );
         document.getElementById("categoryBreakdownChart").innerHTML = buildDashboardBarChart(
             "categoryBreakdownSvg", uiText("categoryBreakdown"), uiText("chartNote"), categories
         );
@@ -3953,6 +3995,8 @@
         const report = reports.find(item => item.id === reportId);
         if (!report) return;
         activeAuditReportId = report.id;
+        const generatedAt = Date.now();
+        document.getElementById("auditDocument").dataset.generatedAt = String(generatedAt);
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const remaining = getRemaining(report);
         const responseRemaining = score >= 15 ? getResponseRemaining(report) : null;
@@ -3979,7 +4023,7 @@
                 <div class="certificate-seal" aria-hidden="true">✓</div>
             </div>
             <div class="certificate-fields">
-                <div class="certificate-field"><span>${escapeHtml(t("timestamp"))}</span><strong>${escapeHtml(new Date().toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
+                <div class="certificate-field"><span>${escapeHtml(t("timestamp"))}</span><strong>${escapeHtml(new Date(generatedAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("reference"))}</span><strong>${escapeHtml(report.id)}</strong></div>
                 <div class="certificate-field"><span>${escapeHtml(t("submittedAtLabel"))}</span><strong>${escapeHtml(new Date(report.createdAt).toLocaleString(language === "tr" ? "tr-TR" : "en-GB"))}</strong></div>
             <div class="certificate-field"><span>${escapeHtml(t("dispatchedAtLabel"))}</span><strong>${londonTimeMarkup(dispatchedAt)}</strong></div>
@@ -4113,6 +4157,16 @@
         return typeof value === "number" && Number.isFinite(new Date(value).getTime())
             ? londonTimeMarkup(value) : "Not recorded";
     }
+    function setPrintPageHeader(timestamp) {
+        const time = document.getElementById("printGeneratedAt");
+        time.dateTime = new Date(timestamp).toISOString();
+        time.textContent = `${formatLondonDateTime(timestamp)} (Europe/London)`;
+    }
+    function prepareAuditPrintHeader() {
+        const audit = document.getElementById("auditDocument");
+        const isOpen = document.getElementById("auditBackdrop").classList.contains("open");
+        setPrintPageHeader(isOpen && audit.dataset.generatedAt ? Number(audit.dataset.generatedAt) : Date.now());
+    }
     function bundleCaseMarkup(report) {
         const activity = Array.isArray(report.activityLog) ? report.activityLog : [];
         const messages = Array.isArray(report.noAccessLog) ? report.noAccessLog : [];
@@ -4174,6 +4228,7 @@
             ${summary}
             ${kind === "board" ? "<p>Below are cases with activity in the period, including their available full histories.</p>" : ""}
             ${selected.length ? selected.map(bundleCaseMarkup).join("") : "<p>No matching local cases.</p>"}`;
+        setPrintPageHeader(now);
         document.body.classList.add("bundle-print");
         window.print();
     }
@@ -4478,7 +4533,11 @@
     document.getElementById("closeAudit").addEventListener("click", closeAudit);
     document.getElementById("printAudit").addEventListener("click", () => {
         document.body.classList.remove("bundle-print");
+        prepareAuditPrintHeader();
         window.print();
+    });
+    window.addEventListener("beforeprint", () => {
+        if (!document.body.classList.contains("bundle-print")) prepareAuditPrintHeader();
     });
     window.addEventListener("afterprint", () => {
         document.body.classList.remove("bundle-print");
