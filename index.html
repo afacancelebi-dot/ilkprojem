@@ -223,6 +223,17 @@
         .sample-closure select { max-width: 300px; margin: 5px 0 8px; }
         .sample-closure button { white-space: normal; }
         .sample-closure-preview { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+        .tsm-check { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+        .tsm-check legend { color: var(--navy); font-weight: 700; }
+        .tsm-stars { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tsm-stars label { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+        .tsm-stars span { color: #805711; font-weight: 700; }
+        .tsm-message { margin: 6px 0 0; font-size: .82rem; }
+        .void-simulator { margin-bottom: 16px; }
+        .void-simulator input { max-width: 180px; }
+        .document-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+        .document-actions button { white-space: normal; }
+        #printDocument { display: none; }
         .status-chip { color: var(--green); font-size: .73rem; font-weight: 750; }
         .workflow-toolbar, .dashboard-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 13px; }
         .workflow-toolbar { grid-template-columns: minmax(220px, 1fr) 2fr; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
@@ -461,6 +472,12 @@
             .statutory-hazard strong, .statutory-hazard span, .statutory-note { font-size: 7pt; }
             .certificate-photo { max-height: 38mm; break-inside: avoid; }
             .certificate-note { margin-top: 2mm; font-size: 7pt; }
+            body.bundle-print #auditBackdrop { display: none !important; }
+            body.bundle-print #printDocument, body.bundle-print #printDocument * { visibility: visible !important; }
+            body.bundle-print #printDocument { position: absolute; inset: 0; display: block; color: #000; font-size: 9pt; }
+            #printDocument article { break-inside: auto; margin-bottom: 12mm; }
+            #printDocument img { max-width: 100%; max-height: 70mm; object-fit: contain; }
+            #printDocument li { break-inside: avoid; }
         }
     </style>
 </head>
@@ -752,6 +769,18 @@
                     <li class="active-repair-step" data-repair-step="assigned"><span class="active-repair-marker" aria-hidden="true"></span><span data-i18n="repairStepAssigned">Team assigned</span></li>
                     <li class="active-repair-step" data-repair-step="repair"><span class="active-repair-marker" aria-hidden="true"></span><span data-i18n="repairStepUnderway">Repair underway</span></li>
                 </ol>
+                <fieldset class="tsm-check" id="tsmCheck" hidden>
+                    <legend data-i18n="tsmTitle">TSM Satisfaction Check (demo)</legend>
+                    <p class="field-hint" data-i18n="tsmQuestion">How satisfied are you with the completed repair? Choose 1 to 5 stars.</p>
+                    <div class="tsm-stars">
+                        <label><input type="radio" name="tsmRating" value="1"><span>★ 1</span></label>
+                        <label><input type="radio" name="tsmRating" value="2"><span>★ 2</span></label>
+                        <label><input type="radio" name="tsmRating" value="3"><span>★ 3</span></label>
+                        <label><input type="radio" name="tsmRating" value="4"><span>★ 4</span></label>
+                        <label><input type="radio" name="tsmRating" value="5"><span>★ 5</span></label>
+                    </div>
+                    <p class="tsm-message" id="tsmMessage" role="status" aria-live="polite"></p>
+                </fieldset>
             </section>
         </article>
     </section>
@@ -793,6 +822,19 @@
                 <span class="kpi-note" data-i18n="savingsNote">Illustrative only · £120 per simulated self-help success</span>
             </article>
         </section>
+        <section class="card void-simulator" aria-labelledby="voidSimulatorTitle">
+            <h2 class="card-title" id="voidSimulatorTitle">Void Property Fast-Turnaround Simulator</h2>
+            <p class="field-hint">Illustrative assumptions, not verified CBH figures: 43 days reduced to 33 days, at £16.76 rent per day. Estimated additional rent is £167.60 per property, not guaranteed savings.</p>
+            <label class="field-label" for="annualVoids">Assumed properties becoming vacant per year</label>
+            <input class="field-control" id="annualVoids" type="number" min="0" max="1000000" step="1" value="1">
+            <p><strong>Illustrative annual additional rent: <output id="voidAnnualValue" for="annualVoids">£167.60</output></strong></p>
+            <p class="field-hint" id="voidInputError" role="status" hidden>Enter a whole number between 0 and 1,000,000.</p>
+        </section>
+        <div class="document-actions">
+            <button class="small-button" id="exportCourtBundle" type="button">Export Disrepair Court Bundle PDF (demo)</button>
+            <button class="small-button" id="exportBoardSummary" type="button">Download Weekly Board &amp; TSM Summary PDF (demo)</button>
+        </div>
+        <p class="field-hint">PDF exports open the browser print dialog; choose Save as PDF. Demo records are not verified evidence.</p>
         <article class="card">
             <div class="heading-row">
                 <div>
@@ -990,9 +1032,12 @@
         <div class="modal-actions">
             <button class="utility-button modal-close" id="closeAudit" type="button" data-i18n="close">Close</button>
             <button class="utility-button" id="printAudit" type="button" data-i18n="printPdf">Print / Save as PDF</button>
+            <button class="utility-button" id="auditCourtBundle" type="button">Export Disrepair Court Bundle PDF (demo)</button>
+            <button class="utility-button" id="auditBoardSummary" type="button">Download Weekly Board &amp; TSM Summary PDF (demo)</button>
         </div>
     </div>
 </div>
+<div id="printDocument"></div>
 
 <script>
     "use strict";
@@ -1727,6 +1772,7 @@
     let language = "en";
     let preventedCallouts = 0;
     let lastSubmittedReport = null;
+    let activeAuditReportId = null;
     let noticeTimeout;
     let voiceRecognition = null;
     let voiceTranslationRequest = 0;
@@ -1812,6 +1858,15 @@
             else step.removeAttribute("aria-current");
             step.querySelector(".active-repair-marker").textContent = complete ? "✓" : String(index + 1);
         });
+        const satisfaction = document.getElementById("tsmCheck");
+        satisfaction.hidden = status !== "resolved";
+        const history = Array.isArray(report.satisfactionLog) ? report.satisfactionLog : [];
+        const latest = history[history.length - 1];
+        satisfaction.querySelectorAll('input[name="tsmRating"]').forEach(input => {
+            input.checked = Boolean(latest && Number(input.value) === latest.score);
+        });
+        document.getElementById("tsmMessage").textContent = latest
+            ? tenantT(latest.score <= 2 ? "tsmLow" : "tsmThanks") : "";
         card.hidden = false;
     }
     function showNotice(message, type = "error") {
@@ -1883,7 +1938,9 @@
             return {
                 reports: migratedReports,
                 language: state.language === "tr" ? "tr" : "en",
-                preventedCallouts: Number.isSafeInteger(count) && count >= 0 ? count : 0
+                preventedCallouts: Number.isSafeInteger(count) && count >= 0 ? count : 0,
+                lastSubmittedReportId: migratedReports.some(report => report.id === state.lastSubmittedReportId)
+                    ? state.lastSubmittedReportId : null
             };
         } catch (error) {
             showNotice(translations.en.storageError);
@@ -1892,7 +1949,10 @@
     }
     function saveState() {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ reports, language, preventedCallouts }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                reports, language, preventedCallouts,
+                lastSubmittedReportId: lastSubmittedReport ? lastSubmittedReport.id : null
+            }));
             return true;
         } catch (error) {
             showNotice(t("storageError"));
@@ -2655,11 +2715,68 @@
             photoTriageDisclaimer: "هذه تسميات توضيحية فقط. لم يُجر تحليل للصورة أو تحقق من وقت EXIF؛ وليست دليلاً."
         }
     };
+    const satisfactionText = {
+        "en-GB": {
+            tsmTitle: "TSM Satisfaction Check (demo)",
+            tsmQuestion: "How satisfied are you with the completed repair? Choose 1 to 5 stars.",
+            tsmThanks: "Thank you. Your demo feedback has been saved on this device.",
+            tsmLow: "Simulated red alert to the Customer Experience Manager. No message was sent; your feedback is stored on this device."
+        },
+        "tr-TR": {
+            tsmTitle: "TSM Memnuniyet Kontrolü (demo)",
+            tsmQuestion: "Tamamlanan onarımdan ne kadar memnunsunuz? 1 ile 5 arasında yıldız seçin.",
+            tsmThanks: "Teşekkürler. Demo geri bildiriminiz bu cihazda kaydedildi.",
+            tsmLow: "Müşteri Deneyimi Müdürüne kırmızı uyarı simüle edildi. Mesaj gönderilmedi; geri bildiriminiz bu cihazda saklanıyor."
+        },
+        "pl-PL": {
+            tsmTitle: "Ocena zadowolenia TSM (demo)",
+            tsmQuestion: "Jak oceniasz zakończoną naprawę? Wybierz od 1 do 5 gwiazdek.",
+            tsmThanks: "Dziękujemy. Odpowiedź demonstracyjną zapisano na tym urządzeniu.",
+            tsmLow: "Zasymulowano czerwony alert dla kierownika obsługi klienta. Nie wysłano wiadomości; odpowiedź zapisano na tym urządzeniu."
+        },
+        "uk-UA": {
+            tsmTitle: "Оцінка задоволеності TSM (демо)",
+            tsmQuestion: "Наскільки ви задоволені завершеним ремонтом? Оберіть від 1 до 5 зірок.",
+            tsmThanks: "Дякуємо. Вашу демонстраційну оцінку збережено на цьому пристрої.",
+            tsmLow: "Червоне попередження керівнику з обслуговування клієнтів змодельовано. Повідомлення не надсилалося; оцінку збережено на цьому пристрої."
+        },
+        "ru-RU": {
+            tsmTitle: "Оценка удовлетворённости TSM (демо)",
+            tsmQuestion: "Насколько вы довольны завершённым ремонтом? Выберите от 1 до 5 звёзд.",
+            tsmThanks: "Спасибо. Ваш демонстрационный отзыв сохранён на этом устройстве.",
+            tsmLow: "Красное предупреждение руководителю клиентского обслуживания смоделировано. Сообщение не отправлено; отзыв сохранён на этом устройстве."
+        },
+        "ro-RO": {
+            tsmTitle: "Verificarea satisfacției TSM (demo)",
+            tsmQuestion: "Cât de mulțumit ești de reparația finalizată? Alege între 1 și 5 stele.",
+            tsmThanks: "Mulțumim. Răspunsul demonstrativ a fost salvat pe acest dispozitiv.",
+            tsmLow: "A fost simulată o alertă roșie către managerul de relații cu clienții. Nu s-a trimis niciun mesaj; răspunsul este stocat pe acest dispozitiv."
+        },
+        "pt-PT": {
+            tsmTitle: "Avaliação de satisfação TSM (demo)",
+            tsmQuestion: "Qual é o seu grau de satisfação com a reparação concluída? Escolha de 1 a 5 estrelas.",
+            tsmThanks: "Obrigado. A sua resposta de demonstração foi guardada neste dispositivo.",
+            tsmLow: "Foi simulado um alerta vermelho para o responsável pela experiência do cliente. Nenhuma mensagem foi enviada; a resposta fica neste dispositivo."
+        },
+        "hi-IN": {
+            tsmTitle: "TSM संतुष्टि जाँच (डेमो)",
+            tsmQuestion: "पूरी हुई मरम्मत से आप कितने संतुष्ट हैं? 1 से 5 सितारे चुनें।",
+            tsmThanks: "धन्यवाद। आपकी डेमो प्रतिक्रिया इस डिवाइस पर सहेजी गई है।",
+            tsmLow: "ग्राहक अनुभव प्रबंधक को लाल चेतावनी का अनुकरण किया गया। कोई संदेश नहीं भेजा गया; प्रतिक्रिया इस डिवाइस पर है।"
+        },
+        "ar-SA": {
+            tsmTitle: "تقييم رضا TSM (تجريبي)",
+            tsmQuestion: "ما مدى رضاك عن الإصلاح المكتمل؟ اختر من نجمة إلى خمس نجوم.",
+            tsmThanks: "شكراً لك. حُفظ تقييمك التجريبي على هذا الجهاز.",
+            tsmLow: "تمت محاكاة تنبيه أحمر لمدير تجربة العملاء. لم تُرسل رسالة؛ وحُفظ تقييمك على هذا الجهاز."
+        }
+    };
     function tenantT(key) {
         const select = document.getElementById("voiceLanguage");
         const locale = select ? select.value : "en-GB";
         const base = locale === "tr-TR" ? translations.tr : translations.en;
-        return (tenantSupportText[locale] && tenantSupportText[locale][key]) ||
+        return (satisfactionText[locale] && satisfactionText[locale][key]) ||
+            (tenantSupportText[locale] && tenantSupportText[locale][key]) ||
             (tenantLocales[locale] && tenantLocales[locale][key]) || base[key] || translations.en[key] || key;
     }
     function applyTenantLanguage() {
@@ -3925,6 +4042,7 @@
     function openAudit(reportId) {
         const report = reports.find(item => item.id === reportId);
         if (!report) return;
+        activeAuditReportId = report.id;
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const remaining = getRemaining(report);
         const responseRemaining = score >= 15 ? getResponseRemaining(report) : null;
@@ -3978,6 +4096,7 @@
     }
     function closeAudit() {
         document.getElementById("auditBackdrop").classList.remove("open");
+        activeAuditReportId = null;
     }
     async function compressImage(file) {
         const t = tenantT;
@@ -4069,6 +4188,84 @@
         link.download = t("exportFile");
         link.click();
         URL.revokeObjectURL(url);
+    }
+    function updateVoidSimulator() {
+        const input = document.getElementById("annualVoids");
+        const value = Number(input.value);
+        const valid = input.value.trim() !== "" && Number.isSafeInteger(value) && value >= 0 && value <= 1000000;
+        input.setAttribute("aria-invalid", String(!valid));
+        document.getElementById("voidInputError").hidden = valid;
+        document.getElementById("voidAnnualValue").textContent = valid
+            ? new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(value * 10 * 16.76)
+            : "—";
+    }
+    function bundleTime(value) {
+        return typeof value === "number" && Number.isFinite(new Date(value).getTime())
+            ? londonTimeMarkup(value) : "Not recorded";
+    }
+    function bundleCaseMarkup(report) {
+        const activity = Array.isArray(report.activityLog) ? report.activityLog : [];
+        const messages = Array.isArray(report.noAccessLog) ? report.noAccessLog : [];
+        const ratings = Array.isArray(report.satisfactionLog) ? report.satisfactionLog : [];
+        const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
+            ? `<img src="${escapeHtml(report.photo)}" alt="Compressed demo photo">`
+            : "<p>No photo stored.</p>";
+        return `<article>
+            <h2>Case ${escapeHtml(report.id)}</h2>
+            <p><strong>Submitted:</strong> ${bundleTime(report.createdAt)} · <strong>Dispatched (demo):</strong> ${bundleTime(getDispatchedAt(report))} · <strong>Completed:</strong> ${bundleTime(getCompletedAt(report))}</p>
+            <p><strong>Property:</strong> ${escapeHtml(report.propertyAddress || "Not recorded")} · ${escapeHtml(report.postcode || "Not recorded")} · ${escapeHtml(report.area || "")}</p>
+            <p><strong>Category / status:</strong> ${escapeHtml(report.category)} / ${escapeHtml(getWorkflowStatus(report))}</p>
+            <p><strong>Report / English summary:</strong> ${escapeHtml(report.translatedDescription || report.description || "Not recorded")}</p>
+            <p><strong>Original transcript (${escapeHtml(report.voiceLanguage || "language not recorded")}):</strong> ${escapeHtml(report.originalTranscript || "Not recorded")}</p>
+            ${typeof sampleClosureDrafts[report.sampleClosureLanguage] === "string" ? `<p><strong>Sample closure draft (not recorded audio or verified):</strong> ${escapeHtml(sampleClosureDrafts["en-GB"])}<br><span lang="${escapeHtml(report.sampleClosureLanguage)}" dir="${report.sampleClosureLanguage === "ar-SA" ? "rtl" : "ltr"}">${escapeHtml(sampleClosureDrafts[report.sampleClosureLanguage])}</span></p>` : ""}
+            <h3>Timestamped work history</h3>
+            ${activity.length ? `<ul>${activity.map(item => `<li>${bundleTime(item.at)} · ${escapeHtml(getActorLabel(item.actor))} · ${escapeHtml(item.status || "")} · ${escapeHtml(getTeamLabel(item.assignedTeam))}${item.noteKey || item.note ? ` · ${escapeHtml(item.noteKey ? t(item.noteKey) : item.note)}` : ""}</li>`).join("")}</ul>` : "<p>Not recorded.</p>"}
+            <h3>Communication history (simulated only)</h3>
+            ${messages.length ? `<ul>${messages.map(item => {
+                const locale = typeof item.locale === "string" ? item.locale : "";
+                const text = typeof noAccessMessages[locale] === "string" ? noAccessMessages[locale] : "Example message unavailable.";
+                return `<li>${bundleTime(item.at)} · ${escapeHtml(locale)} · Simulated SMS/WhatsApp: <span lang="${escapeHtml(locale)}" dir="${locale === "ar-SA" ? "rtl" : "ltr"}">${escapeHtml(text)}</span><br>Simulated read receipt (not verified): ${bundleTime(item.at)}</li>`;
+            }).join("")}</ul>` : "<p>No communication history recorded.</p>"}
+            <h3>Satisfaction feedback (demo)</h3>
+            ${ratings.length ? `<ul>${ratings.map(item => `<li>${bundleTime(item.at)} · ${escapeHtml(item.score)} / 5${item.score <= 2 ? " · Simulated red alert; no message sent" : ""}</li>`).join("")}</ul>` : "<p>No feedback recorded.</p>"}
+            <h3>Photo and EXIF</h3>
+            <p>EXIF data and original photo timestamps were not collected or verified. Any stored image is a compressed demo copy.</p>
+            ${photo}
+        </article>`;
+    }
+    function printDemoDocument(kind, reportId = null) {
+        const now = Date.now();
+        const weekStart = now - 7 * DAY;
+        const inWeek = value => typeof value === "number" && value >= weekStart && value <= now;
+        let selected = reportId ? reports.filter(report => report.id === reportId) : reports.slice();
+        if (reportId && !selected.length) {
+            showNotice(t("noCases"));
+            return;
+        }
+        let summary = "";
+        if (kind === "board") {
+            const completed = reports.filter(report => inWeek(getCompletedAt(report))).length;
+            const scored = reports.map(report => {
+                const ratings = Array.isArray(report.satisfactionLog) ? report.satisfactionLog : [];
+                return ratings[ratings.length - 1];
+            }).filter(item => item && inWeek(item.at) && Number.isInteger(item.score) && item.score >= 1 && item.score <= 5);
+            const average = scored.length ? `${(scored.reduce((sum, item) => sum + item.score, 0) / scored.length).toFixed(2)} / 5` : "No responses";
+            summary = `<p>Rolling seven days: ${bundleTime(weekStart)} to ${bundleTime(now)}.</p>
+                <p>Demo cases currently completed in period: ${completed}. Latest feedback per case in period: ${scored.length}. Average rating: ${escapeHtml(average)}. Low ratings (1–2): ${scored.filter(item => item.score <= 2).length}.</p>
+                <p>These are local demo figures, not official TSM results.</p>`;
+            selected = reports.filter(report => inWeek(report.createdAt) ||
+                [report.activityLog, report.noAccessLog, report.satisfactionLog].some(items =>
+                    Array.isArray(items) && items.some(item => item && inWeek(item.at))));
+        }
+        const title = kind === "board" ? "Weekly Board & TSM Summary" : "Disrepair Court Bundle";
+        const printDocument = document.getElementById("printDocument");
+        printDocument.innerHTML = `<h1>${escapeHtml(title)} — simulation</h1>
+            <p>Generated ${bundleTime(now)}. Browser-local demonstration only; not verified evidence, an official report, or legal advice. No SMS, WhatsApp message or read receipt is real. Use the print dialog to save as PDF.</p>
+            ${summary}
+            ${kind === "board" ? "<p>Below are cases with activity in the period, including their available full histories.</p>" : ""}
+            ${selected.length ? selected.map(bundleCaseMarkup).join("") : "<p>No matching local cases.</p>"}`;
+        document.body.classList.add("bundle-print");
+        window.print();
     }
     function handleQueueClick(event) {
         const button = event.target.closest("button[data-action]");
@@ -4166,6 +4363,7 @@
     reports = savedState.reports;
     language = savedState.language;
     preventedCallouts = savedState.preventedCallouts;
+    lastSubmittedReport = savedState.lastSubmittedReportId ? { id: savedState.lastSubmittedReportId } : null;
     function followInterfaceLanguage() {
         const select = document.getElementById("voiceLanguage");
         const next = language === "tr" ? "tr-TR" : "en-GB";
@@ -4188,6 +4386,19 @@
     document.getElementById("resetButton").addEventListener("click", resetDemo);
     document.getElementById("voiceButton").addEventListener("click", startVoiceReport);
     document.getElementById("simulateVoiceButton").addEventListener("click", simulateVoiceReport);
+    document.getElementById("tsmCheck").addEventListener("change", event => {
+        if (event.target.name !== "tsmRating") return;
+        const score = Number(event.target.value);
+        const report = lastSubmittedReport && reports.find(item => item.id === lastSubmittedReport.id);
+        if (!report || getWorkflowStatus(report) !== "resolved" || !Number.isInteger(score) || score < 1 || score > 5) {
+            renderSubmissionConfirmation();
+            return;
+        }
+        if (!Array.isArray(report.satisfactionLog)) report.satisfactionLog = [];
+        report.satisfactionLog.push({ score, at: Date.now() });
+        if (!saveState()) report.satisfactionLog.pop();
+        renderSubmissionConfirmation();
+    });
     document.getElementById("openGuideButton").addEventListener("click", openQuickGuide);
     document.getElementById("closeGuide").addEventListener("click", closeQuickGuide);
     document.getElementById("guideConsent").addEventListener("change", event => {
@@ -4303,6 +4514,7 @@
         const originalField = document.getElementById("originalTranscript");
         const originalTranscript = originalField.value.trim();
         const voiceLanguage = originalTranscript ? originalField.dataset.language : "";
+        const preferredLanguage = document.getElementById("voiceLanguage").value;
         const file = document.getElementById("photo").files[0];
         let photo = "";
         if (file) {
@@ -4325,12 +4537,13 @@
             workCode: categoryNames[category].code, standardJobInstruction: standardJobInstructions[category].en,
             createdAt, resolved: false, photo, status: "assigned", assignedTeam, sampleRecord: false,
             activityLog: [{ status: "assigned", assignedTeam, actor: "system", noteKey: "routedNote", at: createdAt }],
-            originalTranscript, voiceLanguage, preferredLanguage: document.getElementById("voiceLanguage").value,
+            originalTranscript, voiceLanguage, preferredLanguage,
             voiceTranslated: Boolean(originalTranscript)
         });
         lastSubmittedReport = { id, category };
         renderReports();
         event.target.reset();
+        document.getElementById("voiceLanguage").value = preferredLanguage;
         clearVoiceReport();
         document.getElementById("photoPreview").removeAttribute("src");
         document.getElementById("photoPreview").classList.remove("visible");
@@ -4345,8 +4558,23 @@
     document.getElementById("dashboardTickets").addEventListener("click", handleQueueClick);
     document.getElementById("fieldTickets").addEventListener("click", handleQueueClick);
     document.getElementById("exportButton").addEventListener("click", exportRegister);
+    document.getElementById("annualVoids").addEventListener("input", updateVoidSimulator);
+    document.getElementById("exportCourtBundle").addEventListener("click", () => printDemoDocument("court"));
+    document.getElementById("exportBoardSummary").addEventListener("click", () => printDemoDocument("board"));
+    document.getElementById("auditCourtBundle").addEventListener("click", () => {
+        if (activeAuditReportId) printDemoDocument("court", activeAuditReportId);
+        else showNotice(t("noCases"));
+    });
+    document.getElementById("auditBoardSummary").addEventListener("click", () => printDemoDocument("board"));
     document.getElementById("closeAudit").addEventListener("click", closeAudit);
-    document.getElementById("printAudit").addEventListener("click", () => window.print());
+    document.getElementById("printAudit").addEventListener("click", () => {
+        document.body.classList.remove("bundle-print");
+        window.print();
+    });
+    window.addEventListener("afterprint", () => {
+        document.body.classList.remove("bundle-print");
+        document.getElementById("printDocument").replaceChildren();
+    });
     document.getElementById("auditBackdrop").addEventListener("click", event => {
         if (event.target.id === "auditBackdrop") closeAudit();
     });
@@ -4373,6 +4601,11 @@
     }
     applyLanguage();
     followInterfaceLanguage();
+    const restoredReport = lastSubmittedReport && reports.find(report => report.id === lastSubmittedReport.id);
+    if (restoredReport && Object.prototype.hasOwnProperty.call(reportTranslations, restoredReport.preferredLanguage)) {
+        document.getElementById("voiceLanguage").value = restoredReport.preferredLanguage;
+        syncReportLanguageTexts();
+    }
     syncViewToHash();
     window.setInterval(() => renderReports(false), 60 * 1000);
 </script>
