@@ -470,7 +470,7 @@
         <nav class="site-nav" aria-label="Page sections" data-i18n-aria-label="siteNavLabel">
             <a href="#overview" data-i18n="navOverview">Overview</a>
             <a href="#portals" data-i18n="navPortals">Role Portals</a>
-            <a href="#pilot" data-i18n="navPilot">90-Day Pilot</a>
+            <a href="#pilot" data-i18n="navPilot">30-Day Pilot</a>
         </nav>
         <div class="top-actions">
             <button class="utility-button language-button" id="languageToggle" type="button" aria-label="Switch language">
@@ -483,10 +483,26 @@
 
     <div id="landingPortal">
         <section class="hero" id="overview" aria-labelledby="heroTitle">
-            <div>
+            <div class="hero-content">
                 <p class="hero-eyebrow" data-i18n="heroEyebrow">Independent prototype · Not affiliated with CBH</p>
-                <h1 id="heroTitle" tabindex="-1" data-i18n="heroTitle">Protecting Tenants. Shielding Councils.</h1>
-                <p class="hero-lead" data-i18n="heroLead">A demonstration of how housing teams could hear every resident, see urgent hazards sooner and keep a clear record of what happened.</p>
+                <div class="hero-carousel" id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Featured capabilities" data-i18n-aria-label="carouselLabel">
+                    <div class="hero-slide" id="heroSlide" role="group" aria-roledescription="slide" aria-label="Slide 1 of 5">
+                        <h1 id="heroTitle" tabindex="-1">9-Language Voice &amp; Written Repairs Triage.</h1>
+                        <p class="hero-lead" id="heroLead">Explore voice and written reports in nine languages, with example English summaries and bilingual records stored in this browser. Translations are not verified legal records.</p>
+                    </div>
+                    <div class="carousel-controls">
+                        <button class="carousel-arrow" id="heroPrevious" type="button" aria-label="Previous slide" data-i18n-aria-label="carouselPrevious">‹</button>
+                        <div class="carousel-dots" id="heroDots" role="group" aria-label="Choose a slide" data-i18n-aria-label="carouselChoose">
+                            <button class="carousel-dot" type="button" data-slide="0" aria-label="Slide 1" aria-current="true"></button>
+                            <button class="carousel-dot" type="button" data-slide="1" aria-label="Slide 2"></button>
+                            <button class="carousel-dot" type="button" data-slide="2" aria-label="Slide 3"></button>
+                            <button class="carousel-dot" type="button" data-slide="3" aria-label="Slide 4"></button>
+                            <button class="carousel-dot" type="button" data-slide="4" aria-label="Slide 5"></button>
+                        </div>
+                        <button class="carousel-arrow" id="heroNext" type="button" aria-label="Next slide" data-i18n-aria-label="carouselNext">›</button>
+                        <button class="carousel-pause" id="heroPause" type="button" aria-pressed="false">Pause slides</button>
+                    </div>
+                </div>
                 <ul class="hero-features">
                     <li data-i18n="heroFeatureVoice">9-language voice triage</li>
                     <li data-i18n="heroFeatureAwaab">Awaab's Law compliance timers</li>
@@ -494,20 +510,28 @@
                 </ul>
                 <div class="hero-actions">
                     <a class="hero-cta" href="#tenant" data-i18n="heroPrimaryCta">Explore Live Prototype</a>
-                    <a class="hero-cta secondary" href="#pilot" data-i18n="heroSecondaryCta">90-Day Pilot Overview</a>
+                    <a class="hero-cta secondary" href="#pilot" data-i18n="heroSecondaryCta">30-Day Pilot Overview</a>
                 </div>
             </div>
-            <aside class="preview-card" aria-label="Simulated case preview" data-i18n-aria-label="previewLabel">
-                <p class="preview-eyebrow" data-i18n="previewLabel">Simulated case preview</p>
-                <dl class="preview-translation">
-                    <dt data-i18n="previewOriginalLabel">Tenant (Ukrainian)</dt>
-                    <dd lang="uk">«Опалення не працює, а в моєї трирічної дитини астма».</dd>
-                    <dt data-i18n="previewTranslationLabel">Technical English (sample translation)</dt>
-                    <dd lang="en">Total loss of heating. Child under 5 with a respiratory condition in the property; urgent attendance requested.</dd>
-                </dl>
+            <aside class="preview-card" aria-label="Simulated triage showcase" data-i18n-aria-label="showcaseLabel">
+                <div class="showcase-heading">
+                    <p class="preview-eyebrow" data-i18n="showcaseEngine">TRIAGE ENGINE</p>
+                    <span class="showcase-demo" data-i18n="showcaseDemo">DEMO · NOT LIVE</span>
+                </div>
+                <div class="showcase-wave" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="showcase-risk">
+                    <div class="showcase-gauge"><span>18<small>/25</small></span></div>
+                    <div>
+                        <strong data-i18n="showcaseRisk">HIGH RISK · EXAMPLE</strong>
+                        <p data-i18n="showcaseCountdown">24h countdown illustration</p>
+                        <span data-i18n="showcaseNote">Static simulation, not a live case or timer.</span>
+                    </div>
+                </div>
                 <div class="preview-footer">
-                    <span class="hact-badge">HACT API Ready</span>
-                    <span data-i18n="previewHactNote">Demo JSON preview only · HACT conformance not yet verified</span>
+                    <span class="hact-badge" data-i18n="showcaseHact">HACT JSON PREVIEW</span>
+                    <span data-i18n="previewHactNote">Demo only · no API connection or verified HACT conformance</span>
                 </div>
             </aside>
         </section>
@@ -540,21 +564,21 @@
         </section>
 
         <section class="landing-section" id="pilot" aria-labelledby="pilotHeading">
-            <h2 id="pilotHeading" data-i18n="pilotOverviewHeading">90-Day Pilot Overview</h2>
+            <h2 id="pilotHeading" data-i18n="pilotOverviewHeading">30-Day Pilot Overview</h2>
             <p data-i18n="pilotOverviewIntro">A proposed outline for discussion. No pilot has been agreed with CBH or any council.</p>
             <ol class="pilot-grid">
                 <li>
-                    <span class="pilot-days" data-i18n="pilotPhase1Days">Days 1–30</span>
+                    <span class="pilot-days" data-i18n="pilotPhase1Days">Days 1–7</span>
                     <h3 data-i18n="pilotPhase1Title">Discovery and governance</h3>
                     <p data-i18n="pilotPhase1Desc">Agree repair workflows and success measures, then complete information-governance, security and accessibility reviews.</p>
                 </li>
                 <li>
-                    <span class="pilot-days" data-i18n="pilotPhase2Days">Days 31–60</span>
+                    <span class="pilot-days" data-i18n="pilotPhase2Days">Days 8–23</span>
                     <h3 data-i18n="pilotPhase2Title">Supervised trial</h3>
                     <p data-i18n="pilotPhase2Desc">Test with officers and operatives using fictional data. Live tenant data only after registrations, certification and data-processing terms are in place.</p>
                 </li>
                 <li>
-                    <span class="pilot-days" data-i18n="pilotPhase3Days">Days 61–90</span>
+                    <span class="pilot-days" data-i18n="pilotPhase3Days">Days 24–30</span>
                     <h3 data-i18n="pilotPhase3Title">Evaluation and decision</h3>
                     <p data-i18n="pilotPhase3Desc">Review triage time, language uptake and record quality against the agreed measures, then decide whether to continue.</p>
                 </li>
@@ -1011,21 +1035,68 @@
     const STORAGE_KEY = "civicguard_cbh_compliance_demo_v1";
     const DAY = 24 * 60 * 60 * 1000;
     const PREVENTED_CALLOUT_VALUE = 120;
+    const heroSlides = {
+        en: [
+            {
+                title: "9-Language Voice & Written Repairs Triage.",
+                description: "Explore voice and written reports in nine languages, with example English summaries and bilingual records stored in this browser. Translations are not verified legal records."
+            },
+            {
+                title: "Automated Hazard Scoring & Statutory Countdown Automation.",
+                description: "See illustrative 0–25 risk scores, 24-hour and 7-day demo countdowns and team routing. The prototype does not send escalation alerts or determine legal compliance."
+            },
+            {
+                title: "Ombudsman Audit Shield & Timestamped Evidence.",
+                description: "Explore timestamped demo records and printable Disrepair Court Bundle previews. Photos are not verified and the exports are not official evidence."
+            },
+            {
+                title: "Field Operative Start & Completion Automation.",
+                description: "Explore locally recorded job updates and tenant repair status. The prototype does not send live notifications or verify resident sign-off."
+            },
+            {
+                title: "Void Property Fast-Turnaround Automation.",
+                description: "Explore an illustrative void-turnaround calculator and possible digital workflows. Faster handovers and additional rental income are not guaranteed."
+            }
+        ],
+        tr: [
+            {
+                title: "9 Dilde Sesli ve Yazılı Arıza Bildirimi.",
+                description: "Dokuz dilde sesli ve yazılı bildirimleri, örnek İngilizce özetleri ve bu tarayıcıda saklanan çift dilli kayıtları keşfedin. Çeviriler doğrulanmış hukuki kayıt değildir."
+            },
+            {
+                title: "Otomatik Risk Puanlama ve Geri Sayım Otomasyonu.",
+                description: "Örnek 0–25 risk puanlarını, 24 saatlik ve 7 günlük demo sayaçlarını ve ekip yönlendirmesini görün. Prototip üst kademe uyarısı göndermez veya yasal uyumluluğu belirlemez."
+            },
+            {
+                title: "Ombudsman Denetim Kalkanı ve Zaman Damgalı Kanıt.",
+                description: "Zaman damgalı demo kayıtlarını ve yazdırılabilir dava dosyası önizlemelerini inceleyin. Fotoğraflar doğrulanmaz ve çıktılar resmi kanıt değildir."
+            },
+            {
+                title: "Saha Ekipleri Arıza Başlangıç ve Tamamlama Otomasyonu.",
+                description: "Yerel iş güncellemelerini ve kiracının onarım durumunu inceleyin. Prototip canlı bildirim göndermez veya kiracı onayını doğrulamaz."
+            },
+            {
+                title: "Kiralık Evlerin Boş Kalma Süresini Düşürme Otomasyonu.",
+                description: "Örnek boş konut devir hesaplayıcısını ve olası dijital iş akışlarını keşfedin. Daha hızlı teslim veya ek kira geliri garanti edilmez."
+            }
+        ]
+    };
     const translations = {
         en: {
             brandSuffix: "Housing Compliance", tagline: "Protecting Tenants. Shielding Councils.",
             secondaryValue: "Awaab’s Law compliance and disrepair risk prevention for UK social housing.",
-            siteNavLabel: "Page sections", navOverview: "Overview", navPortals: "Role Portals", navPilot: "90-Day Pilot",
+            siteNavLabel: "Page sections", navOverview: "Overview", navPortals: "Role Portals", navPilot: "30-Day Pilot",
             launchDemo: "Launch Interactive Demo", backHome: "← Back to Home",
             heroEyebrow: "Independent prototype · Not affiliated with CBH",
-            heroTitle: "Protecting Tenants. Shielding Councils.",
-            heroLead: "A demonstration of how housing teams could hear every resident, see urgent hazards sooner and keep a clear record of what happened.",
             heroFeatureVoice: "9-language voice triage", heroFeatureAwaab: "Awaab's Law compliance timers",
             heroFeatureAudit: "Ombudsman Audit Shield records",
-            heroPrimaryCta: "Explore Live Prototype", heroSecondaryCta: "90-Day Pilot Overview",
-            previewLabel: "Simulated case preview",
-            previewOriginalLabel: "Tenant (Ukrainian)", previewTranslationLabel: "Technical English (sample translation)",
-            previewHactNote: "Demo JSON preview only · HACT conformance not yet verified",
+            heroPrimaryCta: "Explore Live Prototype", heroSecondaryCta: "30-Day Pilot Overview",
+            carouselLabel: "Featured capabilities", carouselPrevious: "Previous slide", carouselNext: "Next slide",
+            carouselChoose: "Choose a slide", carouselPause: "Pause slides", carouselResume: "Resume slides",
+            showcaseLabel: "Simulated triage showcase", showcaseEngine: "TRIAGE ENGINE",
+            showcaseDemo: "DEMO · NOT LIVE", showcaseRisk: "HIGH RISK · EXAMPLE",
+            showcaseCountdown: "24h countdown illustration", showcaseNote: "Static simulation, not a live case or timer.",
+            showcaseHact: "HACT JSON PREVIEW", previewHactNote: "Demo only · no API connection or verified HACT conformance",
             landingPortalsHeading: "Choose a portal",
             landingPortalsIntro: "Choose a role to explore the prototype. All records and activity are examples.",
             portalTenantDesc: "Try voice input, photo uploads and optional guides. Reports stay in this browser and are not sent to CBH.",
@@ -1033,13 +1104,13 @@
             portalOperativeDesc: "View sample assignments and updates. No live jobs are dispatched and contractors are not verified.",
             portalCorporateDesc: "See what the prototype includes and what is unverified. It is not legal advice or a compliance assessment.",
             portalOpen: "Open Portal →",
-            pilotOverviewHeading: "90-Day Pilot Overview",
+            pilotOverviewHeading: "30-Day Pilot Overview",
             pilotOverviewIntro: "A proposed outline for discussion. No pilot has been agreed with CBH or any council.",
-            pilotPhase1Days: "Days 1–30", pilotPhase1Title: "Discovery and governance",
+            pilotPhase1Days: "Days 1–7", pilotPhase1Title: "Discovery and governance",
             pilotPhase1Desc: "Agree repair workflows and success measures, then complete information-governance, security and accessibility reviews.",
-            pilotPhase2Days: "Days 31–60", pilotPhase2Title: "Supervised trial",
+            pilotPhase2Days: "Days 8–23", pilotPhase2Title: "Supervised trial",
             pilotPhase2Desc: "Test with officers and operatives using fictional data. Live tenant data only after registrations, certification and data-processing terms are in place.",
-            pilotPhase3Days: "Days 61–90", pilotPhase3Title: "Evaluation and decision",
+            pilotPhase3Days: "Days 24–30", pilotPhase3Title: "Evaluation and decision",
             pilotPhase3Desc: "Review triage time, language uptake and record quality against the agreed measures, then decide whether to continue.",
             landingDisclaimer: "Demonstration only: not a live service, not legal advice and not connected to CBH. Scores, timers and translations are simulated.",
             corporateFooterHeading: "Corporate and regulatory information",
@@ -1247,17 +1318,18 @@
         tr: {
             brandSuffix: "Konut Uyumluluğu", tagline: "Kiracıları Korur. Belediyelere Kalkan Olur.",
             secondaryValue: "Birleşik Krallık sosyal konutları için Awaab Yasası uyumu ve onarım ihtilafı riskinin önlenmesi.",
-            siteNavLabel: "Sayfa bölümleri", navOverview: "Genel Bakış", navPortals: "Rol Portalları", navPilot: "90 Günlük Pilot",
+            siteNavLabel: "Sayfa bölümleri", navOverview: "Genel Bakış", navPortals: "Rol Portalları", navPilot: "30 Günlük Pilot",
             launchDemo: "Etkileşimli Demoyu Başlat", backHome: "← Ana Sayfaya Dön",
             heroEyebrow: "Bağımsız prototip · CBH ile bağlantısı yoktur",
-            heroTitle: "Kiracıları Korur. Belediyelere Kalkan Olur.",
-            heroLead: "Konut ekiplerinin her kiracıyı nasıl duyabileceğini, acil tehlikeleri nasıl daha erken görebileceğini ve olanların net kaydını nasıl tutabileceğini gösteren bir demo.",
             heroFeatureVoice: "9 dilde sesli ön değerlendirme", heroFeatureAwaab: "Awaab's Law uyum sayaçları",
             heroFeatureAudit: "Ombudsman Denetim Kalkanı kayıtları",
-            heroPrimaryCta: "Canlı Prototipi Keşfet", heroSecondaryCta: "90 Günlük Pilot Özeti",
-            previewLabel: "Simüle vaka önizlemesi",
-            previewOriginalLabel: "Kiracı (Ukraynaca)", previewTranslationLabel: "Teknik İngilizce (örnek çeviri)",
-            previewHactNote: "Yalnızca demo JSON önizlemesi · HACT uyumu henüz doğrulanmadı",
+            heroPrimaryCta: "Canlı Prototipi Keşfet", heroSecondaryCta: "30 Günlük Pilot Özeti",
+            carouselLabel: "Öne çıkan özellikler", carouselPrevious: "Önceki slayt", carouselNext: "Sonraki slayt",
+            carouselChoose: "Slayt seçin", carouselPause: "Slaytları duraklat", carouselResume: "Slaytları devam ettir",
+            showcaseLabel: "Örnek ön değerlendirme gösterimi", showcaseEngine: "ÖN DEĞERLENDİRME",
+            showcaseDemo: "DEMO · CANLI DEĞİL", showcaseRisk: "YÜKSEK RİSK · ÖRNEK",
+            showcaseCountdown: "24 saatlik sayaç gösterimi", showcaseNote: "Sabit simülasyon; gerçek vaka veya sayaç değildir.",
+            showcaseHact: "HACT JSON ÖNİZLEME", previewHactNote: "Yalnızca demo · API bağlantısı veya doğrulanmış HACT uyumu yoktur",
             landingPortalsHeading: "Bir portal seçin",
             landingPortalsIntro: "Prototipi keşfetmek için rol seçin. Tüm kayıtlar ve etkinlikler örnektir.",
             portalTenantDesc: "Sesli bildirimi, fotoğraf yüklemeyi ve isteğe bağlı rehberleri deneyin. Bildirimler bu tarayıcıda kalır; CBH'ye gönderilmez.",
@@ -1265,13 +1337,13 @@
             portalOperativeDesc: "Örnek atamaları ve güncellemeleri görün. Canlı iş atanmaz, yüklenici yetkinliği doğrulanmaz.",
             portalCorporateDesc: "Prototipin içeriğini ve doğrulanmamış noktaları inceleyin. Hukuki tavsiye veya uyumluluk değerlendirmesi değildir.",
             portalOpen: "Portalı Aç →",
-            pilotOverviewHeading: "90 Günlük Pilot Özeti",
+            pilotOverviewHeading: "30 Günlük Pilot Özeti",
             pilotOverviewIntro: "Görüşme amaçlı öneri taslağıdır. CBH veya herhangi bir belediye ile üzerinde anlaşılmış bir pilot yoktur.",
-            pilotPhase1Days: "1–30. günler", pilotPhase1Title: "Keşif ve yönetişim",
+            pilotPhase1Days: "1–7. günler", pilotPhase1Title: "Keşif ve yönetişim",
             pilotPhase1Desc: "Onarım iş akışları ve başarı ölçütleri belirlenir; bilgi yönetişimi, güvenlik ve erişilebilirlik incelemeleri tamamlanır.",
-            pilotPhase2Days: "31–60. günler", pilotPhase2Title: "Gözetimli deneme",
+            pilotPhase2Days: "8–23. günler", pilotPhase2Title: "Gözetimli deneme",
             pilotPhase2Desc: "Görevliler ve saha ekipleriyle kurgusal verilerle test edilir. Gerçek kiracı verisi yalnızca kayıtlar, sertifikasyon ve veri işleme koşulları tamamlandıktan sonra kullanılır.",
-            pilotPhase3Days: "61–90. günler", pilotPhase3Title: "Değerlendirme ve karar",
+            pilotPhase3Days: "24–30. günler", pilotPhase3Title: "Değerlendirme ve karar",
             pilotPhase3Desc: "Ön değerlendirme süresi, dil kullanımı ve kayıt kalitesi ölçütlere göre incelenir; ardından devam kararı verilir.",
             landingDisclaimer: "Yalnızca gösterim amaçlıdır: canlı hizmet veya hukuki tavsiye değildir ve CBH'ye bağlı değildir. Puanlar, sayaçlar ve çeviriler simülasyondur.",
             corporateFooterHeading: "Kurumsal ve mevzuat bilgileri",
@@ -1943,6 +2015,7 @@
         document.getElementById("languageCurrent").textContent = language.toUpperCase();
         document.getElementById("languageToggle").setAttribute("aria-label", language === "en" ? "Switch language to Turkish" : "Dili İngilizceye değiştir");
         document.getElementById("photoPreview").alt = language === "en" ? "Selected photo preview" : "Seçilen fotoğraf önizlemesi";
+        renderHeroSlide(false);
         syncVoiceLabels();
         syncReportLanguageTexts();
         updateCategoryFeatures();
@@ -4323,6 +4396,65 @@
             showNotice(t("workflowUpdated"), "success");
         }
     }
+
+    let heroIndex = 0;
+    const heroMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let heroPaused = heroMotion.matches;
+    let heroHovered = false;
+    function renderHeroSlide(animate = true) {
+        const slide = heroSlides[language][heroIndex];
+        const panel = document.getElementById("heroSlide");
+        document.getElementById("heroTitle").textContent = slide.title;
+        document.getElementById("heroLead").textContent = slide.description;
+        document.getElementById("heroCarousel").setAttribute("aria-roledescription", language === "tr" ? "slayt gösterisi" : "carousel");
+        panel.setAttribute("aria-roledescription", language === "tr" ? "slayt" : "slide");
+        panel.setAttribute("aria-label", language === "tr" ? `${heroIndex + 1} / 5. slayt` : `Slide ${heroIndex + 1} of 5`);
+        panel.classList.remove("slide-enter");
+        if (animate) {
+            void panel.offsetWidth;
+            panel.classList.add("slide-enter");
+        }
+        document.querySelectorAll("#heroDots [data-slide]").forEach((dot, index) => {
+            const label = language === "tr" ? `${index + 1}. slayt` : `Slide ${index + 1}`;
+            dot.setAttribute("aria-label", `${label}: ${heroSlides[language][index].title}`);
+            if (index === heroIndex) dot.setAttribute("aria-current", "true");
+            else dot.removeAttribute("aria-current");
+        });
+        const pause = document.getElementById("heroPause");
+        pause.textContent = t(heroPaused ? "carouselResume" : "carouselPause");
+        pause.setAttribute("aria-pressed", String(heroPaused));
+    }
+    function selectHeroSlide(index) {
+        heroIndex = (index + heroSlides.en.length) % heroSlides.en.length;
+        renderHeroSlide();
+    }
+    const hero = document.getElementById("overview");
+    hero.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") heroHovered = true; });
+    hero.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") heroHovered = false; });
+    document.getElementById("heroPrevious").addEventListener("click", () => selectHeroSlide(heroIndex - 1));
+    document.getElementById("heroNext").addEventListener("click", () => selectHeroSlide(heroIndex + 1));
+    document.getElementById("heroDots").addEventListener("click", event => {
+        const dot = event.target.closest("button[data-slide]");
+        if (dot) selectHeroSlide(Number(dot.dataset.slide));
+    });
+    document.getElementById("heroPause").addEventListener("click", () => {
+        heroPaused = !heroPaused;
+        renderHeroSlide(false);
+    });
+    const onHeroMotionChange = event => {
+        if (event.matches) {
+            heroPaused = true;
+            renderHeroSlide(false);
+        }
+    };
+    if (typeof heroMotion.addEventListener === "function") heroMotion.addEventListener("change", onHeroMotionChange);
+    else heroMotion.addListener(onHeroMotionChange);
+    window.setInterval(() => {
+        if (!heroPaused && !heroHovered && !hero.contains(document.activeElement) &&
+            !document.hidden && !document.getElementById("landingPortal").hidden) {
+            selectHeroSlide(heroIndex + 1);
+        }
+    }, 6500);
 
     const savedState = loadState();
     reports = savedState.reports;

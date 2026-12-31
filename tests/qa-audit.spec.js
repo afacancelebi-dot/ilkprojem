@@ -87,13 +87,113 @@ async function openGuide(page) {
 }
 
 test("landing page shows only the hero and four role cards", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
-    await expect(page.getByRole("heading", { level: 1, name: "Protecting Tenants. Shielding Councils." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "9-Language Voice & Written Repairs Triage." })).toBeVisible();
     await expect(page.locator(".portal-card")).toHaveCount(4);
     for (const id of ["#tenantView", "#dashboardView", "#fieldView", "#corporateView"]) {
         await expect(page.locator(id)).toBeHidden();
     }
     await expectNoBrokenImages(page);
+});
+
+test("hero slides support navigation, English and Turkish", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    const titles = {
+        en: [
+            "9-Language Voice & Written Repairs Triage.",
+            "Automated Hazard Scoring & Statutory Countdown Automation.",
+            "Ombudsman Audit Shield & Timestamped Evidence.",
+            "Field Operative Start & Completion Automation.",
+            "Void Property Fast-Turnaround Automation."
+        ],
+        tr: [
+            "9 Dilde Sesli ve Yazılı Arıza Bildirimi.",
+            "Otomatik Risk Puanlama ve Geri Sayım Otomasyonu.",
+            "Ombudsman Denetim Kalkanı ve Zaman Damgalı Kanıt.",
+            "Saha Ekipleri Arıza Başlangıç ve Tamamlama Otomasyonu.",
+            "Kiralık Evlerin Boş Kalma Süresini Düşürme Otomasyonu."
+        ]
+    };
+    const dots = page.locator("#heroDots button");
+    await expect(dots).toHaveCount(5);
+    await expect(page.locator("#heroPause")).toHaveAttribute("aria-pressed", "true");
+    const englishDescriptions = [];
+    for (let index = 0; index < 5; index++) {
+        await dots.nth(index).click();
+        await expect(page.locator("#heroTitle")).toHaveText(titles.en[index]);
+        await expect(dots.nth(index)).toHaveAttribute("aria-current", "true");
+        englishDescriptions.push(await page.locator("#heroLead").innerText());
+    }
+    await page.click("#languageToggle");
+    for (let index = 0; index < 5; index++) {
+        await dots.nth(index).click();
+        await expect(page.locator("#heroTitle")).toHaveText(titles.tr[index]);
+        expect(await page.locator("#heroLead").innerText()).not.toBe(englishDescriptions[index]);
+    }
+    await page.click("#heroNext");
+    await expect(page.locator("#heroTitle")).toHaveText(titles.tr[0]);
+    await page.click("#heroPrevious");
+    await expect(page.locator("#heroTitle")).toHaveText(titles.tr[4]);
+    await expect(page.locator(".pilot-days")).toHaveText(["1–7. günler", "8–23. günler", "24–30. günler"]);
+});
+
+test("hero rotates automatically and pauses on hover or request", async ({ page }) => {
+    await page.clock.install();
+    await open(page);
+    await page.clock.fastForward(6500);
+    await expect(page.locator("#heroTitle")).toHaveText("Automated Hazard Scoring & Statutory Countdown Automation.");
+    await page.locator("#overview").hover();
+    await page.clock.fastForward(13000);
+    await expect(page.locator("#heroTitle")).toHaveText("Automated Hazard Scoring & Statutory Countdown Automation.");
+    await page.locator("#languageToggle").hover();
+    await page.locator("#heroNext").focus();
+    await page.clock.fastForward(6500);
+    await expect(page.locator("#heroTitle")).toHaveText("Automated Hazard Scoring & Statutory Countdown Automation.");
+    await page.locator("#languageToggle").focus();
+    await page.clock.fastForward(6500);
+    await expect(page.locator("#heroTitle")).toHaveText("Ombudsman Audit Shield & Timestamped Evidence.");
+    await page.click("#heroPause");
+    await page.locator("#languageToggle").hover();
+    await page.locator("#languageToggle").focus();
+    await page.clock.fastForward(13000);
+    await expect(page.locator("#heroTitle")).toHaveText("Ombudsman Audit Shield & Timestamped Evidence.");
+    await expect(page.locator("#heroPause")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("hero carousel remains usable on a mobile viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    await page.locator("#heroDots button").last().click();
+    await expect(page.locator("#heroTitle")).toHaveText("Void Property Fast-Turnaround Automation.");
+    await expect(page.locator(".showcase-demo")).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+});
+
+test("tenant photo preview is hidden until a photo is selected", async ({ page }) => {
+    await open(page, "#tenant");
+    const preview = page.locator("#photoPreview");
+    await expect(preview).toBeHidden();
+    const png = await page.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 2;
+        canvas.height = 2;
+        return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await page.locator("#photo").setInputFiles({
+        name: "sample.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(png, "base64")
+    });
+    await expect(preview).toBeVisible();
+    await page.locator("#photo").setInputFiles([]);
+    await expect(preview).toBeHidden();
 });
 
 test("every portal opens on its own and returns home", async ({ page }) => {
