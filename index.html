@@ -215,6 +215,14 @@
         .no-access-log button { white-space: normal; }
         .no-access-log ul { padding-inline-start: 20px; }
         .no-access-log li + li { margin-top: 10px; }
+        .safety-planning-alert { margin-top: 10px; padding: 10px 12px; border-left: 4px solid #F47738; border-radius: 4px; background: #FFF3E8; color: #7C2D12; font-size: .78rem; }
+        .safety-planning-alert strong { display: block; }
+        .sample-closure { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); font-size: .78rem; }
+        .sample-closure h3 { margin: 0; color: var(--navy); font-size: .88rem; }
+        .sample-closure p { margin: 6px 0; }
+        .sample-closure select { max-width: 300px; margin: 5px 0 8px; }
+        .sample-closure button { white-space: normal; }
+        .sample-closure-preview { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
         .status-chip { color: var(--green); font-size: .73rem; font-weight: 750; }
         .workflow-toolbar, .dashboard-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 13px; }
         .workflow-toolbar { grid-template-columns: minmax(220px, 1fr) 2fr; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
@@ -1559,7 +1567,18 @@
             noAccessReceipt: "Simulated read receipt (not verified)",
             noAccessChooseError: "Choose the tenant's language before simulating a no-access visit.",
             noAccessSaved: "Simulated no-access event recorded locally; no message was sent.",
-            noAccessActivity: "Simulated no-access visit; no message was sent."
+            noAccessActivity: "Simulated no-access visit; no message was sent.",
+            safetyPlanningTitle: "Big 6 Safety Compliance Alert: Combine with Annual CP12 Gas / EICR Check (Save 1 Visit)",
+            safetyPlanningNote: "Demo planning prompt only: check whether a gas safety check or EICR is due and whether a suitably qualified professional can combine visits. Gas checks are generally annual; EICR intervals vary. Do not delay urgent repairs or safety checks. A saved visit is not guaranteed.",
+            sampleClosureTitle: "15s Voice-to-Compliance Note",
+            sampleClosureNote: "Demo only: a fixed example is used; no audio is recorded or transcribed. The English draft and its example translation are not an official or verified record and do not close the job.",
+            sampleClosureLanguage: "Tenant language for example translation",
+            sampleClosureButton: "Create sample voice closure note",
+            sampleClosureVoice: "Example voice note (not recorded)",
+            sampleClosureEnglish: "Example formal English closure draft",
+            sampleClosureTenant: "Example translation for tenant",
+            sampleClosureChooseError: "Choose the tenant's language to create the example note.",
+            sampleClosureSaved: "Example closure draft saved locally; the job has not been closed."
         },
         tr: {
             flowTitle: "Kiracı bildiriminden belediye incelemesine",
@@ -1603,7 +1622,18 @@
             noAccessReceipt: "Simüle okundu damgası (doğrulanmadı)",
             noAccessChooseError: "Erişimsiz ziyareti simüle etmeden önce kiracının dilini seçin.",
             noAccessSaved: "Simüle erişimsiz ziyaret yerel olarak kaydedildi; mesaj gönderilmedi.",
-            noAccessActivity: "Simüle erişimsiz ziyaret; mesaj gönderilmedi."
+            noAccessActivity: "Simüle erişimsiz ziyaret; mesaj gönderilmedi.",
+            safetyPlanningTitle: "Big 6 Güvenlik Uyumluluğu Uyarısı: Yıllık CP12 Gaz / EICR Kontrolü ile Birleştir (1 Ziyaret Tasarrufu)",
+            safetyPlanningNote: "Yalnızca demo planlama önerisi: Gaz güvenlik kontrolü veya EICR zamanının gelip gelmediğini ve uygun yetkinlikte bir uzmanın ziyaretleri birleştirip birleştiremeyeceğini doğrulayın. Gaz kontrolleri genellikle yıllıktır; EICR aralıkları değişir. Acil onarımları veya güvenlik kontrollerini geciktirmeyin. Ziyaret tasarrufu garanti değildir.",
+            sampleClosureTitle: "15s Voice-to-Compliance Note",
+            sampleClosureNote: "Yalnızca demo: Hazır bir örnek kullanılır; ses kaydedilmez veya yazıya dökülmez. İngilizce taslak ve örnek çeviri resmi veya doğrulanmış kayıt değildir ve işi kapatmaz.",
+            sampleClosureLanguage: "Örnek çeviri için kiracı dili",
+            sampleClosureButton: "Örnek sesli kapanış notu oluştur",
+            sampleClosureVoice: "Örnek sesli not (kaydedilmedi)",
+            sampleClosureEnglish: "Örnek resmi İngilizce kapanış taslağı",
+            sampleClosureTenant: "Kiracı için örnek çeviri",
+            sampleClosureChooseError: "Örnek notu oluşturmak için kiracının dilini seçin.",
+            sampleClosureSaved: "Örnek kapanış taslağı yerel olarak kaydedildi; iş kapatılmadı."
         }
     };
     const categoryNames = {
@@ -3515,6 +3545,41 @@
         "hi-IN": "मरम्मत के लिए आने पर हम आपके घर में प्रवेश नहीं कर सके। कृपया दूसरी तारीख तय करने के लिए अपने मकान मालिक से संपर्क करें।",
         "ar-SA": "لم نتمكن من دخول منزلك أثناء زيارة الإصلاح. يرجى التواصل مع المؤجر لتحديد موعد آخر."
     };
+    const sampleClosureVoice = "We visited. I'll document the findings, work carried out and any follow-up.";
+    const sampleClosureDrafts = {
+        "en-GB": "Visit outcome: [enter verified findings]. Work carried out: [enter details]. Safety checks and follow-up: [enter verified details].",
+        "tr-TR": "Ziyaret sonucu: [doğrulanmış bulguları girin]. Yapılan iş: [ayrıntıları girin]. Güvenlik kontrolleri ve takip: [doğrulanmış ayrıntıları girin].",
+        "pl-PL": "Wynik wizyty: [wpisz zweryfikowane ustalenia]. Wykonane prace: [wpisz szczegóły]. Kontrole bezpieczeństwa i dalsze działania: [wpisz zweryfikowane szczegóły].",
+        "uk-UA": "Результат візиту: [вкажіть перевірені результати]. Виконані роботи: [вкажіть подробиці]. Перевірки безпеки та подальші дії: [вкажіть перевірені подробиці].",
+        "ru-RU": "Результат визита: [укажите проверенные результаты]. Выполненные работы: [укажите подробности]. Проверки безопасности и дальнейшие действия: [укажите проверенные подробности].",
+        "ro-RO": "Rezultatul vizitei: [introdu constatările verificate]. Lucrările efectuate: [introdu detaliile]. Verificări de siguranță și măsuri ulterioare: [introdu detaliile verificate].",
+        "pt-PT": "Resultado da visita: [introduza as conclusões verificadas]. Trabalhos efetuados: [introduza os detalhes]. Verificações de segurança e acompanhamento: [introduza os detalhes verificados].",
+        "hi-IN": "दौरे का परिणाम: [सत्यापित निष्कर्ष दर्ज करें]। किया गया कार्य: [विवरण दर्ज करें]। सुरक्षा जाँच और आगे की कार्रवाई: [सत्यापित विवरण दर्ज करें]।",
+        "ar-SA": "نتيجة الزيارة: [أدخل النتائج التي تم التحقق منها]. العمل المنجز: [أدخل التفاصيل]. فحوصات السلامة والمتابعة: [أدخل التفاصيل التي تم التحقق منها]."
+    };
+    function sampleClosurePreview(locale) {
+        return `<p><strong>${escapeHtml(uiText("sampleClosureVoice"))}:</strong> <span lang="en-GB">${escapeHtml(sampleClosureVoice)}</span></p>
+            <p><strong>${escapeHtml(uiText("sampleClosureEnglish"))}:</strong> <span lang="en-GB">${escapeHtml(sampleClosureDrafts["en-GB"])}</span></p>
+            <p><strong>${escapeHtml(uiText("sampleClosureTenant"))} (${escapeHtml(getVoiceLanguageName(locale))}):</strong>
+                <span lang="${escapeHtml(locale)}" dir="${locale === "ar-SA" ? "rtl" : "ltr"}">${escapeHtml(sampleClosureDrafts[locale])}</span></p>`;
+    }
+    function sampleClosureMarkup(report) {
+        const locale = report.sampleClosureLanguage;
+        const hasPreview = typeof sampleClosureDrafts[locale] === "string";
+        const selected = hasPreview ? locale : (report.preferredLanguage || report.voiceLanguage);
+        const selectId = `field-sample-closure-language-${escapeHtml(report.id)}`;
+        return `<section class="sample-closure" aria-labelledby="${selectId}-title">
+            <h3 id="${selectId}-title">${escapeHtml(uiText("sampleClosureTitle"))}</h3>
+            <p>${escapeHtml(uiText("sampleClosureNote"))}</p>
+            <label class="field-label" for="${selectId}">${escapeHtml(uiText("sampleClosureLanguage"))}</label>
+            <select class="field-control compact" id="${selectId}" data-closure-language>
+                <option value="">${escapeHtml(uiText("noAccessChooseLanguage"))}</option>
+                ${Object.keys(sampleClosureDrafts).map(item => `<option value="${item}" ${item === selected ? "selected" : ""}>${escapeHtml(getVoiceLanguageName(item))} (${item})</option>`).join("")}
+            </select>
+            <button class="small-button" type="button" data-action="sample-closure" data-report-id="${escapeHtml(report.id)}">${escapeHtml(uiText("sampleClosureButton"))}</button>
+            <div class="sample-closure-preview" data-closure-preview role="status" aria-live="polite" ${hasPreview ? "" : "hidden"}>${hasPreview ? sampleClosurePreview(locale) : ""}</div>
+        </section>`;
+    }
     function normalizeLocation(value) {
         return typeof value === "string" ? value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ") : "";
     }
@@ -3697,6 +3762,7 @@
             ${dispatchBadge}
             <div class="ticket-category">${showVoiceOriginal ? `<span class="work-code-badge">[${escapeHtml(workCode)}]</span>` : ""}${escapeHtml(category)}</div>
             <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
+            ${viewKey === "field" ? `<div class="safety-planning-alert" role="note"><strong>${escapeHtml(uiText("safetyPlanningTitle"))}</strong>${escapeHtml(uiText("safetyPlanningNote"))}</div>` : ""}
             ${listenEnglishButton}
             ${workOrderMarkup}
             ${dispatchSlaBar}
@@ -3706,6 +3772,7 @@
             ${ticketMeta}
             ${photo}
             ${ticketActions}
+            ${viewKey === "field" ? sampleClosureMarkup(report) : ""}
             ${workflowControls}
             ${showVoiceOriginal ? noAccessMarkup(report, viewKey) : ""}
             ${activityHistory}
@@ -4016,6 +4083,23 @@
             const originalText = button.parentElement.querySelector(".original-transcript-text");
             originalText.hidden = !originalText.hidden;
             button.textContent = t(originalText.hidden ? "showOriginal" : "hideOriginal");
+            return;
+        }
+        if (button.dataset.action === "sample-closure" && button.closest("#fieldTickets")) {
+            const section = button.closest(".sample-closure");
+            const select = section.querySelector("[data-closure-language]");
+            const locale = select.value;
+            if (typeof sampleClosureDrafts[locale] !== "string") {
+                showNotice(uiText("sampleClosureChooseError"));
+                select.focus();
+                return;
+            }
+            report.sampleClosureLanguage = locale;
+            const saved = saveState();
+            const preview = section.querySelector("[data-closure-preview]");
+            preview.innerHTML = sampleClosurePreview(locale);
+            preview.hidden = false;
+            if (saved) showNotice(uiText("sampleClosureSaved"), "success");
             return;
         }
         if (button.dataset.action === "simulate-no-access") {
