@@ -135,6 +135,14 @@
         .file-control { padding: 9px; font-size: .82rem; }
         .photo-preview { display: none; max-width: 100%; max-height: 185px; margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; object-fit: contain; }
         .photo-preview.visible { display: block; }
+        .support-card { margin: 14px 0; padding: 14px 16px; border: 1px solid #B1B4B6; border-left: 4px solid var(--green); border-radius: 6px; background: var(--mint); }
+        .support-card h2 { margin: 0; color: var(--navy); font-size: .95rem; }
+        .support-card p { margin: 6px 0; font-size: .84rem; }
+        .support-card a { color: #005A30; font-size: .84rem; font-weight: 700; }
+        .photo-triage { margin-top: 10px; }
+        .photo-triage-badges { display: flex; flex-wrap: wrap; gap: 7px; }
+        .photo-triage-badge { padding: 5px 8px; border: 1px solid #B1B4B6; border-radius: 4px; background: var(--canvas); color: var(--navy); font-size: .75rem; font-weight: 700; }
+        .photo-triage .field-hint { margin: 6px 0 0; }
         .queue-tools { display: flex; align-items: center; gap: 8px; }
         .small-button { width: auto; margin: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--navy); font-size: .76rem; font-weight: 700; white-space: nowrap; }
         .small-button:hover { background: #f3f7fa; }
@@ -199,6 +207,14 @@
         .ticket-photo { display: block; width: 100%; max-height: 210px; margin-top: 11px; border-radius: 7px; background: #f3f6f9; object-fit: contain; }
         .ticket-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
         .ticket-actions .audit-button { border-color: #b6d8c8; background: #ECFDF5; color: #16325C; }
+        .repeat-fault-alert { margin-top: 10px; padding: 9px 11px; border-left: 4px solid #D4351C; border-radius: 4px; background: #FCE8E6; color: #7A271A; font-size: .78rem; }
+        .repeat-fault-alert strong { display: block; }
+        .no-access-log { margin: 10px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); font-size: .78rem; }
+        .no-access-log p { margin: 6px 0; }
+        .no-access-log select { max-width: 300px; margin: 5px 0 8px; }
+        .no-access-log button { white-space: normal; }
+        .no-access-log ul { padding-inline-start: 20px; }
+        .no-access-log li + li { margin-top: 10px; }
         .status-chip { color: var(--green); font-size: .73rem; font-weight: 750; }
         .workflow-toolbar, .dashboard-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 13px; }
         .workflow-toolbar { grid-template-columns: minmax(220px, 1fr) 2fr; align-items: end; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); }
@@ -513,7 +529,7 @@
                 </a>
                 <a class="portal-card" href="#officer">
                     <h3 data-i18n="dashboardTab">Council Officer Dashboard</h3>
-                    <p data-i18n="portalOfficerDesc">Review sample reports and risk scores. There is no live property history or repeat-fault detection.</p>
+                    <p data-i18n="portalOfficerDesc">Review sample reports, risk scores and possible repeat locations in local demo data. There is no live property history.</p>
                     <span data-i18n="portalOpen">Open Portal →</span>
                 </a>
                 <a class="portal-card" href="#operative">
@@ -663,6 +679,11 @@
                     </div>
                 </div>
                 <p class="field-hint" data-i18n="guideAvailabilityNote">An optional visual and audio guide opens for heating, boiler and hot water. Other issue types can be reported directly.</p>
+                <section class="support-card" id="winterSupportCard" aria-labelledby="winterSupportTitle" hidden>
+                    <h2 id="winterSupportTitle" data-i18n="winterSupportTitle">Fuel Poverty &amp; Winter Support: Colchester Household Support Fund</h2>
+                    <p data-i18n="winterSupportInfo">The Household Support Fund was replaced by the Crisis and Resilience Fund in April 2026. Contact Colchester City Council for current help with living and energy costs and eligibility.</p>
+                    <a href="https://www.new.colchester.gov.uk/cost-living-support/urgent-financial-assistance" data-i18n="winterSupportLink">Find financial support from Colchester City Council</a>
+                </section>
                 <div class="guide-launch" id="guideLaunch" hidden>
                     <button class="small-button guide-launch-button" id="openGuideButton" type="button" data-i18n="openGuide">Open visual and audio guide</button>
                 </div>
@@ -696,6 +717,13 @@
                 <input class="field-control file-control" id="photo" type="file" accept="image/*">
                 <p class="field-hint" data-i18n="photoHint">Images are compressed in your browser and remain in this demo only. Avoid faces or personal documents.</p>
                 <img id="photoPreview" class="photo-preview" alt="Selected photo preview" style="display: none;" hidden />
+                <div class="photo-triage" id="photoTriage" hidden>
+                    <div class="photo-triage-badges" lang="en-GB" dir="ltr">
+                        <span class="photo-triage-badge">Simulation: AI Photo Triage: Structural Damp vs. Condensation</span>
+                        <span class="photo-triage-badge">Simulation: EXIF Timestamp Verified (Original Photo)</span>
+                    </div>
+                    <p class="field-hint" data-i18n="photoTriageDisclaimer">Example labels only. No photo analysis or EXIF timestamp verification has been performed; these are not evidence.</p>
+                </div>
                 <div class="risk-preview" id="riskPreview" aria-live="polite" hidden>
                     <strong data-i18n="riskScore">Indicative risk score</strong>
                     <span class="risk-value"><span class="risk-number" id="riskScore">12</span><span>/ 25</span></span>
@@ -981,7 +1009,7 @@
             landingPortalsHeading: "Choose a portal",
             landingPortalsIntro: "Choose a role to explore the prototype. All records and activity are examples.",
             portalTenantDesc: "Try voice input, photo uploads and optional guides. Reports stay in this browser and are not sent to CBH.",
-            portalOfficerDesc: "Review sample reports and risk scores. There is no live property history or repeat-fault detection.",
+            portalOfficerDesc: "Review sample reports, risk scores and possible repeat locations in local demo data. There is no live property history.",
             portalOperativeDesc: "View sample assignments and updates. No live jobs are dispatched and contractors are not verified.",
             portalCorporateDesc: "See what the prototype includes and what is unverified. It is not legal advice or a compliance assessment.",
             portalOpen: "Open Portal →",
@@ -1214,7 +1242,7 @@
             landingPortalsHeading: "Bir portal seçin",
             landingPortalsIntro: "Prototipi keşfetmek için rol seçin. Tüm kayıtlar ve etkinlikler örnektir.",
             portalTenantDesc: "Sesli bildirimi, fotoğraf yüklemeyi ve isteğe bağlı rehberleri deneyin. Bildirimler bu tarayıcıda kalır; CBH'ye gönderilmez.",
-            portalOfficerDesc: "Örnek bildirimleri ve risk puanlarını inceleyin. Canlı mülk geçmişi veya tekrar arıza tespiti yoktur.",
+            portalOfficerDesc: "Örnek bildirimleri, risk puanlarını ve yerel demo verilerindeki olası tekrar konumlarını inceleyin. Canlı mülk geçmişi yoktur.",
             portalOperativeDesc: "Örnek atamaları ve güncellemeleri görün. Canlı iş atanmaz, yüklenici yetkinliği doğrulanmaz.",
             portalCorporateDesc: "Prototipin içeriğini ve doğrulanmamış noktaları inceleyin. Hukuki tavsiye veya uyumluluk değerlendirmesi değildir.",
             portalOpen: "Portalı Aç →",
@@ -1516,7 +1544,22 @@
             respiratoryFlag: "Respiratory condition",
             olderMobilityFlag: "Older resident / reduced mobility",
             statusSuccess: "Success",
-            statusError: "Error"
+            statusError: "Error",
+            repeatRadarTitle: "Repeat-Fault Radar: Chronic Property Alert",
+            repeatRadarAddress: "Other reports at the same address",
+            repeatRadarArea: "Other reports in the same neighbourhood",
+            repeatRadarNote: "Priority review suggested. Location matches are only leads, not confirmed repeat faults; the existing queue order is unchanged.",
+            noAccessTitle: "9-Language No-Access Proof Log (simulation)",
+            noAccessNote: "Demo only: no SMS or WhatsApp message is sent and no actual read receipt is obtained. Entries are not proof of contact.",
+            noAccessLanguage: "Tenant language for simulated message",
+            noAccessChooseLanguage: "Select a language",
+            noAccessButton: "Simulate no-access visit",
+            noAccessEmpty: "No simulated no-access events recorded.",
+            noAccessEvent: "Simulated no-access visit and SMS/WhatsApp notification",
+            noAccessReceipt: "Simulated read receipt (not verified)",
+            noAccessChooseError: "Choose the tenant's language before simulating a no-access visit.",
+            noAccessSaved: "Simulated no-access event recorded locally; no message was sent.",
+            noAccessActivity: "Simulated no-access visit; no message was sent."
         },
         tr: {
             flowTitle: "Kiracı bildiriminden belediye incelemesine",
@@ -1545,7 +1588,22 @@
             respiratoryFlag: "Solunum rahatsızlığı",
             olderMobilityFlag: "Yaşlı birey / hareket kısıtlılığı",
             statusSuccess: "Başarılı",
-            statusError: "Hata"
+            statusError: "Hata",
+            repeatRadarTitle: "Repeat-Fault Radar: Chronic Property Alert",
+            repeatRadarAddress: "Aynı adresteki diğer bildirimler",
+            repeatRadarArea: "Aynı mahalledeki diğer bildirimler",
+            repeatRadarNote: "Öncelikli inceleme önerilir. Konum eşleşmeleri doğrulanmış tekrar arızalar değildir; mevcut kuyruk sırası değişmez.",
+            noAccessTitle: "9 Dilli Erişim Sağlanamadı Kanıt Kaydı (simülasyon)",
+            noAccessNote: "Yalnızca demo: SMS veya WhatsApp mesajı gönderilmez ve gerçek okundu bilgisi alınmaz. Kayıtlar iletişim kanıtı değildir.",
+            noAccessLanguage: "Simüle mesajın kiracı dili",
+            noAccessChooseLanguage: "Dil seçin",
+            noAccessButton: "Erişimsiz ziyaret simüle et",
+            noAccessEmpty: "Simüle erişimsiz ziyaret kaydı yok.",
+            noAccessEvent: "Simüle erişimsiz ziyaret ve SMS/WhatsApp bildirimi",
+            noAccessReceipt: "Simüle okundu damgası (doğrulanmadı)",
+            noAccessChooseError: "Erişimsiz ziyareti simüle etmeden önce kiracının dilini seçin.",
+            noAccessSaved: "Simüle erişimsiz ziyaret yerel olarak kaydedildi; mesaj gönderilmedi.",
+            noAccessActivity: "Simüle erişimsiz ziyaret; mesaj gönderilmedi."
         }
     };
     const categoryNames = {
@@ -1937,7 +1995,9 @@
         return [...document.querySelectorAll('input[name="vulnerability"]:checked')].map(input => input.value);
     }
     function updateRiskPreview() {
-        const score = calculateRisk(document.getElementById("category").value, selectedVulnerabilities());
+        const category = document.getElementById("category").value;
+        const score = calculateRisk(category, selectedVulnerabilities());
+        document.getElementById("winterSupportCard").hidden = !["heating", "damp"].includes(category);
         document.getElementById("riskScore").textContent = score;
         const bandLabel = document.getElementById("riskBandLabel");
         bandLabel.textContent = riskBandText(score);
@@ -2509,11 +2569,68 @@
             imageError: "تعذرت معالجة الصورة. اختر صورة أخرى."
         }
     };
+    const tenantSupportText = {
+        "en-GB": {
+            winterSupportTitle: "Fuel Poverty & Winter Support: Colchester Household Support Fund",
+            winterSupportInfo: "The Household Support Fund was replaced by the Crisis and Resilience Fund in April 2026. Contact Colchester City Council for current help with living and energy costs and eligibility.",
+            winterSupportLink: "Find financial support from Colchester City Council",
+            photoTriageDisclaimer: "Example labels only. No photo analysis or EXIF timestamp verification has been performed; these are not evidence."
+        },
+        "tr-TR": {
+            winterSupportTitle: "Enerji yoksulluğu ve kış desteği: Colchester Hane Destek Fonu",
+            winterSupportInfo: "Hane Destek Fonu'nun yerini Nisan 2026'da Kriz ve Dayanıklılık Fonu aldı. Güncel yaşam ve enerji giderleri desteği ile uygunluk koşulları için Colchester Belediyesi ile iletişime geçin.",
+            winterSupportLink: "Colchester Belediyesi'nden mali destek hakkında bilgi alın",
+            photoTriageDisclaimer: "Yalnızca örnek etiketlerdir. Fotoğraf analizi veya EXIF zaman damgası doğrulaması yapılmamıştır; bunlar kanıt değildir."
+        },
+        "pl-PL": {
+            winterSupportTitle: "Ubóstwo energetyczne i pomoc zimowa: fundusz wsparcia gospodarstw domowych Colchester",
+            winterSupportInfo: "W kwietniu 2026 r. fundusz wsparcia gospodarstw domowych zastąpiono funduszem kryzysowym i odpornościowym. Skontaktuj się z urzędem miasta Colchester, aby poznać aktualną pomoc w kosztach życia i energii oraz warunki jej przyznania.",
+            winterSupportLink: "Sprawdź pomoc finansową urzędu miasta Colchester",
+            photoTriageDisclaimer: "To tylko przykładowe etykiety. Nie przeprowadzono analizy zdjęcia ani weryfikacji znacznika czasu EXIF; nie stanowią dowodu."
+        },
+        "uk-UA": {
+            winterSupportTitle: "Енергетична бідність і зимова підтримка: фонд підтримки домогосподарств Колчестера",
+            winterSupportInfo: "У квітні 2026 року фонд підтримки домогосподарств замінили фондом кризової допомоги та стійкості. Зверніться до міської ради Колчестера щодо актуальної допомоги з витратами на життя та енергію і умов її отримання.",
+            winterSupportLink: "Дізнатися про фінансову допомогу міської ради Колчестера",
+            photoTriageDisclaimer: "Це лише приклади позначок. Аналіз фото або перевірка часу EXIF не проводилися; це не доказ."
+        },
+        "ru-RU": {
+            winterSupportTitle: "Энергетическая бедность и зимняя поддержка: фонд поддержки домохозяйств Колчестера",
+            winterSupportInfo: "В апреле 2026 года фонд поддержки домохозяйств заменили фондом кризисной помощи и устойчивости. Обратитесь в городской совет Колчестера за актуальной помощью с расходами на жизнь и энергию и условиями её получения.",
+            winterSupportLink: "Узнать о финансовой помощи городского совета Колчестера",
+            photoTriageDisclaimer: "Это только примеры отметок. Анализ фотографии и проверка времени EXIF не проводились; это не доказательство."
+        },
+        "ro-RO": {
+            winterSupportTitle: "Sărăcie energetică și sprijin de iarnă: fondul Colchester pentru gospodării",
+            winterSupportInfo: "Fondul pentru sprijinirea gospodăriilor a fost înlocuit în aprilie 2026 de fondul pentru criză și reziliență. Contactează Consiliul Local Colchester pentru sprijinul actual privind costurile de trai și energie și condițiile de eligibilitate.",
+            winterSupportLink: "Află despre sprijinul financiar al Consiliului Local Colchester",
+            photoTriageDisclaimer: "Doar etichete exemplificative. Nu s-au efectuat analiza fotografiei sau verificarea datei EXIF; acestea nu sunt dovezi."
+        },
+        "pt-PT": {
+            winterSupportTitle: "Pobreza energética e apoio de inverno: fundo de apoio às famílias de Colchester",
+            winterSupportInfo: "O fundo de apoio às famílias foi substituído pelo fundo de crise e resiliência em abril de 2026. Contacte o município de Colchester para saber que apoios existem para despesas de vida e energia e quais os critérios de acesso.",
+            winterSupportLink: "Consultar o apoio financeiro do município de Colchester",
+            photoTriageDisclaimer: "São apenas etiquetas de exemplo. Não foi feita análise da fotografia nem verificação da data EXIF; não constituem prova."
+        },
+        "hi-IN": {
+            winterSupportTitle: "ऊर्जा खर्च और सर्दियों में सहायता: कोलचेस्टर घरेलू सहायता कोष",
+            winterSupportInfo: "अप्रैल 2026 में घरेलू सहायता कोष की जगह संकट और लचीलापन कोष ने ली। जीवन-यापन और ऊर्जा खर्च में मौजूदा सहायता और पात्रता के लिए कोलचेस्टर सिटी काउंसिल से संपर्क करें।",
+            winterSupportLink: "कोलचेस्टर सिटी काउंसिल की वित्तीय सहायता देखें",
+            photoTriageDisclaimer: "ये केवल उदाहरण लेबल हैं। फोटो विश्लेषण या EXIF समय की जाँच नहीं हुई है; ये प्रमाण नहीं हैं।"
+        },
+        "ar-SA": {
+            winterSupportTitle: "فقر الطاقة ودعم الشتاء: صندوق دعم الأسر في كولشستر",
+            winterSupportInfo: "حل صندوق الأزمات والقدرة على الصمود محل صندوق دعم الأسر في أبريل 2026. تواصل مع مجلس مدينة كولشستر لمعرفة المساعدة الحالية في تكاليف المعيشة والطاقة وشروط الأهلية.",
+            winterSupportLink: "اطّلع على الدعم المالي من مجلس مدينة كولشستر",
+            photoTriageDisclaimer: "هذه تسميات توضيحية فقط. لم يُجر تحليل للصورة أو تحقق من وقت EXIF؛ وليست دليلاً."
+        }
+    };
     function tenantT(key) {
         const select = document.getElementById("voiceLanguage");
         const locale = select ? select.value : "en-GB";
         const base = locale === "tr-TR" ? translations.tr : translations.en;
-        return (tenantLocales[locale] && tenantLocales[locale][key]) || base[key] || translations.en[key] || key;
+        return (tenantSupportText[locale] && tenantSupportText[locale][key]) ||
+            (tenantLocales[locale] && tenantLocales[locale][key]) || base[key] || translations.en[key] || key;
     }
     function applyTenantLanguage() {
         const locale = document.getElementById("voiceLanguage").value;
@@ -3088,6 +3205,11 @@
         }
         syncVoiceLabels();
     }
+    function updatePhotoTriage() {
+        const hasPhoto = !document.getElementById("photoPreview").hidden;
+        const hasSample = document.getElementById("originalTranscript").dataset.sample === "true";
+        document.getElementById("photoTriage").hidden = !hasPhoto && !hasSample;
+    }
     function setVoiceTranscript(transcript, voiceLanguage, statusKey, englishTranslation) {
         const original = transcript.trim();
         if (!original) return;
@@ -3097,6 +3219,7 @@
         originalField.value = original;
         originalField.dataset.language = voiceLanguage;
         originalField.dataset.sample = String(statusKey === "voiceSimulated");
+        updatePhotoTriage();
         document.getElementById("voiceTranscriptPanel").classList.add("visible");
         document.getElementById("description").value =
             englishTranslation || translateVoiceTranscript(original, voiceLanguage);
@@ -3158,6 +3281,7 @@
             originalField.value = liveTranscript;
             originalField.dataset.language = voiceLanguage;
             originalField.dataset.sample = "false";
+            updatePhotoTriage();
             document.getElementById("voiceTranscriptPanel").classList.add("visible");
             document.getElementById("description").value = translateVoiceTranscript(liveTranscript, voiceLanguage);
             setVoiceStatus("voiceListening");
@@ -3221,6 +3345,7 @@
         document.getElementById("originalTranscript").value = "";
         delete document.getElementById("originalTranscript").dataset.language;
         delete document.getElementById("originalTranscript").dataset.sample;
+        updatePhotoTriage();
         document.getElementById("voiceTranscriptPanel").classList.remove("visible");
         document.getElementById("voiceStatus").textContent = "";
         syncVoiceLabels();
@@ -3379,6 +3504,65 @@
             ? report.activityLog[report.activityLog.length - 1]
             : null;
     }
+    const noAccessMessages = {
+        "en-GB": "We could not access your property for the repair visit. Please contact your landlord to rearrange.",
+        "tr-TR": "Onarım ziyareti için evinize erişemedik. Yeni bir randevu için lütfen ev sahibinizle iletişime geçin.",
+        "pl-PL": "Nie udało się uzyskać dostępu do lokalu podczas wizyty naprawczej. Skontaktuj się z zarządcą, aby ustalić nowy termin.",
+        "uk-UA": "Під час візиту для ремонту не вдалося потрапити до вашого помешкання. Зверніться до орендодавця, щоб узгодити інший час.",
+        "ru-RU": "Во время визита для ремонта не удалось попасть в ваше жильё. Свяжитесь с арендодателем, чтобы назначить другое время.",
+        "ro-RO": "Nu am putut intra în locuință pentru vizita de reparație. Contactează proprietarul pentru a stabili o altă dată.",
+        "pt-PT": "Não foi possível aceder à sua casa para a visita de reparação. Contacte o senhorio para reagendar.",
+        "hi-IN": "मरम्मत के लिए आने पर हम आपके घर में प्रवेश नहीं कर सके। कृपया दूसरी तारीख तय करने के लिए अपने मकान मालिक से संपर्क करें।",
+        "ar-SA": "لم نتمكن من دخول منزلك أثناء زيارة الإصلاح. يرجى التواصل مع المؤجر لتحديد موعد آخر."
+    };
+    function normalizeLocation(value) {
+        return typeof value === "string" ? value.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ") : "";
+    }
+    function repeatFaultMarkup(report) {
+        const address = normalizeLocation(report.propertyAddress);
+        const postcode = normalizeLocation(report.postcode).replace(/\s/g, "");
+        const area = normalizeLocation(report.area);
+        let addressCount = 0;
+        let areaCount = 0;
+        reports.forEach(other => {
+            if (other === report || other.id === report.id) return;
+            const otherPostcode = normalizeLocation(other.postcode).replace(/\s/g, "");
+            if (address && address === normalizeLocation(other.propertyAddress) &&
+                (!postcode || !otherPostcode || postcode === otherPostcode)) addressCount += 1;
+            if (area && area === normalizeLocation(other.area)) areaCount += 1;
+        });
+        if (!addressCount && !areaCount) return "";
+        return `<div class="repeat-fault-alert" role="note">
+            <strong>${escapeHtml(uiText("repeatRadarTitle"))}</strong>
+            ${addressCount ? `<div>${escapeHtml(uiText("repeatRadarAddress"))}: ${addressCount}</div>` : ""}
+            ${areaCount ? `<div>${escapeHtml(uiText("repeatRadarArea"))}: ${areaCount}</div>` : ""}
+            <div>${escapeHtml(uiText("repeatRadarNote"))}</div>
+        </div>`;
+    }
+    function noAccessMarkup(report, viewKey) {
+        const entries = Array.isArray(report.noAccessLog)
+            ? report.noAccessLog.filter(entry => entry && typeof noAccessMessages[entry.locale] === "string" &&
+                typeof entry.at === "number" && Number.isFinite(new Date(entry.at).getTime()))
+            : [];
+        const preferred = report.preferredLanguage || report.voiceLanguage;
+        const selectId = `${viewKey}-no-access-language-${escapeHtml(report.id)}`;
+        const controls = getWorkflowStatus(report) !== "resolved" ? `
+            <label class="field-label" for="${selectId}">${escapeHtml(uiText("noAccessLanguage"))}</label>
+            <select class="field-control compact" id="${selectId}" data-no-access-language>
+                <option value="">${escapeHtml(uiText("noAccessChooseLanguage"))}</option>
+                ${Object.keys(noAccessMessages).map(locale => `<option value="${locale}" ${locale === preferred ? "selected" : ""}>${escapeHtml(getVoiceLanguageName(locale))} (${locale})</option>`).join("")}
+            </select>
+            <button class="small-button" type="button" data-action="simulate-no-access" data-report-id="${escapeHtml(report.id)}">${escapeHtml(uiText("noAccessButton"))}</button>` : "";
+        const history = entries.length ? `<ul>${entries.slice().reverse().map(entry => `
+            <li><strong>${escapeHtml(uiText("noAccessEvent"))}:</strong> ${londonTimeMarkup(entry.at)} · ${escapeHtml(getVoiceLanguageName(entry.locale))}<br>
+                <span lang="${escapeHtml(entry.locale)}" dir="${entry.locale === "ar-SA" ? "rtl" : "ltr"}">${escapeHtml(noAccessMessages[entry.locale])}</span>
+                <br>${escapeHtml(uiText("noAccessReceipt"))}: ${londonTimeMarkup(entry.at)}
+            </li>`).join("")}</ul>` : `<p>${escapeHtml(uiText("noAccessEmpty"))}</p>`;
+        return `<details class="workflow-details" ${entries.length ? "open" : ""}>
+            <summary>${escapeHtml(uiText("noAccessTitle"))} (${entries.length})</summary>
+            <div class="no-access-log"><p>${escapeHtml(uiText("noAccessNote"))}</p>${controls}${history}</div>
+        </details>`;
+    }
     function caseMarkup(report, showVoiceOriginal = false, viewKey = "tenant") {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
@@ -3509,6 +3693,7 @@
                 </div>
                 ${scoreBadge}
             </div>
+            ${viewKey === "dashboard" ? repeatFaultMarkup(report) : ""}
             ${dispatchBadge}
             <div class="ticket-category">${showVoiceOriginal ? `<span class="work-code-badge">[${escapeHtml(workCode)}]</span>` : ""}${escapeHtml(category)}</div>
             <p class="ticket-desc">${escapeHtml(report.translatedDescription || report.description)}</p>
@@ -3522,6 +3707,7 @@
             ${photo}
             ${ticketActions}
             ${workflowControls}
+            ${showVoiceOriginal ? noAccessMarkup(report, viewKey) : ""}
             ${activityHistory}
         </article>`;
     }
@@ -3782,6 +3968,7 @@
         document.getElementById("photoPreview").classList.remove("visible");
         document.getElementById("photoPreview").style.display = "none";
         document.getElementById("photoPreview").hidden = true;
+        updatePhotoTriage();
         setView("tenant");
         applyLanguage();
     }
@@ -3829,6 +4016,35 @@
             const originalText = button.parentElement.querySelector(".original-transcript-text");
             originalText.hidden = !originalText.hidden;
             button.textContent = t(originalText.hidden ? "showOriginal" : "hideOriginal");
+            return;
+        }
+        if (button.dataset.action === "simulate-no-access") {
+            const select = button.closest(".ticket").querySelector("[data-no-access-language]");
+            const locale = select.value;
+            if (typeof noAccessMessages[locale] !== "string") {
+                showNotice(uiText("noAccessChooseError"));
+                select.focus();
+                return;
+            }
+            if (getWorkflowStatus(report) === "resolved") return;
+            const isFieldOperative = Boolean(button.closest("#fieldTickets"));
+            const actor = document.getElementById(isFieldOperative ? "fieldActor" : "demoActor").value;
+            const validActors = isFieldOperative
+                ? ["fieldA", "fieldB"]
+                : ["officer", "fieldA", "fieldB", "coordinator"];
+            if (!validActors.includes(actor)) {
+                showNotice(t("invalidWorkflowSelection"));
+                return;
+            }
+            const at = Date.now();
+            if (!Array.isArray(report.noAccessLog)) report.noAccessLog = [];
+            report.noAccessLog.push({ at, locale, actor });
+            report.status = "waiting";
+            if (!Array.isArray(report.activityLog)) report.activityLog = [];
+            report.activityLog.push({ status: "waiting", assignedTeam: getAssignedTeam(report), actor, note: uiText("noAccessActivity"), at });
+            const saved = saveState();
+            renderReports(false);
+            if (saved) showNotice(uiText("noAccessSaved"), "success");
             return;
         }
         if (button.dataset.action === "audit") openAudit(report.id);
@@ -3957,6 +4173,7 @@
             preview.classList.remove("visible");
             preview.style.display = "none";
             preview.hidden = true;
+            updatePhotoTriage();
             return;
         }
         try {
@@ -3965,12 +4182,14 @@
             preview.classList.add("visible");
             preview.style.display = "block";
             preview.hidden = false;
+            updatePhotoTriage();
         } catch (error) {
             event.target.value = "";
             preview.removeAttribute("src");
             preview.classList.remove("visible");
             preview.style.display = "none";
             preview.hidden = true;
+            updatePhotoTriage();
             showNotice(error.message || tenantT("imageError"));
         }
     });
@@ -4022,7 +4241,8 @@
             workCode: categoryNames[category].code, standardJobInstruction: standardJobInstructions[category].en,
             createdAt, resolved: false, photo, status: "assigned", assignedTeam, sampleRecord: false,
             activityLog: [{ status: "assigned", assignedTeam, actor: "system", noteKey: "routedNote", at: createdAt }],
-            originalTranscript, voiceLanguage, voiceTranslated: Boolean(originalTranscript)
+            originalTranscript, voiceLanguage, preferredLanguage: document.getElementById("voiceLanguage").value,
+            voiceTranslated: Boolean(originalTranscript)
         });
         lastSubmittedReport = { id, category };
         renderReports();
@@ -4032,6 +4252,8 @@
         document.getElementById("photoPreview").classList.remove("visible");
         document.getElementById("photoPreview").style.display = "none";
         document.getElementById("photoPreview").hidden = true;
+        updatePhotoTriage();
+        syncReportLanguageTexts();
         updateRiskPreview();
         renderSubmissionConfirmation();
         showNotice(tenantT("addSuccess"), "success");
