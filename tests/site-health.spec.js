@@ -21,6 +21,7 @@ const test = base.extend({
 });
 
 test.setTimeout(60_000);
+test.use({ screenshot: "only-on-failure" });
 
 async function openTenant(page) {
     await page.goto(new URL("#tenant", BASE_URL).href, { waitUntil: "load" });

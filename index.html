@@ -194,6 +194,17 @@
         .meta-chip.timer { background: #FFF3E8; color: #7C2D12; font-variant-numeric: tabular-nums; }
         .meta-chip.timer.high { background: #FCE8E6; color: #7A271A; }
         .ticket-photo { display: block; width: 100%; max-height: 210px; margin-top: 11px; border-radius: 7px; background: #f3f6f9; object-fit: contain; }
+        .completion-photo-card { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--canvas); font-size: .78rem; }
+        .completion-photo-card h3 { margin: 0 0 8px; color: var(--navy); font-size: .88rem; }
+        .completion-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .completion-photos > div { min-width: 0; }
+        .completion-photos strong { display: block; overflow-wrap: anywhere; }
+        .completion-photos img { display: block; width: 100%; height: 140px; margin-top: 6px; border-radius: 4px; background: #fff; object-fit: contain; }
+        .completion-photo-placeholder { display: grid; min-height: 100px; margin: 6px 0; padding: 8px; place-items: center; border: 1px dashed var(--line); background: #fff; color: var(--muted); text-align: center; }
+        .completion-photo-card input { width: 100%; min-width: 0; margin-top: 6px; font-size: .72rem; }
+        .completion-photo-card label { display: block; margin-top: 8px; font-weight: 700; }
+        .completion-photo-card button { margin-top: 9px; white-space: normal; }
+        .completion-photo-badge { display: block; margin-top: 9px; padding: 7px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-weight: 700; }
         .ticket-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
         .ticket-actions .audit-button { border-color: #b6d8c8; background: #ECFDF5; color: #16325C; }
         .repeat-fault-alert { margin-top: 10px; padding: 9px 11px; border-left: 4px solid #D4351C; border-radius: 4px; background: #FCE8E6; color: #7A271A; font-size: .78rem; }
@@ -1661,7 +1672,21 @@
             sampleClosureEnglish: "Example formal English closure draft",
             sampleClosureTenant: "Example translation for tenant",
             sampleClosureChooseError: "Choose the tenant's language to create the example note.",
-            sampleClosureSaved: "Example closure draft saved locally; the job has not been closed."
+            sampleClosureSaved: "Example closure draft saved locally; the job has not been closed.",
+            completionPhotosTitle: "Before vs. After (demo)",
+            completionBefore: "Before (Tenant Report)",
+            completionAfter: "After (Operative Completion)",
+            completionNoBefore: "No tenant photo attached.",
+            completionNoAfter: "No completion photo attached.",
+            completionUpload: "Upload Completion Photo (demo)",
+            completionBadge: "Simulation: Completion photo attached for audit trail (unverified)",
+            completionButton: "Mark Job Completed with Evidence (demo)",
+            completionHint: "Photos are compressed and stored in this browser only. They are not verified evidence.",
+            completionAttached: "Completion photo saved locally; the job is not yet completed.",
+            completionRequired: "Attach a completion photo before marking this demo job completed.",
+            completionNote: "Demo job marked resolved with a completion photo; photo and completion are unverified.",
+            completionSaved: "Demo job marked resolved locally; the completion photo is unverified.",
+            completionChanged: "The case changed while the photo was processing. Please try again."
         },
         tr: {
             flowTitle: "Kiracı bildiriminden belediye incelemesine",
@@ -1717,7 +1742,21 @@
             sampleClosureEnglish: "Örnek resmi İngilizce kapanış taslağı",
             sampleClosureTenant: "Kiracı için örnek çeviri",
             sampleClosureChooseError: "Örnek notu oluşturmak için kiracının dilini seçin.",
-            sampleClosureSaved: "Örnek kapanış taslağı yerel olarak kaydedildi; iş kapatılmadı."
+            sampleClosureSaved: "Örnek kapanış taslağı yerel olarak kaydedildi; iş kapatılmadı.",
+            completionPhotosTitle: "Önce ve Sonra (demo)",
+            completionBefore: "Önce (Kiracı Bildirimi)",
+            completionAfter: "Sonra (Saha Görevlisi Tamamlama)",
+            completionNoBefore: "Kiracı fotoğrafı eklenmemiş.",
+            completionNoAfter: "Tamamlama fotoğrafı eklenmemiş.",
+            completionUpload: "Tamamlama Fotoğrafı Yükle (demo)",
+            completionBadge: "Simülasyon: Denetim kaydı için tamamlama fotoğrafı eklendi (doğrulanmadı)",
+            completionButton: "İşi Kanıtla Tamamlandı Olarak İşaretle (demo)",
+            completionHint: "Fotoğraflar yalnızca bu tarayıcıda sıkıştırılır ve saklanır. Doğrulanmış kanıt değildir.",
+            completionAttached: "Tamamlama fotoğrafı yerel olarak kaydedildi; iş henüz tamamlanmadı.",
+            completionRequired: "Bu demo işini tamamlandı olarak işaretlemeden önce bir tamamlama fotoğrafı ekleyin.",
+            completionNote: "Demo işi tamamlama fotoğrafıyla çözüldü olarak işaretlendi; fotoğraf ve tamamlama doğrulanmadı.",
+            completionSaved: "Demo işi yerel olarak çözüldü olarak işaretlendi; tamamlama fotoğrafı doğrulanmadı.",
+            completionChanged: "Fotoğraf işlenirken vaka değişti. Lütfen tekrar deneyin."
         }
     };
     const categoryNames = {
@@ -3761,6 +3800,26 @@
             <div class="no-access-log"><p>${escapeHtml(uiText("noAccessNote"))}</p>${controls}${history}</div>
         </details>`;
     }
+    function hasDemoPhoto(photo) {
+        return typeof photo === "string" && photo.startsWith("data:image/");
+    }
+    function completionPhotosMarkup(report, fieldControls = false) {
+        const hasCompletionPhoto = hasDemoPhoto(report.completionPhoto);
+        const image = (photo, label, placeholder) => hasDemoPhoto(photo)
+            ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(label)}">`
+            : `<p class="completion-photo-placeholder">${escapeHtml(placeholder)}</p>`;
+        const inputId = `field-completion-photo-${escapeHtml(report.id)}`;
+        return `<div class="completion-photos">
+            <div><strong>${escapeHtml(uiText("completionBefore"))}</strong>
+                ${image(report.photo, uiText("completionBefore"), uiText("completionNoBefore"))}</div>
+            <div><strong>${escapeHtml(uiText("completionAfter"))}</strong>
+                ${image(report.completionPhoto, uiText("completionAfter"), uiText("completionNoAfter"))}
+                ${fieldControls ? `<label for="${inputId}">${escapeHtml(uiText("completionUpload"))}</label>
+                    <input id="${inputId}" type="file" accept="image/*" data-completion-photo data-report-id="${escapeHtml(report.id)}">` : ""}
+            </div>
+        </div>
+        ${hasCompletionPhoto ? `<span class="completion-photo-badge">${escapeHtml(uiText("completionBadge"))}</span>` : ""}`;
+    }
     function caseMarkup(report, showVoiceOriginal = false, viewKey = "tenant") {
         const score = Number(report.riskScore) || calculateRisk(report.category, report.vulnerabilities);
         const level = riskClass(score);
@@ -3902,7 +3961,12 @@
             ${voiceBadge}
             ${originalTranscript}
             ${ticketMeta}
-            ${photo}
+            ${viewKey === "field" ? `<section class="completion-photo-card">
+                <h3>${escapeHtml(uiText("completionPhotosTitle"))}</h3>
+                ${completionPhotosMarkup(report, true)}
+                <p>${escapeHtml(uiText("completionHint"))}</p>
+                <button class="small-button" type="button" data-action="complete-with-photo" data-report-id="${safeReportId}" ${hasDemoPhoto(report.completionPhoto) ? "" : "disabled"}>${escapeHtml(uiText("completionButton"))}</button>
+            </section>` : photo}
             ${ticketActions}
             ${viewKey === "field" ? sampleClosureMarkup(report) : ""}
             ${workflowControls}
@@ -4125,8 +4189,7 @@
         document.getElementById("auditBackdrop").classList.remove("open");
         activeAuditReportId = null;
     }
-    async function compressImage(file) {
-        const t = tenantT;
+    async function compressImage(file, t = tenantT) {
         if (!file.type.startsWith("image/")) throw new Error(t("imageTypeError"));
         if (file.size > 10 * 1024 * 1024) throw new Error(t("imageSizeError"));
         const objectUrl = URL.createObjectURL(file);
@@ -4244,9 +4307,6 @@
         const activity = Array.isArray(report.activityLog) ? report.activityLog : [];
         const messages = Array.isArray(report.noAccessLog) ? report.noAccessLog : [];
         const ratings = Array.isArray(report.satisfactionLog) ? report.satisfactionLog : [];
-        const photo = typeof report.photo === "string" && report.photo.startsWith("data:image/")
-            ? `<img src="${escapeHtml(report.photo)}" alt="Compressed demo photo">`
-            : "<p>No photo stored.</p>";
         return `<article>
             <h2>Case ${escapeHtml(report.id)}</h2>
             <p><strong>Submitted:</strong> ${bundleTime(report.createdAt)} · <strong>Dispatched (demo):</strong> ${bundleTime(getDispatchedAt(report))} · <strong>Completed:</strong> ${bundleTime(getCompletedAt(report))}</p>
@@ -4267,7 +4327,8 @@
             ${ratings.length ? `<ul>${ratings.map(item => `<li>${bundleTime(item.at)} · ${escapeHtml(item.score)} / 5${item.score <= 2 ? " · Simulated red alert; no message sent" : ""}</li>`).join("")}</ul>` : "<p>No feedback recorded.</p>"}
             <h3>Photo and EXIF</h3>
             <p>EXIF data and original photo timestamps were not collected or verified. Any stored image is a compressed demo copy.</p>
-            ${photo}
+            ${completionPhotosMarkup(report)}
+            <p><strong>Completion photo recorded with demo completion:</strong> ${bundleTime(report.completionEvidenceAt)} (unverified)</p>
         </article>`;
     }
     function printDemoDocument(kind, reportId = null) {
@@ -4318,6 +4379,35 @@
             const originalText = button.parentElement.querySelector(".original-transcript-text");
             originalText.hidden = !originalText.hidden;
             button.textContent = t(originalText.hidden ? "showOriginal" : "hideOriginal");
+            return;
+        }
+        if (button.dataset.action === "complete-with-photo" && button.closest("#fieldTickets")) {
+            if (!hasDemoPhoto(report.completionPhoto) || getWorkflowStatus(report) === "resolved") {
+                showNotice(uiText("completionRequired"));
+                return;
+            }
+            const actor = document.getElementById("fieldActor").value;
+            if (!["fieldA", "fieldB"].includes(actor)) {
+                showNotice(t("invalidWorkflowSelection"));
+                return;
+            }
+            const previous = {
+                status: report.status, resolved: report.resolved,
+                completedAt: report.completedAt, completionEvidenceAt: report.completionEvidenceAt, activityLog: report.activityLog
+            };
+            const at = Date.now();
+            report.status = "resolved";
+            report.resolved = true;
+            delete report.completedAt;
+            report.completionEvidenceAt = at;
+            report.activityLog = [...(Array.isArray(report.activityLog) ? report.activityLog : []),
+                { status: "resolved", assignedTeam: getAssignedTeam(report), actor, note: uiText("completionNote"), at }];
+            if (!saveState()) {
+                Object.assign(report, previous);
+                return;
+            }
+            renderReports(false);
+            showNotice(uiText("completionSaved"), "success");
             return;
         }
         if (button.dataset.action === "sample-closure" && button.closest("#fieldTickets")) {
@@ -4653,6 +4743,45 @@
     });
     document.getElementById("dashboardTickets").addEventListener("click", handleQueueClick);
     document.getElementById("fieldTickets").addEventListener("click", handleQueueClick);
+    document.getElementById("fieldTickets").addEventListener("change", async event => {
+        const input = event.target;
+        if (!input.matches("[data-completion-photo]") || !input.files.length) return;
+        const file = input.files[0];
+        const report = reports.find(item => item.id === input.dataset.reportId);
+        if (!report || getWorkflowStatus(report) === "resolved") {
+            showNotice(uiText("completionChanged"));
+            return;
+        }
+        const button = input.closest(".completion-photo-card").querySelector('[data-action="complete-with-photo"]');
+        input.disabled = true;
+        button.disabled = true;
+        try {
+            const photo = await compressImage(file, t);
+            if (!input.isConnected || !reports.includes(report) || getWorkflowStatus(report) === "resolved") {
+                showNotice(uiText("completionChanged"));
+                return;
+            }
+            const previousPhoto = report.completionPhoto;
+            const previousTimestamp = report.completionEvidenceAt;
+            report.completionPhoto = photo;
+            report.completionEvidenceAt = null;
+            if (!saveState()) {
+                report.completionPhoto = previousPhoto;
+                report.completionEvidenceAt = previousTimestamp;
+                return;
+            }
+            renderReports(false);
+            showNotice(uiText("completionAttached"), "success");
+        } catch (error) {
+            showNotice(error.message || t("imageError"));
+        } finally {
+            if (input.isConnected) {
+                input.value = "";
+                input.disabled = false;
+                button.disabled = !hasDemoPhoto(report.completionPhoto);
+            }
+        }
+    });
     document.getElementById("exportButton").addEventListener("click", exportRegister);
     document.getElementById("annualVoids").addEventListener("input", updateVoidSimulator);
     document.getElementById("exportCourtBundle").addEventListener("click", () => printDemoDocument("court"));
